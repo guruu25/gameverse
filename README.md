@@ -1,5 +1,7 @@
 # BED Recap - Module Management
 
+Loh Jun Hao P2222910
+
 ## Setup
 
 1. Clone this repository
