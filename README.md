@@ -2,7 +2,7 @@
 
 ## Setup
 
-Xavier Goh
+Xavier Goh(P2129426)
 
 1. Clone this repository
 
