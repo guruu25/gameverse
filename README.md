@@ -7,6 +7,8 @@ woots
 
 ## Setup
 
+Xavier Goh(P2129426)
+
 1. Clone this repository
 
 2. Create a .env file with the following content
