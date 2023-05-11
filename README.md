@@ -1,7 +1,6 @@
-# BED Recap - Module Management 
+# BED Recap - Module Management
 
-- Darren
-
+- Darren (P2236726)
 
 ## Setup
 
@@ -9,14 +8,14 @@
 
 2. Create a .env file with the following content
 
-    ```
-    DB_USER=
-    DB_PASSWORD=
-    DB_HOST=
-    DB_DATABASE=
-    DB_CONNECTION_LIMIT=10
-    PORT=3000
-    ```
+   ```
+   DB_USER=
+   DB_PASSWORD=
+   DB_HOST=
+   DB_DATABASE=
+   DB_CONNECTION_LIMIT=10
+   PORT=3000
+   ```
 
 3. Update the .env content with your database credentials accordingly.
 
