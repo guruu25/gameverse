@@ -1,9 +1,8 @@
 # BED Recap - Module Management
 
 - Darren (P2236726)
-Loh Jun Hao P2222910
-
-woots
+  Loh Jun Hao P2222910
+- Guru
 
 ## Setup
 
