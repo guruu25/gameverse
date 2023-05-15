@@ -86,3 +86,13 @@ module.exports.deleteModule = function deleteModule(code) {
             return;
         });
 };
+
+module.exports.deleteUserInfo = function deleteUserInfo(code) {
+    const connection = getConnection();
+    return connection
+        .run("DELETE FROM user WHERE userid=?", [code])
+        .then((response) => {
+            if (!response.changes) throw new NotFoundError(`Module ${code}`);
+            return;
+        });
+};
