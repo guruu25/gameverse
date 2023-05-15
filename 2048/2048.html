@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>2048</title>
+    <link rel="stylesheet" href="/2048/2048.css" />
+  </head>
+
+  <body>
+    <div id="navbar">
+      <ul>
+        <li><a href="2048.html">2048</a></li>
+      </ul>
+    </div>
+
+    <h1>2048</h1>
+    <hr />
+
+    <div id="game">
+      <div id="score-container">
+        <h2>Score: <span id="score">0</span></h2>
+        <div id="timer-container">
+          <span>Time: </span>
+          <div id="timer">0</div>
+        </div>
+      </div>
+      <div id="board"></div>
+    </div>
+
+    <div id="popup" class="popup">
+      <p>
+        You lost! Score: <span id="popup-score"></span> Time taken:
+        <span id="popup-time"></span>
+      </p>
+      <button onclick="SetGame()">New Game</button>
+      <button onclick="goToHomepage()">Exit to Homepage</button>
+    </div>
+
+    <script src="/2048/2048.js"></script>
+  </body>
+</html>
