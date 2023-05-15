@@ -5,7 +5,44 @@ function displayReceivedList(modulesBody, receivedRequests) {
     // Create a new list item for each received request
     receivedRequests.forEach(request => {
         const listItem = document.createElement("li");
-        listItem.innerText = `${request.username}`;
+
+        // Create a container div for the request details and buttons
+        const container = document.createElement("div");
+        container.classList.add("request-container");
+
+        // Create a span to display the username
+        const usernameSpan = document.createElement("span");
+        usernameSpan.innerText = request.username;
+
+        // Create a tick button to accept the request
+        const acceptButton = document.createElement("button");
+        acceptButton.innerText = "✔";
+        acceptButton.classList.add("accept-button");
+
+        // Add event listener to accept button
+        acceptButton.addEventListener("click", () => {
+            acceptRequest(request.id);
+        });
+
+        // Create a reject button to reject the request
+        const rejectButton = document.createElement("button");
+        rejectButton.innerText = "X";
+        rejectButton.classList.add("reject-button");
+
+        // Add event listener to reject button
+        rejectButton.addEventListener("click", () => {
+            rejectRequest(request.id);
+        });
+
+        // Append the username span, accept button, and reject button to the container
+        container.appendChild(usernameSpan);
+        container.appendChild(acceptButton);
+        container.appendChild(rejectButton);
+
+        // Append the container to the list item
+        listItem.appendChild(container);
+
+        // Append the list item to the modules body
         modulesBody.appendChild(listItem);
     });
 }
@@ -16,12 +53,103 @@ function displaySentList(modulesBody, sentRequests) {
 
     // Create a new list item for each received request
     sentRequests.forEach(request => {
+        // Create a container div for the request details and cancel button
         const listItem = document.createElement("li");
-        listItem.innerText = `${request.username} ${request.status}`;
+        listItem.classList.add("sent-request-item");
+
+        // Create a span to display the request details
+        const requestDetails = document.createElement("span");
+        requestDetails.innerText = `${request.username} ${request.status}`;
+
+        // Create a cancel button
+        const cancelButton = document.createElement("button");
+        cancelButton.innerText = "X";
+        cancelButton.classList.add("cancel-button");
+
+        // Add event listener to cancel button
+        cancelButton.addEventListener("click", () => {
+            // Handle cancel request functionality here
+            cancelButton.textContent = "loading...";
+            cancelButton.disabled = true;
+
+            fetch(`/api/friends/${request.sent_request}/${request.received_request}`, {
+                method: "DELETE",
+            })
+                .then((response) => {
+                    if (response.ok) return {};
+                    return response.json();
+                })
+                .then((body) => {
+                    if (body.error) {
+                        alert(body.error);
+                    } else {
+                        modulesBody.removeChild(node);
+                        alert("Success!");
+                    }
+                })
+                .finally(() => {
+                    cancelButton.textContent = originalValue;
+                    cancelButton.disabled = false;
+                });
+
+        });
+
+        // Append the request details and cancel button to the list item
+        listItem.appendChild(requestDetails);
+        listItem.appendChild(cancelButton);
+
+        // Append the list item to the modules body
         modulesBody.appendChild(listItem);
     });
 }
 
+function acceptRequest(id) {
+    const originalValue = acceptButton.textContent;
+    acceptButton.textContent = "loading...";
+    acceptButton.disabled = true;
+    fetch(`/api/friends/${id}`, {
+        method: "PUT",
+        body: JSON.stringify({ status: "Accepted" }),
+        headers: { "Content-Type": "application/json" },
+    })
+        .then((response) => {
+            if (response.ok) return {};
+            return response.json();
+        })
+        .then((body) => {
+            if (body.error) {
+                alert(body.error);
+            } else alert("Success!");
+        })
+        .finally(() => {
+            acceptButton.textContent = originalValue;
+            acceptButton.disabled = false;
+        });
+};
+
+function rejectRequest(id) {
+    const originalValue = rejectButton.textContent;
+    rejectButton.textContent = "loading...";
+    rejectButton.disabled = true;
+    fetch(`/api/friends/${id}`, {
+        method: "PUT",
+        body: JSON.stringify({ status: "Rejected" }),
+        headers: { "Content-Type": "application/json" },
+    })
+        .then((response) => {
+            if (response.ok) return {};
+            return response.json();
+        })
+        .then((body) => {
+            if (body.error) {
+                alert(body.error);
+            } else alert("Success!");
+        })
+        .finally(() => {
+            rejectButton.textContent = originalValue;
+            rejectButton.disabled = false;
+        });
+};
 //replace request button with requested (in progress)
 function successfullyRequested() {
     const requestDiv = document.getElementById("request");
@@ -126,7 +254,7 @@ window.addEventListener("DOMContentLoaded", function () {
     });
 });
 
-//for sent button
+//for sent button with cancel button
 window.addEventListener("DOMContentLoaded", function () {
     // Get the modules table body
     const modulesBody = document.getElementById("sent-requests-list");
@@ -194,4 +322,3 @@ window.addEventListener("DOMContentLoaded", function () {
 });
 
 
-//need to add cancel (delete), {accept and reject} update

@@ -4,9 +4,11 @@ const createHttpError = require("http-errors");
 const {
     getReceivedFriends,
     getSentReqFriends,
-    deleteModule,
     searchByUsername,
     addNewFriends,
+    deleteFriends,
+    updateStatus
+
 } = require("../models/friends");
 const router = express.Router();
 
@@ -85,10 +87,10 @@ router.post("/", function (req, res, next) {
         });
 });
 
-router.put("/:code", function (req, res, next) {
-    const code = req.params.code;
-    const credit = +req.body.credit;
-    updateModule(code, credit)
+router.put("/:id", function (req, res, next) {
+    const id = req.params.id;
+    const status = +req.body.status;
+    updateStatus(id, status)
         .then(function () {
             return res.sendStatus(200);
         })
@@ -100,10 +102,12 @@ router.put("/:code", function (req, res, next) {
             }
         });
 });
-router.delete("/:code", function (req, res, next) {
-    const code = req.params.code;
-    const credit = +req.body.credit;
-    deleteModule(code, credit)
+
+//3 handle the request
+router.delete("/", function (req, res, next) {
+    const sent_request = req.params.sent_request;
+    const received_request = req.params.received_request;
+    deleteFriends(received_request, sent_request)
         .then(function () {
             return res.sendStatus(200);
         })
