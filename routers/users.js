@@ -105,6 +105,7 @@ router.post("/", function (req, res) {
   }
 });
 
+// PUT /users/:userid endpoint
 router.put("/:userid", (req, res) => {
   const userid = parseInt(req.params.userid);
   const username = req.body.username;
