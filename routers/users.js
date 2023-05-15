@@ -1,144 +1,137 @@
-var db = require("./databaseConfig.js");
-var userDB = {
-  // getUser function
-getUser: function (userid, callback) {
-    var conn = db.getConnection();
-    conn.connect(function (err) {
-      if (err) {
-        console.log(err);
-        return callback(err, null);
-      } else {
-        console.log("Connected!");
-        var sql = "SELECT * FROM user WHERE userid = ?";
-        conn.query(sql, [userid], function (err, result) {
-          conn.end();
-          if (err) {
-            console.log(err);
-            return callback(err, null);
-          } else {
-            if (result.length == 0) {
-              return callback(new Error('User not found'), null);
-            } else {
-              return callback(null, result[0]);
-            }
-          }
-        });
-      }
+const express = require("express");
+const createHttpError = require("http-errors");
+//const { NotFoundError, DuplicateEntryError } = require("../models/errors");
+const {
+    getReceivedFriends,
+    getSentReqFriends,
+    deleteModule,
+    searchByUsername,
+    addNewFriends,
+} = require("../models/users");
+const router = express.Router();
+
+// GET /user/:userid endpoint
+router.get("/:userid", function (req, res) {
+  var id = req.params.userid;
+
+  getUser(id)
+    .then(function (result) {
+      res.send(result);
+    })
+    .catch(function (err) {
+      console.log(err);
+      res.status(500).send("Some error");
     });
-  },
+});
 
+// DELETE /user/:userid endpoint
+router.delete("/:userid", checkAuth, function (req, res) {
+  var userid = req.params.userid;
 
-  addUser: function (username, email, password, callback) {
-    // Check for undefined or null values
-    if (
-      (typeof username === "undefined" || username === null) ||
-      (typeof password === "undefined" || password === null)
-    ) {
-      return callback({ error_msg: "missing data" }, null);
-    }
-  
-    // Check if email is valid
-    if (email && !validator.isEmail(email)) {
-      return callback({ error_msg: "invalid email" }, null);
-    }
-  
-    var conn = db.getConnection();
-    conn.connect(function (err) {
-      if (err) {
-        console.log(err);
-        return callback(err, null);
-      } else {
-        console.log("Connected!");
-  
-        var sql = "INSERT INTO user(username, email, password) VALUES (?, ?, ?)";
-  
-        conn.query(sql, [username, email, password], function (err, result) {
-          conn.end();
-  
-          if (err) {
-            console.log(err);
-            return callback(err, null);
-          } else {
-            console.log(result.affectedRows);
-            return callback(null, result.affectedRows);
-          }
-        });
-      }
+  deleteUser(userid)
+    .then((result) => {
+      res.send(result + " record deleted");
+    })
+    .catch((err) => {
+      console.log(err);
+      res.status(500).send("Some error");
     });
-  },
-  
+});
 
-  deleteUser: function (userid, callback) {
-    var conn = db.getConnection();
-    conn.connect(function (err) {
-      if (err) {
-        console.log(err);
-        return callback(err, null);
-      } else {
-        console.log("Connected!");
+router.put("/:userid", function (req, res) {
+  let userid = parseInt(req.params.userid);
+  let username = req.body.username;
+  let email = req.body.email;
+  let password = req.body.password;
 
-        var sql = "Delete from user where userid=?";
+  let promises = [];
 
-        conn.query(sql, [userid], function (err, result) {
-          conn.end();
-
-          if (err) {
-            console.log(err);
-            return callback(err, null);
-          } else {
-            return callback(null, result.affectedRows);
-          }
-        });
-      }
-    });
-  },
-
-  updateUser: function (userid, username, email, password, callback) {
-    var conn = db.getConnection();
-    conn.connect(function (err) {
-      if (err) {
-        console.log(err);
-        return callback(err, null);
-      } else {
-        console.log("Connected!");
-  
-        var sql = "UPDATE user SET ";
-        var params = [];
-  
-        if (username !== null) {
-          sql += "username=?, ";
-          params.push(username);
-        }
-  
-        if (email !== null) {
-          sql += "email=?, ";
-          params.push(email);
-        }
-  
-        if (password !== null) {
-          sql += "password=?, ";
-          params.push(password);
-        }
-  
-        // remove trailing comma and space
-        sql = sql.slice(0, -2);
-  
-        sql += " WHERE userid=?";
-        params.push(userid);
-  
-        conn.query(sql, params, function (err, result) {
-          conn.end();
-  
-          if (err) {
-            console.log(err);
-            return callback(err, null);
-          } else {
-            return callback(null, result);
-          }
-        });
-      }
-    });
+  if (username !== undefined && email === undefined && password === undefined) {
+    promises.push(updateUser(userid, username, null, null));
+  } else if (username === undefined && email !== undefined && password === undefined) {
+    promises.push(updateUser(userid, null, email, null));
+  } else if (username === undefined && email === undefined && password !== undefined) {
+    promises.push(updateUser(userid, null, null, password));
+  } else if (username !== undefined && email !== undefined && password !== undefined) {
+    promises.push(updateUser(userid, username, email, password));
   }
-};
 
-modules.exports = userDB;
+  Promise.all(promises)
+    .then(() => {
+      res.type("application/json").json({ "success msg": "user updated" });
+    })
+    .catch((err) => {
+      console.log(err);
+      res.status(500).json({ error_msg: "Internal server error" });
+    });
+});
+
+// POST /api/users endpoint
+router.post("/", function (req, res) {
+  let username = req.body.username;
+  let password = req.body.password;
+  let email = req.body.email;
+  console.log(req.body.username);
+  console.log(req.body.password);
+  console.log(req.body.email);
+
+  // Check for undefined or null values
+  if (
+    typeof req.body.username === "undefined" ||
+    req.body.username === null ||
+    typeof req.body.password === "undefined" ||
+    req.body.password === null
+  ) {
+    res.status(400).json({ error_msg: "missing data" });
+  } else {
+    if (typeof req.body.username !== "undefined") {
+      username = req.body.username;
+    }
+    if (typeof req.body.password !== "undefined") {
+      password = req.body.password;
+    }
+    if (typeof req.body.email !== "undefined") {
+      email = req.body.email;
+    }
+
+    addUser(username, password, email)
+      .then((result) => {
+        res.type("application/json").json(result).status(201);
+      })
+      .catch((err) => {
+        console.log(err);
+        res.status(500).json({ error_msg: "Internal server error" });
+      });
+  }
+});
+
+router.put("/:userid", (req, res) => {
+  const userid = parseInt(req.params.userid);
+  const username = req.body.username;
+  const email = req.body.email;
+  const password = req.body.password;
+
+  const promises = [];
+
+  if (username !== undefined && email === undefined && password === undefined) {
+    promises.push(updateUser(userid, username, null, null));
+  } else if (username === undefined && email !== undefined && password === undefined) {
+    promises.push(updateUser(userid, null, email, null));
+  } else if (username === undefined && email === undefined && password !== undefined) {
+    promises.push(updateUser(userid, null, null, password));
+  } else if (username !== undefined && email !== undefined && password !== undefined) {
+    promises.push(updateUser(userid, username, email, password));
+  }
+
+  Promise.all(promises)
+    .then(() => {
+      res.type("application/json").json({ "success msg": "user updated" });
+    })
+    .catch((err) => {
+      console.log(err);
+      res.status(500).json({ error_msg: "Internal server error" });
+    });
+});
+
+
+module.exports = router;
