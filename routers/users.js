@@ -37,14 +37,19 @@ router.delete("/:userid", checkAuth, function (req, res) {
   var userid = req.params.userid;
 
   deleteUser(userid)
-    .then((result) => {
-      res.send(result + " record deleted");
+    .then(() => {
+      res.status(200).json({ success: true, message: "User deleted successfully" });
     })
     .catch((err) => {
-      console.log(err);
-      res.status(500).send("Some error");
+      if (err instanceof NotFoundError) {
+        res.status(404).json({ success: false, message: "User not found" });
+      } else {
+        console.log(err);
+        res.status(500).json({ success: false, message: "Error deleting user" });
+      }
     });
 });
+
 
 // POST /api/users endpoint
 router.post("/", function (req, res) {
