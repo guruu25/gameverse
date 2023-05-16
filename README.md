@@ -3,6 +3,7 @@
 - Darren (P2236726)
   Loh Jun Hao P2222910
 - Guru (P2237053)
+- Akid (P2142803)
 
 ## Setup
 
