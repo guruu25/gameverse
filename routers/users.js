@@ -46,34 +46,6 @@ router.delete("/:userid", checkAuth, function (req, res) {
     });
 });
 
-router.put("/:userid", function (req, res) {
-  let userid = parseInt(req.params.userid);
-  let username = req.body.username;
-  let email = req.body.email;
-  let password = req.body.password;
-
-  let promises = [];
-
-  if (username !== undefined && email === undefined && password === undefined) {
-    promises.push(updateUser(userid, username, null, null));
-  } else if (username === undefined && email !== undefined && password === undefined) {
-    promises.push(updateUser(userid, null, email, null));
-  } else if (username === undefined && email === undefined && password !== undefined) {
-    promises.push(updateUser(userid, null, null, password));
-  } else if (username !== undefined && email !== undefined && password !== undefined) {
-    promises.push(updateUser(userid, username, email, password));
-  }
-
-  Promise.all(promises)
-    .then(() => {
-      res.type("application/json").json({ "success msg": "user updated" });
-    })
-    .catch((err) => {
-      console.log(err);
-      res.status(500).json({ error_msg: "Internal server error" });
-    });
-});
-
 // POST /api/users endpoint
 router.post("/", function (req, res) {
   let username = req.body.username;
@@ -117,28 +89,29 @@ router.post("/", function (req, res) {
 });
 
 
-// PUT /users/:userid endpoint
-router.put("/:userid", (req, res) => {
-  const userid = parseInt(req.params.userid);
-  const username = req.body.username;
-  const email = req.body.email;
-  const password = req.body.password;
 
-  const promises = [];
+// PUT /api/users/:userid endpoint
+router.put("/:userid", function (req, res) {
+  let userid = parseInt(req.params.userid);
+  let username = req.body.username;
+  let email = req.body.email;
+  let password = req.body.password;
+
+  let promises = [];
 
   if (username !== undefined && email === undefined && password === undefined) {
-    promises.push(updateUser(userid, username, null, null));
+    promises.push(updateUserInfo(userid, username, null, null));
   } else if (username === undefined && email !== undefined && password === undefined) {
-    promises.push(updateUser(userid, null, email, null));
+    promises.push(updateUserInfo(userid, null, email, null));
   } else if (username === undefined && email === undefined && password !== undefined) {
-    promises.push(updateUser(userid, null, null, password));
+    promises.push(updateUserInfo(userid, null, null, password));
   } else if (username !== undefined && email !== undefined && password !== undefined) {
-    promises.push(updateUser(userid, username, email, password));
+    promises.push(updateUserInfo(userid, username, email, password));
   }
 
   Promise.all(promises)
     .then(() => {
-      res.type("application/json").json({ "success msg": "user updated" });
+      res.type("application/json").json({ success_msg: "User updated successfully" });
     })
     .catch((err) => {
       console.log(err);
