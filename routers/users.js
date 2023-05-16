@@ -9,18 +9,26 @@ const {
     addNewFriends,
 } = require("../models/users");
 const router = express.Router();
+router.use(bodyParser.json());
 
-// GET /user/:userid endpoint
-router.get("/:userid", function (req, res) {
-  var id = req.params.userid;
+// POST /api/login endpoint
+router.post("/api/login", function (req, res) {
+  const { username, password } = req.body;
 
-  getUser(id)
-    .then(function (result) {
-      res.send(result);
+  // Validate the user's credentials against the database
+  getUserInfo(username)
+    .then((user) => {
+      if (user.password === password) {
+        // Credentials are valid
+        res.json({ success: true });
+      } else {
+        // Invalid credentials
+        res.json({ success: false });
+      }
     })
-    .catch(function (err) {
-      console.log(err);
-      res.status(500).send("Some error");
+    .catch((error) => {
+      console.error("Error:", error);
+      res.status(500).json({ success: false, error: "Internal server error" });
     });
 });
 
@@ -80,23 +88,26 @@ router.post("/", function (req, res) {
     typeof req.body.username === "undefined" ||
     req.body.username === null ||
     typeof req.body.password === "undefined" ||
-    req.body.password === null
+    req.body.password === null ||
+    typeof req.body.email === "undefined" ||
+    req.body.email === null
   ) {
-    res.status(400).json({ error_msg: "missing data" });
+    res.status(400).json({ error_msg: "Missing data" });
   } else {
-    if (typeof req.body.username !== "undefined") {
-      username = req.body.username;
+    // validates the user input, ensuring data integrity and security, before proceeding with user registration 
+    if (!isValidEmail(req.body.email)) {
+      res.status(400).json({ error_msg: "Invalid email format" });
+      return;
     }
-    if (typeof req.body.password !== "undefined") {
-      password = req.body.password;
-    }
-    if (typeof req.body.email !== "undefined") {
-      email = req.body.email;
+    if (!isValidPassword(req.body.password)) {
+      res.status(400).json({ error_msg: "Invalid password format" });
+      return;
     }
 
+    // If all validation checks pass, proceed with user registration
     addUser(username, password, email)
       .then((result) => {
-        res.type("application/json").json(result).status(201);
+        res.status(201).json({ success: true, message: "User created successfully" });
       })
       .catch((err) => {
         console.log(err);
@@ -104,6 +115,7 @@ router.post("/", function (req, res) {
       });
   }
 });
+
 
 // PUT /users/:userid endpoint
 router.put("/:userid", (req, res) => {
