@@ -1,14 +1,49 @@
 const express = require('express');
+const path = require('path');
 const createHttpError = require('http-errors');
-
-const { EMPTY_RESULT_ERROR, DUPLICATE_ENTRY_ERROR, TABLE_ALREADY_EXISTS_ERROR } = require('./errors');
-const modulesModel = require('./models/modules');
+const friendsRouter = require('./routers/friends');
 
 const app = express();
 app.use(express.json()); // to process JSON in request body
-
 app.use(express.static('public'));
 
+app.use('/api/friends', friendsRouter);
+;
+
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, '/main.html'));
+});
+
+
+app.use((req, res, next) =>
+    next(createHttpError(404, `Resource ${req.method} ${req.originalUrl} Not Found`))
+);
+
+// Error handler
+// eslint-disable-next-line no-unused-vars
+app.use(function (err, req, res, next) {
+    return res.status(err.status || 500).json({ error: err.message || 'Unknown Server Error!' });
+});
+
+module.exports = app;
+
+
+
+
+
+/* const express = require('express');
+const createHttpError = require('http-errors');
+
+const { EMPTY_RESULT_ERROR, DUPLICATE_ENTRY_ERROR, TABLE_ALREADY_EXISTS_ERROR } = require('./errors');
+const friendsRouter = require('./routers/friends');
+
+const app = express();
+app.use(express.json()); // to process JSON in request body
+app.use(express.static('public'));
+
+app.use("/api/friends", friendsRouter) */
+
+/* 
 app.post('/modules/table', function (req, res) {
     return modulesModel
         .initTable()
@@ -92,6 +127,12 @@ app.get('/modules', function (req, res) {
 app.use(function (req, res, next) {
     return next(createHttpError(404, `Unknown Resource ${req.method} ${req.originalUrl}`));
 });
+ */
+/* app.use((req, res, next) =>
+    next(
+        createHttpError(404, `Resource ${req.method} ${req.originalUrl} Not Found`)
+    )
+);
 
 // Error handler
 // eslint-disable-next-line no-unused-vars
@@ -99,4 +140,4 @@ app.use(function (err, req, res, next) {
     return res.status(err.status || 500).json({ error: err.message || 'Unknown Server Error!' });
 });
 
-module.exports = app;
+module.exports = app; */
