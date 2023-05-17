@@ -4,10 +4,10 @@
   Loh Jun Hao P2222910
 - Guru (P2237053)
 - Akid (P2142803)
+- Xavier Goh(P2129426)
 
 ## Setup
 
-Xavier Goh(P2129426)
 
 1. Clone this repository
 
