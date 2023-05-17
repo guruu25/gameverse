@@ -16,13 +16,13 @@ module.exports.getUserInfo = function getUserInfo(userid) {
       });
   };
 
-// updateUserInfo function
-module.exports.updateUserInfo = function updateUserInfo(userid, username, email, password) {
+  //updateUserInfo function
+  module.exports.updateUserInfo = function updateUserInfo(userid, username, email, password) {
     const connection = getConnection();
     return connection
       .run("UPDATE user SET username = ?, email = ?, password = ? WHERE userid = ?", [username, email, password, userid])
       .then((response) => {
-        if (response.changes === 0) throw new NotFoundError(`User ${userid} not found`);
+        if (response.changes === 0) throw new Error(`User ${userid} not found`);
         return;
       });
   };

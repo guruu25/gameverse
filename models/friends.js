@@ -5,6 +5,7 @@ const {
     SqlLiteErrorCodes,
 } = require("./errors");
 
+
 module.exports.getModules = function getModules() {
     const connection = getConnection();
     return connection.all("SELECT * FROM modules").then((modules) => {
@@ -67,22 +68,22 @@ module.exports.addNewFriends = function addNewFriends(received_request, sent_req
             return list;
         });
 };
-module.exports.updateModule = function updateModule(code, credit) {
+module.exports.updateStatus = function updateStatus(id, status) {
     const connection = getConnection();
     return connection
-        .run("UPDATE modules SET credit = ? WHERE code = ?", [credit, code])
+        .run("UPDATE modules SET status = ? WHERE id = ?", [status, id])
         .then((response) => {
-            if (!response.changes) throw new NotFoundError(`Module ${code}`);
+            if (!response.changes) throw new NotFoundError(`Module ${status}  ${id}`);
             return;
         });
 };
 
-module.exports.deleteModule = function deleteModule(code) {
+module.exports.deleteFriends = function deleteFriends(received_request, sent_request) {
     const connection = getConnection();
     return connection
-        .run("DELETE FROM modules WHERE code = ?", [code])
+        .run("DELETE FROM friends WHERE received_request=? and  =sent_request=?", [received_request, sent_request])
         .then((response) => {
-            if (!response.changes) throw new NotFoundError(`Module ${code}`);
+            if (!response.changes) throw new NotFoundError(`Module ${sent_request} ${received_request}`);
             return;
         });
 };
