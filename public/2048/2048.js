@@ -1,5 +1,6 @@
 var board;
 var score = 0;
+var highscore = 0;
 var rows = 4;
 var columns = 4;
 
@@ -8,7 +9,7 @@ window.onload = function () {
 };
 
 function setGame() {
-  // board = [
+    // board = [
   //     [2, 2, 2, 2],
   //     [2, 2, 2, 2],
   //     [4, 4, 8, 8],
@@ -22,6 +23,9 @@ function setGame() {
     [0, 0, 0, 0],
   ];
 
+  score = 0;
+  updateScore();
+
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < columns; c++) {
       let tile = document.createElement("div");
@@ -34,6 +38,8 @@ function setGame() {
   //create 2 to begin the game
   setTwo();
   setTwo();
+
+  startTimer();
 }
 
 function updateTile(tile, num) {
@@ -64,7 +70,8 @@ document.addEventListener("keyup", (e) => {
     slideDown();
     spawnTile();
   }
-  document.getElementById("score").innerText = score;
+  updateScore();
+  gameover();
 });
 
 function filterZero(row) {
@@ -72,17 +79,20 @@ function filterZero(row) {
 }
 
 function slide(row) {
-  //[0, 2, 2, 2]
+    //[0, 2, 2, 2]
   row = filterZero(row); //[2, 2, 2]
   for (let i = 0; i < row.length - 1; i++) {
     if (row[i] == row[i + 1]) {
       row[i] *= 2;
-      row[i + 1] = 0;
       score += row[i];
+      if (score > highscore) {
+        highscore = score;
+      }
+      row[i + 1] = 0;
     }
   } //[4, 0, 2]
-  row = filterZero(row); //[4, 2]
-  //add zeroes
+  row = filterZero(row);  //[4, 2]
+//add zeroes
   while (row.length < columns) {
     row.push(0);
   } //[4, 2, 0, 0]
@@ -182,6 +192,7 @@ function hasEmptyTile() {
   }
   return false;
 }
+
 var timer = null;
 var seconds = 0;
 
@@ -219,29 +230,29 @@ function spawnTile() {
 }
 
 function moveTiles() {
-  // Move the tiles
-  // ...
-
-  // Start the timer if it's not already running
   if (timer === null) {
     startTimer();
   }
 }
 
+function updateScore() {
+  document.getElementById("score").innerText = score;
+  document.getElementById("highscore").innerText = highscore;
+}
 function isGameOver() {
-  // Check if there are any empty tiles
   if (hasEmptyTile()) {
     return false;
   }
 
-  // Check if any adjacent tiles have the same value
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < columns; c++) {
       let tileValue = board[r][c];
-      if (c < columns - 1 && board[r][c + 1] == tileValue) {
+
+      // Check if any adjacent tiles have the same value
+      if (c < columns - 1 && board[r][c + 1] === tileValue) {
         return false;
       }
-      if (r < rows - 1 && board[r + 1][c] == tileValue) {
+      if (r < rows - 1 && board[r + 1][c] === tileValue) {
         return false;
       }
     }
@@ -256,15 +267,16 @@ function gameover() {
   if (isGameOver()) {
     // Stop the timer
     clearInterval(timer);
-
-    // Show the popup with score and time taken
-    var popup = document.getElementById("popup");
-    popup.innerHTML =
-      "<p>You lost!</p><p>Score: " +
-      score +
-      "</p><p>Time taken: " +
-      seconds +
-      " seconds</p><button onclick='newGame()'>New Game</button><button onclick='goToHomepage()'>Exit to Homepage</button>";
-    popup.style.display = "block";
+    timer = null;
+    alert("Game Over!\nYour score: " + score + "\nHighscore: " + highscore);
+    resetGame();
   }
+}
+
+function resetGame() {
+  var boardElement = document.getElementById("board");
+  while (boardElement.firstChild) {
+    boardElement.firstChild.remove();
+  }
+  setGame();
 }
