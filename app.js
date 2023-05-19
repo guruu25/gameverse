@@ -8,13 +8,15 @@ const app = express();
 app.use(express.json()); // to process JSON in request body
 app.use(express.static('public'));
 
-// app.use('/api/friends', friendsRouter);
+app.use('/api/friends', friendsRouter);
+app.use('/api/user', friendsRouter)
 
 app.use('/api/update', usersRouter);
 // POST /api/register
 app.use('/api/register', usersRouter);
 app.use('/api/delete', usersRouter);
 app.use('/api/login', usersRouter);
+
 
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, '/main.html'));
