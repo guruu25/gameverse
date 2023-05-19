@@ -1,9 +1,9 @@
-const { pool } = require("./databaseConnection");
+const pool = require('../database')
 const {
   NotFoundError,
   DuplicateEntryError,
   SqlLiteErrorCodes,
-} = require("./errors");
+} = require("../errors");
 
 // getUserInfo function
 module.exports.getUserInfo = function getUserInfo(userid) {
@@ -21,7 +21,7 @@ module.exports.updateUserInfo = function updateUserInfo(userid, username, email,
   return pool
     .query("UPDATE user SET username = ?, email = ?, password = ? WHERE userid = ?", [username, email, password, userid])
     .then((result) => {
-      if (!result.affectedRows) throw new Error(`User ${userid} not found`);
+      if (!result.affectedRows) throw new NotFoundError(`User ${userid} not found`);
       return;
     });
 };
