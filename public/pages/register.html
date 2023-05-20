@@ -2,12 +2,13 @@
 <html>
   <head>
     <link rel="stylesheet" href="../pages/styles/style.css" />
+    <script src = login.js></script>
     <title>Login</title>
   </head>
   <body>
     <body>
       <div class="login-page">
-        <form action="action_page.php">
+        <form action="/api/register" class="register-form">
           <div class="container">
             <h1>Register</h1>
             <p>Please fill in this form to create an account.</p>
@@ -17,8 +18,8 @@
             <input
               type="text"
               placeholder="Enter Username"
-              name="email"
-              id="email"
+              name="Username"
+              id="Username"
               required
             />
 
