@@ -16,6 +16,7 @@ app.use('/api/update', usersRouter);
 app.use('/api/register', usersRouter);
 app.use('/api/delete', usersRouter);
 app.use('/api/login', usersRouter);
+app.use('/api/setting',settingsRouter)
 
 
 app.get('/', (req, res) => {

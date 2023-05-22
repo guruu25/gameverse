@@ -1,4 +1,4 @@
-const { pool } = require("./databaseConnection");
+const { pool } = require("../database");
 const { NotFoundError } = require("./errors");
 
 // Get user settings by user ID

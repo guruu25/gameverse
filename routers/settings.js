@@ -3,6 +3,7 @@ const router = express.Router();
 const fetch = require("node-fetch");
 const settings = require("../models/settings.js");
 
+
 router.get("/", async (req, res) => {
   const userId = req.session.userId;
   if (!userId) {
