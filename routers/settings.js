@@ -20,7 +20,7 @@ router.get("/", async (req, res) => {
 });
 
 router.get("/background", async (req, res) => {
-  const userid = req.session.userId;
+  const userid = req.session.userid;
   if (!userid) {
     return res.status(401).json({ message: "Unauthorized" });
   }
@@ -35,7 +35,7 @@ router.get("/background", async (req, res) => {
 });
 
 router.post("/background", async (req, res) => {
-  const userid = req.session.userId;
+  const userid = req.session.userid;
   if (!userid) {
     return res.status(401).json({ message: "Unauthorized" });
   }
@@ -52,7 +52,7 @@ router.post("/background", async (req, res) => {
 });
 
 router.get("/volume", async (req, res) => {
-  const userid = req.session.userId;
+  const userid = req.session.userid;
   if (!userid) {
     return res.status(401).json({ message: "Unauthorized" });
   }
@@ -67,7 +67,7 @@ router.get("/volume", async (req, res) => {
 });
 
 router.post("/volume", async (req, res) => {
-  const userid = req.session.userId;
+  const userid = req.session.userid;
   if (!userid) {
     return res.status(401).json({ message: "Unauthorized" });
   }
