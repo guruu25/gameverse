@@ -11,30 +11,39 @@ const router = express.Router();
 
 router.use(bodyParser.json());
 
+// isValidEmail fucntion
+function isValidEmail(email) {
+  // Regular expression pattern for email validation
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
+}
 
-// // POST /api/login endpoint
-// router.get("/api/login", function (req, res) {
-//   const { username, password } = req.body;
 
-//   // Validate the user's credentials against the database
-//   getUserInfo(username)
-//     .then((user) => {
-//       if (user.password === password) {
-//         // Credentials are valid
-//         res.json({ success: true });
-//       } else {
-//         // Invalid credentials
-//         res.json({ success: false });
-//       }
-//     })
-//     .catch((error) => {
-//       console.error("Error:", error);
-//       res.status(500).json({ success: false, error: "Internal server error" });
-//     });
-// });
+// /api/login endpoint
+router.get("/userid", function (req, res) {
 
-// // DELETE /user/delete endpoint
-// router.delete("/api/delete", function (req, res) {
+
+  const { username, password } = req.body;
+
+  // Validate the user's credentials against the database
+  getUserInfo(username)
+    .then((user) => {
+      if (user.password === password) {
+        // Credentials are valid
+        res.json({ success: true });
+      } else {
+        // Invalid credentials
+        res.json({ success: false });
+      }
+    })
+    .catch((error) => {
+      console.error("Error:", error);
+      res.status(500).json({ success: false, error: "Internal server error" });
+    });
+});
+
+// // DELETE user endpoint
+// router.delete("/:userid", function (req, res) {
 //   var userid = req.params.userid;
 
 //   deleteUserInfo(userid)
@@ -55,32 +64,32 @@ router.use(bodyParser.json());
 //     });
 // });
 
-// POST /api/users endpoint
+//Registering user endpoint
 router.post("/", function (req, res) {
-  let username = req.query.username; 
-  let password = req.query.password;
-  let email = req.query.email;
-  console.log(req.query.username);
-  console.log(req.query.password);
-  console.log(req.query.email);
+  let username = req.body.username;
+  let password = req.body.password;
+  let email = req.body.email;
+  console.log(req.body.username);
+  console.log(req.body.password);
+  console.log(req.body.email);
 
   // Check for undefined or null values
   if (
-    typeof req.query.username === undefined ||
-    req.query.username === null ||
-    typeof req.query.password === undefined ||
-    req.query.password === null ||
-    typeof req.query.email === undefined ||
-    req.query.email === null
+    typeof req.body.username === undefined ||
+    req.body.username === null ||
+    typeof req.body.password === undefined ||
+    req.body.password === null ||
+    typeof req.body.email === undefined ||
+    req.body.email === null
   ) {
     res.status(400).json({ error_msg: "Missing data" });
   } else {
     // validates the user input, ensuring data integrity and security, before proceeding with user registration
-    if (!isValidEmail(req.query.email)) {
+    if (!isValidEmail(req.body.email)) {
       res.status(400).json({ error_msg: "Invalid email format" });
       return;
     }
-    if (!isValidPassword(req.query.password)) {
+    if (!isValidPassword(req.body.password)) {
       res.status(400).json({ error_msg: "Invalid password format" });
       return;
     }
@@ -99,8 +108,8 @@ router.post("/", function (req, res) {
   }
 });
 
-// // PUT updateUser endpoint
-// router.put("/api/update", function (req, res) {
+// // UPDATE user profile
+// router.put("/:userid", function (req, res) {
 //   let userid = parseInt(req.params.userid);
 //   let username = req.body.username;
 //   let email = req.body.email;
