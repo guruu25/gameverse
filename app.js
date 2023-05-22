@@ -3,6 +3,7 @@ const path = require('path');
 const createHttpError = require('http-errors');
 const friendsRouter = require('./routers/friends');
 const usersRouter = require('./routers/users');
+const settingsRouter = require('./routers/settings');
 
 const app = express();
 app.use(express.json()); // to process JSON in request body
@@ -16,7 +17,7 @@ app.use('/api/update', usersRouter);
 app.use('/api/register', usersRouter);
 app.use('/api/delete', usersRouter);
 app.use('/api/login', usersRouter);
-app.use('/api/setting',settingsRouter)
+app.use('/api/settings',settingsRouter)
 
 
 app.get('/', (req, res) => {
@@ -31,6 +32,7 @@ app.use((req, res, next) =>
 // Error handler
 // eslint-disable-next-line no-unused-vars
 app.use(function (err, req, res, next) {
+    console.log(err)
     return res.status(err.status || 500).json({ error: err.message || 'Unknown Server Error!' });
 });
 
