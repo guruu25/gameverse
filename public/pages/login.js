@@ -42,11 +42,12 @@ document.addEventListener("DOMContentLoaded", function () {
     const emailInput = document.getElementById("email");
     const passwordInput = document.getElementById("psw");
     const repeatPasswordInput = document.getElementById("psw-repeat");
-    const username = usernameInput;
-    console.log(username);
-    const email = emailInput;
-    const password = passwordInput;
-    const repeatPassword = repeatPasswordInput;
+    const username = usernameInput.value;
+    const email = emailInput.value;
+    const password = passwordInput.value;
+    const repeatPassword = repeatPasswordInput.value;
+
+  
 
     // // Validate input fields
     // if (password !== repeatPassword) {
@@ -62,18 +63,23 @@ document.addEventListener("DOMContentLoaded", function () {
       },
       body: JSON.stringify({ username, email, password }),
     })
-      .then((response) => response.json())
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Network response was not ok");
+        }
+        return response.json();
+      })
       .then((data) => {
         if (data.success) {
-          alert("User created successfully. Please log in."); // Display success message
-          window.location.href = "../pages/login.html"; // Redirect to login.html
+          alert("User created successfully. Please log in.");
+          window.location.href = "../pages/login.html";
         } else {
-          alert("Failed to create user. Please try again."); // Display error message
+          alert("Failed to create user. Please try again.");
         }
       })
       .catch((error) => {
         console.error("Error:", error);
-      });
+      });    
   });
 });
 

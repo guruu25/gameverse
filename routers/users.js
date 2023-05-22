@@ -18,8 +18,11 @@ function isValidEmail(email) {
   return emailRegex.test(email);
 }
 
+
 // /api/login endpoint
 router.get("/userid", function (req, res) {
+
+
   const { username, password } = req.body;
 
   // Validate the user's credentials against the database
