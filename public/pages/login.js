@@ -1,35 +1,35 @@
 // Logging into the application
-// document.addEventListener("DOMContentLoaded", function () {
-//   const loginForm = document.querySelector(".login-form");
-//   loginForm.addEventListener("submit", function (event) {
-//     event.preventDefault(); // Prevent form submission
+document.addEventListener("DOMContentLoaded", function () {
+  const loginForm = document.querySelector(".login-form");
+  loginForm.addEventListener("submit", function (event) {
+    event.preventDefault(); // Prevent form submission
 
-//     const usernameInput = document.getElementById("username");
-//     const passwordInput = document.getElementById("password");
-//     const username = usernameInput.value;
-//     const password = passwordInput.value;
+    const usernameInput = document.getElementById("username");
+    const passwordInput = document.getElementById("password");
+    const username = usernameInput.value;
+    const password = passwordInput.value;
 
-//     // Send request to validate credentials
-//     fetch("/api/login", {
-//       method: "POST",
-//       headers: {
-//         "Content-Type": "application/json",
-//       },
-//       body: JSON.stringify({ username, password }),
-//     })
-//       .then((response) => response.json())
-//       .then((data) => {
-//         if (data.success) {
-//           window.location.href = "../pages/index.html"; // Redirect to index.html
-//         } else {
-//           alert("Username and password not found. Please try again.");
-//         }
-//       })
-//       .catch((error) => {
-//         console.error("Error:", error);
-//       });
-//   });
-// });
+    // Send request to validate credentials
+    fetch("/api/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ username, password }),
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success) {
+          window.location.href = "../pages/index.html"; // Redirect to index.html
+        } else {
+          alert("Username and password not found. Please try again.");
+        }
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+      });
+  });
+});
 
 // Registering a new user
 document.addEventListener("DOMContentLoaded", function () {
