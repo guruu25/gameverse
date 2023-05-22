@@ -12,26 +12,26 @@ const router = express.Router();
 router.use(bodyParser.json());
 
 
-// // POST /api/login endpoint
-// router.get("/api/login", function (req, res) {
-//   const { username, password } = req.body;
+// POST /api/login endpoint
+router.get("/api/login", function (req, res) {
+  const { username, password } = req.body;
 
-//   // Validate the user's credentials against the database
-//   getUserInfo(username)
-//     .then((user) => {
-//       if (user.password === password) {
-//         // Credentials are valid
-//         res.json({ success: true });
-//       } else {
-//         // Invalid credentials
-//         res.json({ success: false });
-//       }
-//     })
-//     .catch((error) => {
-//       console.error("Error:", error);
-//       res.status(500).json({ success: false, error: "Internal server error" });
-//     });
-// });
+  // Validate the user's credentials against the database
+  getUserInfo(username)
+    .then((user) => {
+      if (user.password === password) {
+        // Credentials are valid
+        res.json({ success: true });
+      } else {
+        // Invalid credentials
+        res.json({ success: false });
+      }
+    })
+    .catch((error) => {
+      console.error("Error:", error);
+      res.status(500).json({ success: false, error: "Internal server error" });
+    });
+});
 
 // // DELETE /user/delete endpoint
 // router.delete("/api/delete", function (req, res) {
