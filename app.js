@@ -12,12 +12,10 @@ app.use(express.static('public'));
 app.use('/api/friends', friendsRouter);
 app.use('/api/user', friendsRouter)
 
-app.use('/api/update', usersRouter);
-// POST /api/register
-app.use('/api/register', usersRouter);
-app.use('/api/delete', usersRouter);
-app.use('/api/login', usersRouter);
+
+app.use('/api/user', usersRouter);
 app.use('/api/settings',settingsRouter)
+
 
 
 app.get('/', (req, res) => {
