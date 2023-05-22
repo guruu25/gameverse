@@ -1,5 +1,14 @@
 const { getConnection } = require("./databaseConnection");
 
+
+module.exports.insertHighscore = function insertHighscore(highscore) {
+  return pool.query("SELECT * FROM records WHERE userid = ?", [userId])
+    .then((highscore) => {
+      if (!highscore) throw new NotFoundError(`Highscore not found for user ${userId}`);
+      return highscore;
+    });
+};
+
 module.exports.getHighscore = function getAllHighscore(highscore) {
     const connection = getConnection();
     return connection
