@@ -2,10 +2,10 @@ const { pool } = require("../database");
 const { NotFoundError } = require("./errors");
 
 // Get user settings by user ID
-module.exports.getUserSettings = function getUserSettings(userId) {
-  return pool.query("SELECT * FROM settings WHERE user_id = ?", [userId])
+module.exports.getUserSettings = function getUserSettings(userid) {
+  return pool.query("SELECT * FROM settings WHERE user_id = ?", [userid])
     .then((settings) => {
-      if (!settings) throw new NotFoundError(`Settings not found for user ${userId}`);
+      if (!settings) throw new NotFoundError(`Settings not found for user ${userid}`);
       return settings;
     });
 };
@@ -21,11 +21,11 @@ module.exports.updateBackgroundPreference = function updateBackgroundPreference(
 };
 
 // Update user volume preference
-module.exports.updateVolumePreference = function updateVolumePreference(userId, volume) {
+module.exports.updateVolumePreference = function updateVolumePreference(userid, volume) {
   
-  return pool.query("UPDATE settings SET volume = ? WHERE user_id = ?", [volume, userId])
+  return pool.query("UPDATE settings SET volume = ? WHERE user_id = ?", [volume, userid])
     .then((response) => {
-      if (!response.affectedRows) throw new NotFoundError(`Settings not found for user ${userId}`);
+      if (!response.affectedRows) throw new NotFoundError(`Settings not found for user ${userid}`);
       return;
     });
 };
