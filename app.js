@@ -3,6 +3,7 @@ const path = require('path');
 const createHttpError = require('http-errors');
 const friendsRouter = require('./routers/friends');
 const usersRouter = require('./routers/users');
+const recordsRouter = require('./routers/records');
 const settingsRouter = require('./routers/settings');
 
 const app = express();
@@ -11,6 +12,12 @@ app.use(express.static('public'));
 
 app.use('/api/friends', friendsRouter);
 app.use('/api/user', friendsRouter)
+app.use('/highscore', recordsRouter)
+app.use('/api/update', usersRouter);
+// POST /api/register
+app.use('/api/register', usersRouter);
+app.use('/api/delete', usersRouter);
+app.use('/api/login', usersRouter);
 
 
 app.use('/api/users', usersRouter);
