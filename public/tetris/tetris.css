@@ -1,15 +1,10 @@
 /* CSS styling for the game */
-body {
-    background-color: #222;
-    color: #fff;
-}
-
 #game-board {
     width: 200px;
     height: 400px;
     border: 1px solid #fff;
     position: relative;
-    background-color: #333;
+    background-color: #ffffff;
 }
 
 .block {
