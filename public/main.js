@@ -11,7 +11,7 @@ function selectGame(gameid) {
     } else if (gameid == 3) {
         window.location.href = '/space-invaders/index.html'; 
     } else if (gameid == 4) {
-
+        window.location.href = '/tetris/tetris.html';
     } else if (gameid == 5) {
 
     }
