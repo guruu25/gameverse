@@ -20,7 +20,7 @@ app.use('/api/delete', usersRouter);
 app.use('/api/login', usersRouter);
 
 
-app.use('/api/user', usersRouter);
+app.use('/api/users', usersRouter);
 app.use('/api/settings',settingsRouter)
 
 
