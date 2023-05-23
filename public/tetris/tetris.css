@@ -1,42 +1,48 @@
-        /* CSS styling for the game */
-        #game-board {
-            width: 200px;
-            height: 400px;
-            border: 1px solid #000;
-            position: relative;
-        }
+/* CSS styling for the game */
+body {
+    background-color: #222;
+    color: #fff;
+}
 
-        .block {
-            width: 20px;
-            height: 20px;
-            position: absolute;
-        }
+#game-board {
+    width: 200px;
+    height: 400px;
+    border: 1px solid #fff;
+    position: relative;
+    background-color: #333;
+}
 
-        /* CSS styling for different block colors */
-        .block-cyan {
-            background-color: cyan;
-        }
+.block {
+    width: 20px;
+    height: 20px;
+    position: absolute;
+}
 
-        .block-blue {
-            background-color: blue;
-        }
+/* CSS styling for different block colors */
+.block-cyan {
+    background-color: cyan;
+}
 
-        .block-orange {
-            background-color: orange;
-        }
+.block-blue {
+    background-color: blue;
+}
 
-        .block-yellow {
-            background-color: yellow;
-        }
+.block-orange {
+    background-color: orange;
+}
 
-        .block-lime {
-            background-color: lime;
-        }
+.block-yellow {
+    background-color: yellow;
+}
 
-        .block-purple {
-            background-color: purple;
-        }
+.block-lime {
+    background-color: lime;
+}
 
-        .block-red {
-            background-color: red;
-        }
+.block-purple {
+    background-color: purple;
+}
+
+.block-red {
+    background-color: red;
+}

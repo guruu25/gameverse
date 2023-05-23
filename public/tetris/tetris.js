@@ -1,3 +1,4 @@
+
 // JavaScript code for the game
 
 // Constants for block colors
@@ -87,7 +88,7 @@ function increaseScore(linesCleared) {
 }
 
 // Function to draw the game board
-
+// Function to draw the game board
 function drawBoard() {
     const gameBoard = document.getElementById("game-board");
     if (gameBoard === null) {
@@ -120,6 +121,7 @@ function drawBoard() {
         });
     });
 }
+
 
 // Function to move the current block down
 function moveDown() {
@@ -228,6 +230,10 @@ function clearLines() {
     }
 
     increaseScore(linesCleared);
+
+    if (linesCleared > 0) {
+        clearLines(); // Recursively check for additional lines to clear
+    }
 }
 
 // Function to start the game
@@ -265,3 +271,5 @@ function handleKeyDown(event) {
 
 // Start the game
 startGame();
+
+
