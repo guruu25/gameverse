@@ -11,24 +11,16 @@ const router = express.Router();
 
 router.use(bodyParser.json());
 
-// isValidEmail fucntion
-function isValidEmail(email) {
-  // Regular expression pattern for email validation
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailRegex.test(email);
-}
 
-
-// /api/login endpoint
-router.get("/userid", function (req, res) {
-
-
+// POST /api/login endpoint
+router.post("/api/login", function (req, res) {
   const { username, password } = req.body;
 
   // Validate the user's credentials against the database
   getUserInfo(username)
     .then((user) => {
       if (user.password === password) {
+        console.log("Valid user. Logging in.")
         // Credentials are valid
         res.json({ success: true });
       } else {
@@ -42,8 +34,8 @@ router.get("/userid", function (req, res) {
     });
 });
 
-// // DELETE user endpoint
-// router.delete("/:userid", function (req, res) {
+// // DELETE /user/delete endpoint
+// router.delete("/api/delete", function (req, res) {
 //   var userid = req.params.userid;
 
 //   deleteUserInfo(userid)
@@ -64,32 +56,45 @@ router.get("/userid", function (req, res) {
 //     });
 // });
 
-//Registering user endpoint
-router.post("/", function (req, res) {
-  let username = req.body.username;
-  let password = req.body.password;
-  let email = req.body.email;
-  console.log(req.body.username);
-  console.log(req.body.password);
-  console.log(req.body.email);
+function isValidEmail(email) {
+  // Regular expression pattern for email validation
+  // Returns true if email is valid
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
+}
+
+function isValidPassword(password) {
+  // Regular expression pattern for password validation
+  // Returns true if password is valid
+  const passwordRegex = /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{4,}$/;
+  return passwordRegex.test(password);
+}
+
+// POST /api/users endpoint
+router.post("/api/register", function (req, res) {
+  const username = req.body.username; 
+  const password = req.body.password;
+  const email = req.body.email;
+  console.log(req.body);
 
   // Check for undefined or null values
   if (
-    typeof req.body.username === undefined ||
-    req.body.username === null ||
-    typeof req.body.password === undefined ||
-    req.body.password === null ||
-    typeof req.body.email === undefined ||
-    req.body.email === null
+    typeof username === undefined ||
+      username === null ||
+    typeof password === undefined ||
+      password === null ||
+    typeof email === undefined ||
+      email === null
   ) {
     res.status(400).json({ error_msg: "Missing data" });
   } else {
+    
     // validates the user input, ensuring data integrity and security, before proceeding with user registration
-    if (!isValidEmail(req.body.email)) {
+    if (!isValidEmail(email)) {
       res.status(400).json({ error_msg: "Invalid email format" });
       return;
     }
-    if (!isValidPassword(req.body.password)) {
+    if (!isValidPassword(password)) {
       res.status(400).json({ error_msg: "Invalid password format" });
       return;
     }
@@ -108,47 +113,47 @@ router.post("/", function (req, res) {
   }
 });
 
-// // UPDATE user profile
-// router.put("/:userid", function (req, res) {
-//   let userid = parseInt(req.params.userid);
-//   let username = req.body.username;
-//   let email = req.body.email;
-//   let password = req.body.password;
+// PUT updateUser endpoint
+router.put("/api/update", function (req, res) {
+  let userid = parseInt(req.params.userid);
+  let username = req.body.username;
+  let email = req.body.email;
+  let password = req.body.password;
 
-//   let promises = [];
+  let promises = [];
 
-//   if (username !== undefined && email === undefined && password === undefined) {
-//     promises.push(updateUserInfo(userid, username, null, null));
-//   } else if (
-//     username === undefined &&
-//     email !== undefined &&
-//     password === undefined
-//   ) {
-//     promises.push(updateUserInfo(userid, null, email, null));
-//   } else if (
-//     username === undefined &&
-//     email === undefined &&
-//     password !== undefined
-//   ) {
-//     promises.push(updateUserInfo(userid, null, null, password));
-//   } else if (
-//     username !== undefined &&
-//     email !== undefined &&
-//     password !== undefined
-//   ) {
-//     promises.push(updateUserInfo(userid, username, email, password));
-//   }
+  if (username !== undefined && email === undefined && password === undefined) {
+    promises.push(updateUserInfo(userid, username, null, null));
+  } else if (
+    username === undefined &&
+    email !== undefined &&
+    password === undefined
+  ) {
+    promises.push(updateUserInfo(userid, null, email, null));
+  } else if (
+    username === undefined &&
+    email === undefined &&
+    password !== undefined
+  ) {
+    promises.push(updateUserInfo(userid, null, null, password));
+  } else if (
+    username !== undefined &&
+    email !== undefined &&
+    password !== undefined
+  ) {
+    promises.push(updateUserInfo(userid, username, email, password));
+  }
 
-//   Promise.all(promises)
-//     .then(() => {
-//       res
-//         .type("application/json")
-//         .json({ success_msg: "User updated successfully" });
-//     })
-//     .catch((err) => {
-//       console.log(err);
-//       res.status(500).json({ error_msg: "Internal server error" });
-//     });
-// });
+  Promise.all(promises)
+    .then(() => {
+      res
+        .type("application/json")
+        .json({ success_msg: "User updated successfully" });
+    })
+    .catch((err) => {
+      console.log(err);
+      res.status(500).json({ error_msg: "Internal server error" });
+    });
+});
 
 module.exports = router;
