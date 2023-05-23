@@ -1,5 +1,5 @@
 const { pool } = require("../database");
-const { NotFoundError } = require("./errors");
+const { NotFoundError } = require("../errors");
 
 // Get user settings by user ID
 module.exports.getUserSettings = (userid) => {
