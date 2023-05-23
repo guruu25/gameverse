@@ -13,7 +13,7 @@ app.use('/api/friends', friendsRouter);
 app.use('/api/user', friendsRouter)
 
 
-app.use('/api/user', usersRouter);
+app.use('/api/users', usersRouter);
 app.use('/api/settings',settingsRouter)
 
 

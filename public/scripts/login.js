@@ -31,58 +31,6 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 });
 
-// Registering a new user
-document.addEventListener("DOMContentLoaded", function () {
-  const registerForm = document.querySelector(".register-form");
-  console.log(registerForm);
-  registerForm.addEventListener("submit", function (event) {
-    event.preventDefault(); // Prevent form submission
-
-    const usernameInput = document.getElementById("Username");
-    const emailInput = document.getElementById("email");
-    const passwordInput = document.getElementById("psw");
-    const repeatPasswordInput = document.getElementById("psw-repeat");
-    const username = usernameInput.value;
-    const email = emailInput.value;
-    const password = passwordInput.value;
-    const repeatPassword = repeatPasswordInput.value;
-
-  
-
-    // // Validate input fields
-    // if (password !== repeatPassword) {
-    //   alert("Passwords do not match. Please try again.");
-    //   return;
-    // }
-
-    // Send request to create a new user
-    fetch("/api/register", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ username, email, password }),
-    })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("Network response was not ok");
-        }
-        return response.json();
-      })
-      .then((data) => {
-        if (data.success) {
-          alert("User created successfully. Please log in.");
-          window.location.href = "../pages/login.html";
-        } else {
-          alert("Failed to create user. Please try again.");
-        }
-      })
-      .catch((error) => {
-        console.error("Error:", error);
-      });    
-  });
-});
-
 // //Delete user
 // document.addEventListener("DOMContentLoaded", function () {
 //   const deleteBtn = document.querySelector(".delete-button");
@@ -149,49 +97,5 @@ document.addEventListener("DOMContentLoaded", function () {
 //           console.error("Error:", error);
 //         });
 //     }
-//   });
-// });
-
-// //Update user
-// document.addEventListener("DOMContentLoaded", function () {
-//   const registerForm = document.querySelector(".register-form");
-//   registerForm.addEventListener("submit", function (event) {
-//     event.preventDefault(); // Prevent form submission
-
-//     const usernameInput = document.getElementById("username");
-//     const emailInput = document.getElementById("email");
-//     const passwordInput = document.getElementById("password");
-//     const repeatPasswordInput = document.getElementById("repeat-password");
-//     const username = usernameInput.value;
-//     const email = emailInput.value;
-//     const password = passwordInput.value;
-//     const repeatPassword = repeatPasswordInput.value;
-
-//     // Validate input fields
-//     if (password !== repeatPassword) {
-//       alert("Passwords do not match. Please try again.");
-//       return;
-//     }
-
-//     // Send request to update the user profile
-//     fetch("/api/users", {
-//       method: "POST",
-//       headers: {
-//         "Content-Type": "application/json",
-//       },
-//       body: JSON.stringify({ username, email, password }),
-//     })
-//       .then((response) => response.json())
-//       .then((data) => {
-//         if (data.success) {
-//           alert("Profile updated successfully."); // Display success message
-//           // Perform any additional actions or redirects as needed
-//         } else {
-//           alert("Failed to update profile. Please try again."); // Display error message
-//         }
-//       })
-//       .catch((error) => {
-//         console.error("Error:", error);
-//       });
 //   });
 // });
