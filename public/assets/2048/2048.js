@@ -9,7 +9,7 @@ window.onload = function () {
 };
 
 function setGame() {
-    // board = [
+  // board = [
   //     [2, 2, 2, 2],
   //     [2, 2, 2, 2],
   //     [4, 4, 8, 8],
@@ -79,7 +79,7 @@ function filterZero(row) {
 }
 
 function slide(row) {
-    //[0, 2, 2, 2]
+  //[0, 2, 2, 2]
   row = filterZero(row); //[2, 2, 2]
   for (let i = 0; i < row.length - 1; i++) {
     if (row[i] == row[i + 1]) {
@@ -91,8 +91,8 @@ function slide(row) {
       row[i + 1] = 0;
     }
   } //[4, 0, 2]
-  row = filterZero(row);  //[4, 2]
-//add zeroes
+  row = filterZero(row); //[4, 2]
+  //add zeroes
   while (row.length < columns) {
     row.push(0);
   } //[4, 2, 0, 0]
@@ -192,7 +192,7 @@ function hasEmptyTile() {
   }
   return false;
 }
-
+//timer functions
 var timer = null;
 var seconds = 0;
 
@@ -239,6 +239,8 @@ function updateScore() {
   document.getElementById("score").innerText = score;
   document.getElementById("highscore").innerText = highscore;
 }
+
+// Game over functions
 function isGameOver() {
   if (hasEmptyTile()) {
     return false;
@@ -268,15 +270,38 @@ function gameover() {
     // Stop the timer
     clearInterval(timer);
     timer = null;
-    alert("Game Over!\nYour score: " + score + "\nHighscore: " + highscore);
-    resetGame();
+
+    // Show the game over popup
+    showGameOverPopup();
   }
 }
 
+// Popup functions
+function showGameOverPopup() {
+  let popup = document.getElementById("popup");
+  popup.style.display = "block";
+
+  let scoreElement = document.getElementById("popup-score");
+  scoreElement.innerText = score;
+
+  let timeElement = document.getElementById("popup-time");
+  timeElement.innerText = seconds + " seconds";
+}
+
 function resetGame() {
+  let popup = document.getElementById("popup");
+  popup.style.display = "none";
+
   var boardElement = document.getElementById("board");
   while (boardElement.firstChild) {
     boardElement.firstChild.remove();
   }
+
   setGame();
+}
+
+function goToHomepage() {
+  // Redirect to the homepage
+  window.location.href = "../main.html";
+  alert("Redirecting to the homepage...");
 }
