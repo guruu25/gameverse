@@ -1,9 +1,26 @@
+const gameId = +localStorage.getItem('gameid');
+const userId = +localStorage.getItem('userid');
+
+function displayFriendList(modulesBody, friendsRequests) {
+    const friendsList = document.getElementById("friends-requests-list");
+
+    // Clear the existing content
+    modulesBody.innerHTML = "";
+
+    // Create a list item for each friend request
+    friendsRequests.forEach((request) => {
+        const listItem = document.createElement("li");
+        listItem.textContent = `${request.username}`;
+        friendsList.appendChild(listItem);
+    });
+}
+
 function displayReceivedList(modulesBody, receivedRequests) {
     // Clear the existing list
     modulesBody.innerHTML = "";
 
     // Create a new list item for each received request
-    receivedRequests.forEach(request => {
+    receivedRequests.forEach((request) => {
         const listItem = document.createElement("li");
 
         // Create a container div for the request details and buttons
@@ -12,16 +29,16 @@ function displayReceivedList(modulesBody, receivedRequests) {
 
         // Create a span to display the username
         const usernameSpan = document.createElement("span");
-        usernameSpan.innerText = request.username;
+        usernameSpan.innerText = `${request.username}`;
 
         // Create a tick button to accept the request
         const acceptButton = document.createElement("button");
         acceptButton.innerText = "✔";
         acceptButton.classList.add("accept-button");
-
+        const id = +`${request.id}`
         // Add event listener to accept button
-        acceptButton.addEventListener("click", () => {
-            acceptRequest(request.id);
+        acceptButton.addEventListener("click", (request) => {
+            acceptRequest(id, acceptButton, listItem);
         });
 
         // Create a reject button to reject the request
@@ -30,8 +47,8 @@ function displayReceivedList(modulesBody, receivedRequests) {
         rejectButton.classList.add("reject-button");
 
         // Add event listener to reject button
-        rejectButton.addEventListener("click", () => {
-            rejectRequest(request.id);
+        rejectButton.addEventListener("click", (request) => {
+            rejectRequest(id, rejectButton, listItem);
         });
 
         // Append the username span, accept button, and reject button to the container
@@ -46,16 +63,16 @@ function displayReceivedList(modulesBody, receivedRequests) {
         modulesBody.appendChild(listItem);
     });
 }
-
 function displaySentList(modulesBody, sentRequests) {
     // Clear the existing list
     modulesBody.innerHTML = "";
+    console.log(sentRequests);
 
     // Create a new list item for each received request
-    sentRequests.forEach(request => {
-        // Create a container div for the request details and cancel button
+    sentRequests.forEach((request) => {
+
         const listItem = document.createElement("li");
-        listItem.classList.add("sent-request-item");
+        listItem.classList.add("sent-requests-list");
 
         // Create a span to display the request details
         const requestDetails = document.createElement("span");
@@ -63,35 +80,37 @@ function displaySentList(modulesBody, sentRequests) {
 
         // Create a cancel button
         const cancelButton = document.createElement("button");
-        cancelButton.innerText = "X";
+        cancelButton.innerText = "Cancel";
         cancelButton.classList.add("cancel-button");
 
         // Add event listener to cancel button
         cancelButton.addEventListener("click", () => {
-            // Handle cancel request functionality here
             cancelButton.textContent = "loading...";
             cancelButton.disabled = true;
 
-            fetch(`/api/friends/${request.sent_request}/${request.received_request}`, {
+            fetch(`/api/friends/${request.sent_request}/${request.received_request}/${gameId}`, {
                 method: "DELETE",
             })
                 .then((response) => {
-                    if (response.ok) return {};
-                    return response.json();
+                    if (response.ok) {
+                        return {};
+                    }
+                    throw new Error("Request failed: " + response.status);
                 })
                 .then((body) => {
                     if (body.error) {
                         alert(body.error);
                     } else {
-                        modulesBody.removeChild(node);
                         alert("Success!");
                     }
                 })
+                .catch((error) => {
+                    console.error("Error fetching data:", error);
+                    alert("Error occurred while fetching data");
+                })
                 .finally(() => {
-                    cancelButton.textContent = originalValue;
-                    cancelButton.disabled = false;
+                    listItem.remove();
                 });
-
         });
 
         // Append the request details and cancel button to the list item
@@ -102,8 +121,7 @@ function displaySentList(modulesBody, sentRequests) {
         modulesBody.appendChild(listItem);
     });
 }
-
-function acceptRequest(id) {
+function acceptRequest(id, acceptButton, listItem) {
     const originalValue = acceptButton.textContent;
     acceptButton.textContent = "loading...";
     acceptButton.disabled = true;
@@ -113,21 +131,26 @@ function acceptRequest(id) {
         headers: { "Content-Type": "application/json" },
     })
         .then((response) => {
-            if (response.ok) return {};
-            return response.json();
+            if (response.ok) {
+                return console.log("added");
+            }
+            return response.json().then((body) => {
+                throw new Error(body.error || "Error occurred"); // Throw an error with the error message from the response
+            });
         })
-        .then((body) => {
-            if (body.error) {
-                alert(body.error);
-            } else alert("Success!");
+        .then(() => {
+            alert("Success!");
+        })
+        .catch((error) => {
+            alert(error.message);
         })
         .finally(() => {
-            acceptButton.textContent = originalValue;
-            acceptButton.disabled = false;
+            listItem.remove();
         });
-};
 
-function rejectRequest(id) {
+}
+function rejectRequest(id, rejectButton, listItem) {
+    console.log("Num " + id)
     const originalValue = rejectButton.textContent;
     rejectButton.textContent = "loading...";
     rejectButton.disabled = true;
@@ -137,29 +160,24 @@ function rejectRequest(id) {
         headers: { "Content-Type": "application/json" },
     })
         .then((response) => {
-            if (response.ok) return {};
-            return response.json();
+            if (response.ok) {
+                return console.log("changed");
+            }
+            return response.json().then((body) => {
+                throw new Error(body.error || "Error occurred"); // Throw an error with the error message from the response
+            });
         })
-        .then((body) => {
-            if (body.error) {
-                alert(body.error);
-            } else alert("Success!");
+        .then(() => {
+            alert("Success!");
+        })
+        .catch((error) => {
+            alert(error.message);
         })
         .finally(() => {
-            rejectButton.textContent = originalValue;
-            rejectButton.disabled = false;
+            listItem.remove();
         });
-};
-//replace request button with requested (in progress)
-function successfullyRequested() {
-    const requestDiv = document.getElementById("request");
-    requestDiv.removeChild(requestButton);
-    const requestedLabel = document.createElement("span");
-    requestedLabel.textContent = "Requested";
-    requestedLabel.classList.add("requested");
-    requestDiv.appendChild(requestedLabel);
-}
 
+}
 function searchResult(modulesBody, searchResult) {
     // Clear the search results
     modulesBody.innerHTML = "";
@@ -176,7 +194,7 @@ function searchResult(modulesBody, searchResult) {
         resultDiv.className = "search-result";
 
         const username = document.createElement("p");
-        username.textContent = result.username;
+        username.textContent = `${result.username}`;
         resultDiv.appendChild(username);
 
         //for request button
@@ -185,7 +203,7 @@ function searchResult(modulesBody, searchResult) {
         requestButton.addEventListener("click", (event) => {
             event.preventDefault();
             requestButton.disabled = true;
-
+            const id = `${result.userid}`
             //2 Send http request to fetch data
             fetch(`/api/friends`, {
                 method: "POST",
@@ -193,12 +211,12 @@ function searchResult(modulesBody, searchResult) {
                     "Content-Type": "application/json",
                 },
                 body: JSON.stringify({
-                    received_request: userID,//need to check login
-                    sent_request: result.id,
+                    gameid: gameId,
+                    received_request: userId,//need to check login
+                    sent_request: +id,
                 }),
             })
                 .then((response) => {
-                    if (response.ok) return {};
                     return response.json();
                 })
                 .then((body) => {
@@ -206,14 +224,12 @@ function searchResult(modulesBody, searchResult) {
                         return alert(body.error);
                     }
                     //4
-                    return successfullyRequested();
+                    requestButton.disabled = true;
+                    requestButton.textContent = "Requested";
                 })
                 .catch((error) => {
                     console.error("Error fetching data:", error);
                 })
-                .finally(() => {
-                    sentButton.disabled = false;
-                });
         });
         resultDiv.appendChild(requestButton);
 
@@ -221,21 +237,79 @@ function searchResult(modulesBody, searchResult) {
     });
 }
 
-//for received button
+//Game history
+window.addEventListener("DOMContentLoaded", () => {
+    const modulesBody = document.getElementById("game-history-list");
+
+    const friendsRequestsTab = document.getElementById("received-requests-tab");
+    function handleFriendsRequestsTabClick() {
+        friendsRequestsTab.classList.add("disabled");
+        fetch(`/api/friends?gameid=${gameId}&userid=${userId}&type=friends`)
+            .then((response) => response.json())
+            .then((body) => {
+                if (body.error) {
+                    return alert(body.error);
+                }
+                return displayFriendList(modulesBody, body.data);
+            })
+            .catch((error) => {
+                console.error("Error fetching data:", error);
+            })
+            .finally(() => {
+                friendsRequestsTab.classList.remove("disabled");
+            });
+    }
+
+    if (friendsRequestsTab) {
+        friendsRequestsTab.addEventListener("click", handleFriendsRequestsTabClick);
+        handleFriendsRequestsTabClick(); // Trigger the click event automatically
+    }
+});
+
+window.addEventListener("DOMContentLoaded", () => {
+    const modulesBody = document.getElementById("friends-requests-list");
+    const friendsRequestsTab = document.getElementById("received-requests-tab");
+
+    function handleFriendsRequestsTabClick() {
+        friendsRequestsTab.classList.add("disabled");
+        fetch(`/api/friends?gameid=${gameId}&userid=${userId}&type=friends`)
+            .then((response) => response.json())
+            .then((body) => {
+                if (body.error) {
+                    return alert(body.error);
+                }
+                return displayFriendList(modulesBody, body.data);
+            })
+            .catch((error) => {
+                console.error("Error fetching data:", error);
+            })
+            .finally(() => {
+                friendsRequestsTab.classList.remove("disabled");
+            });
+    }
+
+    if (friendsRequestsTab) {
+        friendsRequestsTab.addEventListener("click", handleFriendsRequestsTabClick);
+        handleFriendsRequestsTabClick(); // Trigger the click event automatically
+    }
+});
+
+//for received button (DONE BUT NEED TO DO {SUCCESSFULLY ADDED AND REMOVED BUTTON})
 window.addEventListener("DOMContentLoaded", function () {
-    // Get the modules table body
+
     const modulesBody = document.getElementById("received-requests-list");
 
     //1 press received button
-    const receivedButton = document.getElementById("received-requests-button");
-    receivedButton.addEventListener("click", (event) => {
+    const receivedRequestsTab = document.querySelector("#received-requests-tab");;
+    receivedRequestsTab.addEventListener("click", (event) => {
+
         event.preventDefault();
-        receivedButton.disabled = true;
+        receivedRequestsTab.disabled = true;
 
         //2 Send http request to fetch data
-        fetch("/api/friends")
+
+        fetch(`/api/friends?gameid=${gameId}&userid=${userId}&type=received`)
             .then((response) => {
-                if (response.ok) return {};
                 return response.json();
             })
             .then((body) => {
@@ -243,32 +317,32 @@ window.addEventListener("DOMContentLoaded", function () {
                     return alert(body.error);
                 }
                 //4
-                return displayReceivedList(modulesBody, body);
+                return displayReceivedList(modulesBody, body.data);
             })
             .catch((error) => {
                 console.error("Error fetching data:", error);
             })
             .finally(() => {
-                receivedButton.disabled = false;
+                receivedRequestsTab.disabled = false;
             });
     });
 });
 
-//for sent button with cancel button
+//for sent button with cancel button (CANCEL BUTTON NOT YET DONE)
 window.addEventListener("DOMContentLoaded", function () {
     // Get the modules table body
     const modulesBody = document.getElementById("sent-requests-list");
 
     //1 press received button
-    const sentButton = document.getElementById("sent-requests-button");
-    sentButton.addEventListener("click", (event) => {
+    const sentRequestsTab = document.querySelector("#sent-requests-tab");
+    sentRequestsTab.addEventListener("click", (event) => {
         event.preventDefault();
-        sentButton.disabled = true;
+        sentRequestsTab.disabled = true;
 
         //2 Send http request to fetch data
-        fetch("/api/friends")
+        fetch(`/api/friends?gameid=${gameId}&userid=${userId}&type=sent`)
             .then((response) => {
-                if (response.ok) return {};
+
                 return response.json();
             })
             .then((body) => {
@@ -276,33 +350,33 @@ window.addEventListener("DOMContentLoaded", function () {
                     return alert(body.error);
                 }
                 //4
-                return displayReceivedList(modulesBody, body);
+                return displaySentList(modulesBody, body.data);
             })
             .catch((error) => {
                 console.error("Error fetching data:", error);
             })
             .finally(() => {
-                sentButton.disabled = false;
+                sentRequestsTab.disabled = false;
             });
     });
 });
 
-//for friends search bar
+//for friends search bar (DONE NEED TO SHOW NONE AFTER)
 window.addEventListener("DOMContentLoaded", function () {
     // Get the modules table body
     const modulesBody = document.getElementById("search-results");
-    const username = document.getElementById("search-input").value;
+    // const username = document.getElementById("search-input").value;
 
     //1 press received button
     const searchButton = document.getElementById("search-button");
     searchButton.addEventListener("click", (event) => {
         event.preventDefault();
         searchButton.disabled = true;
-
+        const username = document.getElementById("search-input").value;
+        console.log("Before fetching")
         //2 Send http request to fetch data
         fetch(`/api/user/${username}`)
             .then((response) => {
-                if (response.ok) return {};
                 return response.json();
             })
             .then((body) => {
@@ -310,13 +384,13 @@ window.addEventListener("DOMContentLoaded", function () {
                     return alert(body.error);
                 }
                 //4
-                return searchResult(modulesBody, body);
+                return searchResult(modulesBody, body.data);
             })
             .catch((error) => {
                 console.error("Error fetching data:", error);
             })
             .finally(() => {
-                sentButton.disabled = false;
+                searchButton.disabled = false;
             });
     });
 });
