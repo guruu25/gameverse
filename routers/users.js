@@ -13,7 +13,7 @@ router.use(bodyParser.json());
 
 
 // POST /api/login endpoint
-router.post("/api/login", function (req, res) {
+router.post("/:userid", function (req, res) {
   const { username, password } = req.body;
 
   // Validate the user's credentials against the database
@@ -72,7 +72,7 @@ function isValidPassword(password) {
 }
 
 // POST /api/users endpoint
-router.post("/api/register", function (req, res) {
+router.post("/", function (req, res) {
   const username = req.body.username;
   const password = req.body.password;
   const email = req.body.email;
