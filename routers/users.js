@@ -13,14 +13,21 @@ router.use(bodyParser.json());
 
 
 // POST /api/login endpoint
+<<<<<<< HEAD
+router.post("/api/login", function (req, res) {
+=======
 router.post("/:userid", function (req, res) {
+>>>>>>> d9b53bfface5218719db3a61dd486c6436a08e82
   const { username, password } = req.body;
 
   // Validate the user's credentials against the database
   getUserInfo(username)
     .then((user) => {
       if (user.password === password) {
+<<<<<<< HEAD
+=======
         localStorage.setItem("userid", user.userid);
+>>>>>>> d9b53bfface5218719db3a61dd486c6436a08e82
         console.log("Valid user. Logging in.")
         // Credentials are valid
         res.json({ success: true });
@@ -72,8 +79,13 @@ function isValidPassword(password) {
 }
 
 // POST /api/users endpoint
+<<<<<<< HEAD
+router.post("/api/register", function (req, res) {
+  const username = req.body.username; 
+=======
 router.post("/", function (req, res) {
   const username = req.body.username;
+>>>>>>> d9b53bfface5218719db3a61dd486c6436a08e82
   const password = req.body.password;
   const email = req.body.email;
   console.log(req.body);
@@ -81,6 +93,17 @@ router.post("/", function (req, res) {
   // Check for undefined or null values
   if (
     typeof username === undefined ||
+<<<<<<< HEAD
+      username === null ||
+    typeof password === undefined ||
+      password === null ||
+    typeof email === undefined ||
+      email === null
+  ) {
+    res.status(400).json({ error_msg: "Missing data" });
+  } else {
+    
+=======
     username === null ||
     typeof password === undefined ||
     password === null ||
@@ -90,6 +113,7 @@ router.post("/", function (req, res) {
     res.status(400).json({ error_msg: "Missing data" });
   } else {
 
+>>>>>>> d9b53bfface5218719db3a61dd486c6436a08e82
     // validates the user input, ensuring data integrity and security, before proceeding with user registration
     if (!isValidEmail(email)) {
       res.status(400).json({ error_msg: "Invalid email format" });

@@ -42,4 +42,8 @@ document.addEventListener("DOMContentLoaded", function () {
         console.error("Error:", error);
       });
   });
+<<<<<<< HEAD
 });
+=======
+});
+>>>>>>> d9b53bfface5218719db3a61dd486c6436a08e82
