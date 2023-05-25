@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Settings</title>
+  <script src="settingsInfo.js"></script>
+</head>
+<body>
+  <h1>Welcome, <span id="username"></span>!</h1>
+  <button id="logout">Logout</button>
+
+  <h2>Background</h2>
+  <label for="theme-toggle">Dark mode</label>
+  <input type="checkbox" id="theme-toggle">
+
+  <h2>Volume</h2>
+  <input type="range" id="volume-slider" min="0" max="100">
+
+  <script>
+    const userid = "12345"; // Replace with the actual userid
+
+    // Get the user's username from the server and display it
+    fetch(`/api/user/${userid}/username`)
+      .then(response => response.json())
+      .then(data => {
+        const usernameElement = document.getElementById("username");
+        usernameElement.textContent = data.username;
+      })
+      .catch(error => {
+        console.error("Failed to retrieve username", error);
+      });
+
+    // Logout button click event handler
+    const logoutButton = document.getElementById("logout");
+    logoutButton.addEventListener("click", () => {
+      fetch("/api/logout", {
+        method: "POST",
+      })
+        .then(() => {
+          window.location.href = "/login";
+        })
+        .catch(error => {
+          console.error("Logout failed", error);
+        });
+    });
+
+    // Call functions from settingsInfo.js to update user settings
+    updateUserBackground(userid);
+    updateUserVolume(userid);
+  </script>
+</body>
+</html>
