@@ -13,13 +13,14 @@ router.use(bodyParser.json());
 
 
 // POST /api/login endpoint
-router.post("/api/login", function (req, res) {
+router.post("/:userid", function (req, res) {
   const { username, password } = req.body;
 
   // Validate the user's credentials against the database
   getUserInfo(username)
     .then((user) => {
       if (user.password === password) {
+        localStorage.setItem("userid", user.userid);
         console.log("Valid user. Logging in.")
         // Credentials are valid
         res.json({ success: true });
@@ -71,8 +72,8 @@ function isValidPassword(password) {
 }
 
 // POST /api/users endpoint
-router.post("/api/register", function (req, res) {
-  const username = req.body.username; 
+router.post("/", function (req, res) {
+  const username = req.body.username;
   const password = req.body.password;
   const email = req.body.email;
   console.log(req.body);
@@ -80,15 +81,15 @@ router.post("/api/register", function (req, res) {
   // Check for undefined or null values
   if (
     typeof username === undefined ||
-      username === null ||
+    username === null ||
     typeof password === undefined ||
-      password === null ||
+    password === null ||
     typeof email === undefined ||
-      email === null
+    email === null
   ) {
     res.status(400).json({ error_msg: "Missing data" });
   } else {
-    
+
     // validates the user input, ensuring data integrity and security, before proceeding with user registration
     if (!isValidEmail(email)) {
       res.status(400).json({ error_msg: "Invalid email format" });
