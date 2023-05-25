@@ -3,19 +3,40 @@ const path = require('path');
 const createHttpError = require('http-errors');
 const friendsRouter = require('./routers/friends');
 const usersRouter = require('./routers/users');
+const recordsRouter = require('./routers/records');
+const settingsRouter = require('./routers/settings');
 
 const app = express();
 app.use(express.json()); // to process JSON in request body
 app.use(express.static('public'));
 
 app.use('/api/friends', friendsRouter);
-app.use('/api/user', friendsRouter)
+app.use('/api/user', friendsRouter);
+
+
+//PUT /api/highscore update records table to only put highest score 
+app.use('/api/highscore', recordsRouter);
+
+//GET /api/highscore get all highscore of a person
+app.use('/api/allhighscore', recordsRouter);
+
 
 app.use('/api/update', usersRouter);
+<<<<<<< HEAD
 // POST /api/register
 app.use('/api/register', usersRouter); // for registering
 app.use('/', usersRouter); // for delete
 app.use('/api/login', usersRouter); // for login
+=======
+app.use('/api/register', usersRouter);
+app.use('/api/delete', usersRouter);
+app.use('/api/login', usersRouter);
+>>>>>>> d9b53bfface5218719db3a61dd486c6436a08e82
+
+
+app.use('/api/users', usersRouter);
+app.use('/api/settings',settingsRouter)
+
 
 
 app.get('/', (req, res) => {
@@ -30,6 +51,7 @@ app.use((req, res, next) =>
 // Error handler
 // eslint-disable-next-line no-unused-vars
 app.use(function (err, req, res, next) {
+    console.log(err)
     return res.status(err.status || 500).json({ error: err.message || 'Unknown Server Error!' });
 });
 

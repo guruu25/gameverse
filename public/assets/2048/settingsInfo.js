@@ -4,7 +4,7 @@ const toggleSwitch = document.querySelector("#theme-toggle");
 toggleSwitch.addEventListener("change", () => {
   const theme = toggleSwitch.checked ? "dark" : "light";
 
-  fetch(`/api/user/${userId}/background`, {
+  fetch(`/api/user/${userid}/background`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ background: theme }),
@@ -25,7 +25,7 @@ const volumeSlider = document.querySelector("#volume-slider");
 volumeSlider.addEventListener("change", () => {
   const volume = volumeSlider.value;
 
-  fetch(`/api/user/${userId}/volume`, {
+  fetch(`/api/user/${userid}/volume`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ volume }),

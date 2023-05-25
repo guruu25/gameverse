@@ -24,6 +24,7 @@
                         <h4 class="text-right">Profile Settings</h4>
                     </div>
                     <div class="row mt-2">
+<<<<<<< HEAD
                         <div class="col-md-6"><label class="labels">Username</label><input type="text"
                                 class="form-control" placeholder="first name" value=""></div>
                     </div>
@@ -52,6 +53,18 @@
                             </select>
                         </div>
 
+=======
+                        <div class="col-md-6"><label class="labels">Username</label><input id="username" type="text"
+                                class="form-control" placeholder="username" value=""></div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-12"><label class="labels">Email</label><input id="email" type="text"
+                                class="form-control" placeholder="Email" value=""></div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-12"><label class="labels">Password</label><input id="password" type="text"
+                                class="form-control" placeholder="Password" value=""></div>
+>>>>>>> d9b53bfface5218719db3a61dd486c6436a08e82
                     </div>
                     <div class="mt-5 text-center"><button class="btn btn-primary profile-button" type="submit">Save
                             Profile</button></div>
@@ -61,6 +74,31 @@
             </div>
         </div>
     </div>
+<<<<<<< HEAD
+=======
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+  const usernameInput = document.getElementById("username");
+  const emailInput = document.getElementById("email");
+
+  // Fetch user data from the server and populate the form fields
+  fetch("/api/user/profile")
+    .then((response) => response.json())
+    .then((data) => {
+      if (data.username) {
+        usernameInput.value = data.username;
+      }
+      if (data.email) {
+        emailInput.value = data.email;
+      }
+    })
+    .catch((error) => {
+      console.error("Error:", error);
+    });
+        });
+        </script>
+>>>>>>> d9b53bfface5218719db3a61dd486c6436a08e82
 </body>
 
 </html>
