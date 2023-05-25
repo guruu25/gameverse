@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Settings</title>
+</head>
+
+<body>
+  <h1>User Settings</h1>
+  <div id="user-info">
+    <p>Welcome, <span id="username"></span>! <a href="/logout">Log out</a></p>
+  </div>
+
+  <h2>Background Preference</h2>
+  <div>
+    <label for="theme-toggle">Toggle Dark Mode:</label>
+    <input type="checkbox" id="theme-toggle">
+  </div>
+
+  <h2>Volume Preference</h2>
+  <div>
+    <label for="volume-slider">Adjust Volume:</label>
+    <input type="range" id="volume-slider" min="0" max="100" step="1">
+  </div>
+
+  <script src="settingsInfo.js"></script>
+</body>
+
+</html>
