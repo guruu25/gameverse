@@ -14,7 +14,6 @@ app.use('/api/friends', friendsRouter);
 app.use('/api/user', friendsRouter)
 app.use('/highscore', recordsRouter)
 app.use('/api/update', usersRouter);
-// POST /api/register
 app.use('/api/register', usersRouter);
 app.use('/api/delete', usersRouter);
 app.use('/api/login', usersRouter);
