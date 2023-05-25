@@ -13,7 +13,7 @@ const {
 } = require("../models/friends");
 const router = express.Router();
 
-//3 handle the request
+
 router.get("/:username", function (req, res, next) {
     const username = req.params.username;
     searchByUsername(username)
