@@ -11,257 +11,274 @@ let score = 0;
 let shuffledShapes = [];
 // Array of shapes
 let SHAPES = [
-    [[1, 1, 1, 1]], // Straight Block
-    [
-        [1, 1, 1],
-        [0, 0, 1], // J block
-    ],
-    [
-        [1, 1, 1],
-        [1, 0, 0], // L block
-    ],
-    [
-        [1, 1],
-        [1, 1], // Square block
-    ],
-    [
-        [0, 1, 1],
-        [1, 1, 0], // S block
-    ],
-    [
-        [1, 1, 1],
-        [0, 1, 0], // T block
-    ],
-    [
-        [1, 1, 0],
-        [0, 1, 1], // Z block
-    ],
+  [[1, 1, 1, 1]], // Straight Block
+  [
+    [1, 1, 1],
+    [0, 0, 1], // J block
+  ],
+  [
+    [1, 1, 1],
+    [1, 0, 0], // L block
+  ],
+  [
+    [1, 1],
+    [1, 1], // Square block
+  ],
+  [
+    [0, 1, 1],
+    [1, 1, 0], // S block
+  ],
+  [
+    [1, 1, 1],
+    [0, 1, 0], // T block
+  ],
+  [
+    [1, 1, 0],
+    [0, 1, 1], // Z block
+  ],
 ];
 
 // Function to initialize the game board
 function initializeBoard() {
-    board = Array.from({ length: 20 }, () => Array(10).fill(0));
+  board = Array.from({ length: 20 }, () => Array(10).fill(0));
 }
 
 // Function to shuffle the array of shapes
 function shuffleShapes() {
-    for (let i = SHAPES.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [SHAPES[i], SHAPES[j]] = [SHAPES[j], SHAPES[i]];
-    }
+  for (let i = SHAPES.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [SHAPES[i], SHAPES[j]] = [SHAPES[j], SHAPES[i]];
+  }
 }
 
 // Function to create a new random block
 function createBlock() {
-    if (shuffledShapes.length == 0) {
-        shuffleShapes();
-        shuffledShapes = [...SHAPES]; // Create a copy of SHAPES array
-    }
+  if (shuffledShapes.length == 0) {
+    shuffleShapes();
+    shuffledShapes = [...SHAPES]; // Create a copy of SHAPES array
+  }
 
-    const shape = shuffledShapes.shift();
-    const colorIndex = Math.floor(Math.random() * COLORS.length);
+  const shape = shuffledShapes.shift();
+  const colorIndex = Math.floor(Math.random() * COLORS.length);
 
-    currentBlock = {
-        shape: shape,
-        color: COLORS[colorIndex],
-        row: 0,
-        col: Math.floor((10 - shape[0].length) / 2),
-    };
+  currentBlock = {
+    shape: shape,
+    color: COLORS[colorIndex],
+    row: 0,
+    col: Math.floor((10 - shape[0].length) / 2),
+  };
 }
 
 // Function to update the scoreboard
 function updateScoreboard() {
-    const scoreValueElement = document.getElementById("score-value");
-    if (scoreValueElement === null) {
-        score = 0;
-    } else {
-        scoreValueElement.textContent = score;
-    }
+  const scoreValueElement = document.getElementById("score-value");
+  if (scoreValueElement === null) {
+    score = 0;
+  } else {
+    scoreValueElement.textContent = score;
+  }
 }
 
 // Function to increase the score
 function increaseScore(linesCleared) {
-    const lineScores = [0, 40, 100, 300, 1200];
-    score += lineScores[linesCleared];
-    updateScoreboard();
+  const lineScores = [0, 40, 100, 300, 1200];
+  score += lineScores[linesCleared];
+  updateScoreboard();
 }
 
 // Function to draw the game board
-
+// Function to draw the game board
 function drawBoard() {
-    const gameBoard = document.getElementById("game-board");
-    if (gameBoard === null) {
-        return;
-    }
+  const gameBoard = document.getElementById("game-board");
+  if (gameBoard === null) {
+    return;
+  }
 
-    gameBoard.innerHTML = "";
+  gameBoard.innerHTML = "";
 
-    board.forEach((row, rowIndex) => {
-        row.forEach((cell, colIndex) => {
-            if (cell) {
-                const block = document.createElement("div");
-                block.className = `block block-${COLORS[cell - 1]}`;
-                block.style.top = `${rowIndex * 20}px`;
-                block.style.left = `${colIndex * 20}px`;
-                gameBoard.appendChild(block);
-            }
-        });
+  board.forEach((row, rowIndex) => {
+    row.forEach((cell, colIndex) => {
+      if (cell) {
+        const block = document.createElement("div");
+        block.className = `block block-${COLORS[cell - 1]}`;
+        block.style.top = `${rowIndex * 20}px`;
+        block.style.left = `${colIndex * 20}px`;
+        gameBoard.appendChild(block);
+      }
     });
+  });
 
-    currentBlock.shape.forEach((row, rowIndex) => {
-        row.forEach((cell, colIndex) => {
-            if (cell) {
-                const block = document.createElement("div");
-                block.className = `block block-${currentBlock.color}`;
-                block.style.top = `${(rowIndex + currentBlock.row) * 20}px`;
-                block.style.left = `${(colIndex + currentBlock.col) * 20}px`;
-                gameBoard.appendChild(block);
-            }
-        });
+  currentBlock.shape.forEach((row, rowIndex) => {
+    row.forEach((cell, colIndex) => {
+      if (cell) {
+        const block = document.createElement("div");
+        block.className = `block block-${currentBlock.color}`;
+        block.style.top = `${(rowIndex + currentBlock.row) * 20}px`;
+        block.style.left = `${(colIndex + currentBlock.col) * 20}px`;
+        gameBoard.appendChild(block);
+      }
     });
+  });
 }
 
 // Function to move the current block down
 function moveDown() {
-    currentBlock.row++;
+  currentBlock.row++;
+  if (checkCollision()) {
+    currentBlock.row--;
+    placeBlock();
+    createBlock();
     if (checkCollision()) {
-        currentBlock.row--;
-        placeBlock();
-        createBlock();
-        if (checkCollision()) {
-            clearInterval(intervalId);
-            alert("Game Over!");
-        }
+      endGame();
     }
+  }
 }
 
 // Function to move the current block left
 function moveLeft() {
-    currentBlock.col--;
-    if (checkCollision()) {
-        currentBlock.col++;
-    }
+  currentBlock.col--;
+  if (checkCollision()) {
+    currentBlock.col++;
+  }
 }
 
 // Function to move the current block right
 function moveRight() {
-    currentBlock.col++;
-    if (checkCollision()) {
-        currentBlock.col--;
-    }
+  currentBlock.col++;
+  if (checkCollision()) {
+    currentBlock.col--;
+  }
 }
 
 // Function to rotate the current block
 function rotateBlock() {
-    const rotatedShape = [];
-    const rows = currentBlock.shape.length;
-    const cols = currentBlock.shape[0].length;
+  const rotatedShape = [];
+  const rows = currentBlock.shape.length;
+  const cols = currentBlock.shape[0].length;
 
-    for (let col = 0; col < cols; col++) {
-        const newRow = [];
-        for (let row = rows - 1; row >= 0; row--) {
-            newRow.push(currentBlock.shape[row][col]);
-        }
-        rotatedShape.push(newRow);
+  for (let col = 0; col < cols; col++) {
+    const newRow = [];
+    for (let row = rows - 1; row >= 0; row--) {
+      newRow.push(currentBlock.shape[row][col]);
     }
+    rotatedShape.push(newRow);
+  }
 
-    const originalShape = currentBlock.shape;
-    currentBlock.shape = rotatedShape;
+  const originalShape = currentBlock.shape;
+  currentBlock.shape = rotatedShape;
 
-    if (checkCollision()) {
-        currentBlock.shape = originalShape;
-    }
+  if (checkCollision()) {
+    currentBlock.shape = originalShape;
+  }
 }
 
 // Function to check if there's a collision
 function checkCollision() {
-    const shape = currentBlock.shape;
-    const row = currentBlock.row;
-    const col = currentBlock.col;
+  const shape = currentBlock.shape;
+  const row = currentBlock.row;
+  const col = currentBlock.col;
 
-    for (let rowIndex = 0; rowIndex < shape.length; rowIndex++) {
-        for (let colIndex = 0; colIndex < shape[0].length; colIndex++) {
-            if (
-                shape[rowIndex][colIndex] &&
-                (row + rowIndex >= board.length ||
-                    col + colIndex < 0 ||
-                    col + colIndex >= board[0].length ||
-                    board[row + rowIndex][col + colIndex])
-            ) {
-                return true;
-            }
-        }
+  for (let rowIndex = 0; rowIndex < shape.length; rowIndex++) {
+    for (let colIndex = 0; colIndex < shape[0].length; colIndex++) {
+      if (
+        shape[rowIndex][colIndex] &&
+        (row + rowIndex >= board.length ||
+          col + colIndex < 0 ||
+          col + colIndex >= board[0].length ||
+          board[row + rowIndex][col + colIndex])
+      ) {
+        return true;
+      }
     }
+  }
 
-    return false;
+  return false;
 }
 
 // Function to place the current block on the game board
 function placeBlock() {
-    const shape = currentBlock.shape;
-    const row = currentBlock.row;
-    const col = currentBlock.col;
+  const shape = currentBlock.shape;
+  const row = currentBlock.row;
+  const col = currentBlock.col;
 
-    for (let rowIndex = 0; rowIndex < shape.length; rowIndex++) {
-        for (let colIndex = 0; colIndex < shape[0].length; colIndex++) {
-            if (shape[rowIndex][colIndex]) {
-                board[row + rowIndex][col + colIndex] =
-                    COLORS.indexOf(currentBlock.color) + 1;
-            }
-        }
+  for (let rowIndex = 0; rowIndex < shape.length; rowIndex++) {
+    for (let colIndex = 0; colIndex < shape[0].length; colIndex++) {
+      if (shape[rowIndex][colIndex]) {
+        board[row + rowIndex][col + colIndex] =
+          COLORS.indexOf(currentBlock.color) + 1;
+      }
     }
+  }
 
-    clearLines();
-    updateScoreboard();
+  clearLines();
+  updateScoreboard();
 }
 
 // Function to clear completed lines
 function clearLines() {
-    let linesCleared = 0;
+  let linesCleared = 0;
 
-    for (let rowIndex = board.length - 1; rowIndex >= 0; rowIndex--) {
-        if (board[rowIndex].every((cell) => cell !== 0)) {
-            board.splice(rowIndex, 1);
-            board.unshift(Array(10).fill(0));
-            linesCleared++;
-        }
+  for (let rowIndex = board.length - 1; rowIndex >= 0; rowIndex--) {
+    if (board[rowIndex].every((cell) => cell !== 0)) {
+      board.splice(rowIndex, 1);
+      board.unshift(Array(10).fill(0));
+      linesCleared++;
     }
+  }
 
-    increaseScore(linesCleared);
+  increaseScore(linesCleared);
+
+  if (linesCleared > 0) {
+    clearLines(); // Recursively check for additional lines to clear
+  }
 }
 
 // Function to start the game
 function startGame() {
-    initializeBoard();
-    createBlock();
-    updateScoreboard();
+  initializeBoard();
+  createBlock();
+  updateScoreboard();
+  drawBoard();
+  intervalId = setInterval(() => {
+    moveDown();
     drawBoard();
-    intervalId = setInterval(() => {
-        moveDown();
-        drawBoard();
-    }, 500);
+  }, 500);
 
-    document.addEventListener("keydown", handleKeyDown);
+  document.addEventListener("keydown", handleKeyDown);
 }
 
 // Function to handle keydown events
 function handleKeyDown(event) {
-    switch (event.key) {
-        case "ArrowLeft":
-            moveLeft();
-            break;
-        case "ArrowRight":
-            moveRight();
-            break;
-        case "ArrowDown":
-            moveDown();
-            break;
-        case "ArrowUp":
-            rotateBlock();
-            break;
-    }
-    drawBoard();
+  switch (event.key) {
+    case "ArrowLeft":
+      moveLeft();
+      break;
+    case "ArrowRight":
+      moveRight();
+      break;
+    case "ArrowDown":
+      moveDown();
+      break;
+    case "ArrowUp":
+      rotateBlock();
+      break;
+  }
+  drawBoard();
 }
 
-// Start the game
-startGame();
+// Function to end the game and reload the page
+function endGame() {
+  clearInterval(intervalId);
+  alert("Game Over!");
+  location.reload();
+}
+
+  // Wait for the DOM to fully load
+  document.addEventListener("DOMContentLoaded", function() {
+    // Access the start button and add event listener
+    var startButton = document.getElementById("start-button");
+    startButton.addEventListener("click", function() {
+      clearInterval(intervalId);
+      startGame();
+    });
+  });

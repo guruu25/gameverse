@@ -10,9 +10,11 @@
             width: 20px;
             height: 20px;
             position: absolute;
+            background-color: white;
+            border: 1px solid #ccc;
+            transition: transform 0.2s ease-in-out;
         }
 
-        /* CSS styling for different block colors */
         .block-cyan {
             background-color: cyan;
         }
