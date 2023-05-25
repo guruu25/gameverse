@@ -1,11 +1,12 @@
 const express = require("express");
 const router = express.Router();
+const records = require("../models/records.js");
 
-router.put('/highscore', async (req, res) => {
+router.put('/api/highscore', async (req, res) => {
   const { userid, gameid, highscore } = req.body;
 
   try {
-    const result = await updateHighscore(userid, gameid, highscore);
+    const result = await records.updateHighscore(userid, gameid, highscore);
 
     if (result.success) {
       res.status(200).json({ message: 'Highscore updated successfully' });
@@ -17,11 +18,11 @@ router.put('/highscore', async (req, res) => {
   }
 });
 
-router.get("/allhighscore", async (req, res) =>{
+router.get("/api/allhighscore", async (req, res) =>{
   const { userid } = req.body;
 
   try {
-    const result = await updateHighscore(userid );
+    const result = await records.updateHighscore(userid);
 
     if (result.success) {
       res.status(200).json({ message: 'Highscore updated successfully' });

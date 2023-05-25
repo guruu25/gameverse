@@ -11,8 +11,16 @@ app.use(express.json()); // to process JSON in request body
 app.use(express.static('public'));
 
 app.use('/api/friends', friendsRouter);
-app.use('/api/user', friendsRouter)
-app.use('/highscore', recordsRouter)
+app.use('/api/user', friendsRouter);
+
+
+//PUT /api/highscore update records table to only put highest score 
+app.use('/api/highscore', recordsRouter);
+
+//GET /api/highscore get all highscore of a person
+app.use('/api/allhighscore', recordsRouter);
+
+
 app.use('/api/update', usersRouter);
 // POST /api/register
 app.use('/api/register', usersRouter);
