@@ -30,7 +30,8 @@ app.use('/api/login', usersRouter); // for login
 app.use('/api/register', usersRouter);
 app.use('/api/delete', usersRouter);
 app.use('/api/login', usersRouter);
-
+app.use('/api/profile', usersRouter);
+app.use('/api/update', usersRouter);
 
 
 app.use('/api/users', usersRouter);
