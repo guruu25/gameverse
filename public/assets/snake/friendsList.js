@@ -1,6 +1,31 @@
 const gameId = +localStorage.getItem('gameid');
 const userId = +localStorage.getItem('userid');
 
+function displayGameHistory(data) {
+    // Clear any existing content
+    gameHistory.innerHTML = "";
+
+    // Iterate over the data and populate the game history list
+    data.forEach((game) => {
+        // Create a new list item element
+        const listItem = document.createElement("li");
+
+        // Create a paragraph element for the score
+        const scoreParagraph = document.createElement("p");
+        scoreParagraph.textContent = `Score: ${game.highscore}`;
+
+        // Create a paragraph element for the date
+        const dateParagraph = document.createElement("p");
+        dateParagraph.textContent = `Date: ${game.time_stamp}`;
+
+        // Append the score and date paragraphs to the list item
+        listItem.appendChild(scoreParagraph);
+        listItem.appendChild(dateParagraph);
+
+        // Append the list item to the game history list
+        gameHistory.appendChild(listItem);
+    });
+}
 function displayFriendList(modulesBody, friendsRequests) {
     const friendsList = document.getElementById("friends-requests-list");
 
@@ -14,7 +39,6 @@ function displayFriendList(modulesBody, friendsRequests) {
         friendsList.appendChild(listItem);
     });
 }
-
 function displayReceivedList(modulesBody, receivedRequests) {
     // Clear the existing list
     modulesBody.innerHTML = "";
@@ -237,37 +261,12 @@ function searchResult(modulesBody, searchResult) {
     });
 }
 
-//Game history
-window.addEventListener("DOMContentLoaded", () => {
-    const modulesBody = document.getElementById("game-history-list");
 
-    const friendsRequestsTab = document.getElementById("received-requests-tab");
-    function handleFriendsRequestsTabClick() {
-        friendsRequestsTab.classList.add("disabled");
-        fetch(`/api/friends?gameid=${gameId}&userid=${userId}&type=friends`)
-            .then((response) => response.json())
-            .then((body) => {
-                if (body.error) {
-                    return alert(body.error);
-                }
-                return displayFriendList(modulesBody, body.data);
-            })
-            .catch((error) => {
-                console.error("Error fetching data:", error);
-            })
-            .finally(() => {
-                friendsRequestsTab.classList.remove("disabled");
-            });
-    }
-
-    if (friendsRequestsTab) {
-        friendsRequestsTab.addEventListener("click", handleFriendsRequestsTabClick);
-        handleFriendsRequestsTabClick(); // Trigger the click event automatically
-    }
-});
 
 window.addEventListener("DOMContentLoaded", () => {
-    const modulesBody = document.getElementById("friends-requests-list");
+
+    //  friends tab
+    const friendsBody = document.getElementById("friends-requests-list");
     const friendsRequestsTab = document.getElementById("received-requests-tab");
 
     function handleFriendsRequestsTabClick() {
@@ -278,7 +277,7 @@ window.addEventListener("DOMContentLoaded", () => {
                 if (body.error) {
                     return alert(body.error);
                 }
-                return displayFriendList(modulesBody, body.data);
+                return displayFriendList(friendsBody, body.data);
             })
             .catch((error) => {
                 console.error("Error fetching data:", error);
@@ -288,18 +287,28 @@ window.addEventListener("DOMContentLoaded", () => {
             });
     }
 
-    if (friendsRequestsTab) {
-        friendsRequestsTab.addEventListener("click", handleFriendsRequestsTabClick);
-        handleFriendsRequestsTabClick(); // Trigger the click event automatically
+    /* ------------------------------------------------------------------- */
+    //  Game history
+    const gameHistory = document.getElementById("game-history-list");
+
+    function fetchGameHistory() {
+        fetch(`/api/friends?gameid=${gameId}&userid=${userId}&type=friends`)
+            .then((response) => response.json())
+            .then((body) => {
+                if (body.error) {
+                    return alert(body.error);
+                }
+                return displayGameHistory(body.data);
+            })
+            .catch((error) => {
+                console.error("Error fetching data:", error);
+            });
     }
-});
+    /* -------------------------------------------------------------------------------- */
 
-//for received button (DONE BUT NEED TO DO {SUCCESSFULLY ADDED AND REMOVED BUTTON})
-window.addEventListener("DOMContentLoaded", function () {
+    //  Received request tab
+    const receivedFriendsBody = document.getElementById("received-requests-list");
 
-    const modulesBody = document.getElementById("received-requests-list");
-
-    //1 press received button
     const receivedRequestsTab = document.querySelector("#received-requests-tab");;
     receivedRequestsTab.addEventListener("click", (event) => {
 
@@ -317,7 +326,7 @@ window.addEventListener("DOMContentLoaded", function () {
                     return alert(body.error);
                 }
                 //4
-                return displayReceivedList(modulesBody, body.data);
+                return displayReceivedList(receivedFriendsBody, body.data);
             })
             .catch((error) => {
                 console.error("Error fetching data:", error);
@@ -326,14 +335,10 @@ window.addEventListener("DOMContentLoaded", function () {
                 receivedRequestsTab.disabled = false;
             });
     });
-});
+    /* ------------------------------------------------------------------------------------------------- */
 
-//for sent button with cancel button (CANCEL BUTTON NOT YET DONE)
-window.addEventListener("DOMContentLoaded", function () {
-    // Get the modules table body
-    const modulesBody = document.getElementById("sent-requests-list");
-
-    //1 press received button
+    //  Sent request tab
+    const sentFriendsBody = document.getElementById("sent-requests-list");
     const sentRequestsTab = document.querySelector("#sent-requests-tab");
     sentRequestsTab.addEventListener("click", (event) => {
         event.preventDefault();
@@ -350,7 +355,7 @@ window.addEventListener("DOMContentLoaded", function () {
                     return alert(body.error);
                 }
                 //4
-                return displaySentList(modulesBody, body.data);
+                return displaySentList(sentFriendsBody, body.data);
             })
             .catch((error) => {
                 console.error("Error fetching data:", error);
@@ -359,20 +364,21 @@ window.addEventListener("DOMContentLoaded", function () {
                 sentRequestsTab.disabled = false;
             });
     });
-});
 
-//for friends search bar (DONE NEED TO SHOW NONE AFTER)
-window.addEventListener("DOMContentLoaded", function () {
-    // Get the modules table body
-    const modulesBody = document.getElementById("search-results");
-    // const username = document.getElementById("search-input").value;
-
-    //1 press received button
+    /* ----------------------------------------------------------------------------- */
+    // search friends tab
+    const searchBody = document.getElementById("search-results");
     const searchButton = document.getElementById("search-button");
     searchButton.addEventListener("click", (event) => {
         event.preventDefault();
-        searchButton.disabled = true;
         const username = document.getElementById("search-input").value;
+
+        //   validate
+        if (!username) {
+            alert("Please enter a valid input");
+            return;
+        }
+        searchButton.disabled = true;
         console.log("Before fetching")
         //2 Send http request to fetch data
         fetch(`/api/user/${username}`)
@@ -384,7 +390,7 @@ window.addEventListener("DOMContentLoaded", function () {
                     return alert(body.error);
                 }
                 //4
-                return searchResult(modulesBody, body.data);
+                return searchResult(searchBody, body.data);
             })
             .catch((error) => {
                 console.error("Error fetching data:", error);
@@ -393,6 +399,16 @@ window.addEventListener("DOMContentLoaded", function () {
                 searchButton.disabled = false;
             });
     });
+
+    /* ----------------------------------------------------------------------------- */
+
+
+    if (friendsRequestsTab) {
+        friendsRequestsTab.addEventListener("click", handleFriendsRequestsTabClick);
+        handleFriendsRequestsTabClick(); // Trigger the click event automatically
+    }
 });
+
+
 
 

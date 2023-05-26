@@ -52,7 +52,7 @@ router.get("/", function (req, res, next) {
                 next(error);
             });
     } else if (type == "friends") {
-        // Handle "sent" requests
+        // Handle "friends" requests
 
         getFriends(gameid, userid)
             .then(function (list) {
