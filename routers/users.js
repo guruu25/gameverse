@@ -5,12 +5,24 @@ const {
   updateUserInfo,
   deleteUserInfo,
   addNewUser,
+  getUserInfoByUserId
 } = require("../models/users");
 const bodyParser = require("body-parser");
 const router = express.Router();
 
 router.use(bodyParser.json());
 
+router.post("/api/profile", function(req, res) {
+  var userid = req.body.userid;
+
+  getUserInfoByUserId(userid)
+    .then((user) => {
+      res.json({ success: true, username: user.username, email: user.email, password: user.password })
+    })
+    .catch((error) => {
+      res.json({ success: false })
+    })
+})
 
 // POST /api/login endpoint
 router.post("/api/login", function (req, res) {
@@ -21,10 +33,9 @@ router.post("/api/login", function (req, res) {
   getUserInfo(username)
     .then((user) => {
       if (user.password === password) {
-        // localStorage.setItem("userid", user.userid);
         console.log("Valid user. Logging in.")
         // Credentials are valid
-        res.json({ success: true });
+        res.json({ success: true, userid: user.userid});
       } else {
         // Invalid credentials
         res.json({ success: false });
@@ -36,27 +47,58 @@ router.post("/api/login", function (req, res) {
     });
 });
 
-// // DELETE /user/delete endpoint
-// router.delete("/api/delete", function (req, res) {
-//   var userid = req.params.userid;
+// PUT updateUser endpoint
+router.put("/api/update", function (req, res) {
+  let userid = parseInt(req.params.userid);
+  let username = req.body.username;
+  let email = req.body.email;
+  let password = req.body.password;
 
-//   deleteUserInfo(userid)
-//     .then(() => {
-//       res
-//         .status(200)
-//         .json({ success: true, message: "User deleted successfully" });
-//     })
-//     .catch((err) => {
-//       if (err instanceof NotFoundError) {
-//         res.status(404).json({ success: false, message: "User not found" });
-//       } else {
-//         console.log(err);
-//         res
-//           .status(500)
-//           .json({ success: false, message: "Error deleting user" });
-//       }
-//     });
-// });
+  if (!username || !email || !password) {
+    return res.status(400).json({ error_msg: "Please provide all fields." });
+  }
+
+  let promises = [];
+
+  if (username !== undefined && email === undefined && password === undefined) {
+    promises.push(updateUserInfo(userid, username, null, null));
+  } else if (
+    username === undefined &&
+    email !== undefined &&
+    password === undefined
+  ) {
+    promises.push(updateUserInfo(userid, null, email, null));
+  } else if (
+    username === undefined &&
+    email === undefined &&
+    password !== undefined
+  ) {
+    promises.push(updateUserInfo(userid, null, null, password));
+  } else if (
+    username !== undefined &&
+    email !== undefined &&
+    password !== undefined
+  ) {
+    promises.push(updateUserInfo(userid, username, email, password));
+  }
+
+  Promise.all(promises)
+    .then(() => {
+      res
+        .type("application/json")
+        .json({ success_msg: "User updated successfully" });
+    })
+    .catch((err) => {
+      if (err.name === "NotFoundError") {
+        res.status(404).json({ error_msg: "User not found" });
+      } else {
+        console.error(err);
+        res.status(500).json({ error_msg: "Internal server error" });
+      }
+    });
+});
+
+
 
 function isValidEmail(email) {
   // Regular expression pattern for email validation
@@ -115,47 +157,21 @@ router.post("/api/register", function (req, res) {
   }
 });
 
-// PUT updateUser endpoint
-router.put("/api/update", function (req, res) {
-  let userid = parseInt(req.params.userid);
-  let username = req.body.username;
-  let email = req.body.email;
-  let password = req.body.password;
+// DELETE deleteUser endpoint
+router.delete("/api/delete", function (req, res) {
+  let userid = parseInt(req.body.userid);
 
-  let promises = [];
-
-  if (username !== undefined && email === undefined && password === undefined) {
-    promises.push(updateUserInfo(userid, username, null, null));
-  } else if (
-    username === undefined &&
-    email !== undefined &&
-    password === undefined
-  ) {
-    promises.push(updateUserInfo(userid, null, email, null));
-  } else if (
-    username === undefined &&
-    email === undefined &&
-    password !== undefined
-  ) {
-    promises.push(updateUserInfo(userid, null, null, password));
-  } else if (
-    username !== undefined &&
-    email !== undefined &&
-    password !== undefined
-  ) {
-    promises.push(updateUserInfo(userid, username, email, password));
-  }
-
-  Promise.all(promises)
+  // Call a function to delete the user with the given ID
+  deleteUserInfo(userid)
     .then(() => {
-      res
-        .type("application/json")
-        .json({ success_msg: "User updated successfully" });
+      res.json({ success: true });
     })
     .catch((err) => {
-      console.log(err);
-      res.status(500).json({ error_msg: "Internal server error" });
+      console.error(err);
+      res.status(500).json({ success: false });
     });
 });
 
+
 module.exports = router;
+

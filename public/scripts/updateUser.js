@@ -22,18 +22,17 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // Send request to update the user profile
-    fetch("/api/users", {
-      method: "POST",
+    fetch("/api/update", {
+      method: "PUT",
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ username, email, password }),
+      body: JSON.stringify({ username, email, password, userid: localStorage.getItem("userid") }),
     })
       .then((response) => response.json())
       .then((data) => {
         if (data.success) {
           alert("Profile updated successfully."); // Display success message
-          // Perform any additional actions or redirects as needed
         } else {
           alert("Failed to update profile. Please try again."); // Display error message
         }
@@ -42,8 +41,4 @@ document.addEventListener("DOMContentLoaded", function () {
         console.error("Error:", error);
       });
   });
-<<<<<<< HEAD
 });
-=======
-});
->>>>>>> d9b53bfface5218719db3a61dd486c6436a08e82
