@@ -1,9 +1,9 @@
 const gameId = +localStorage.getItem('gameid');
 const userId = +localStorage.getItem('userid');
 
-function displayGameHistory(data) {
+function displayGameHistory(modulesBody, data) {
     // Clear any existing content
-    gameHistory.innerHTML = "";
+    modulesBody.innerHTML = "";
 
     // Iterate over the data and populate the game history list
     data.forEach((game) => {
@@ -23,7 +23,7 @@ function displayGameHistory(data) {
         listItem.appendChild(dateParagraph);
 
         // Append the list item to the game history list
-        gameHistory.appendChild(listItem);
+        modulesBody.appendChild(listItem);
     });
 }
 function displayFriendList(modulesBody, friendsRequests) {
@@ -260,12 +260,23 @@ function searchResult(modulesBody, searchResult) {
         modulesBody.appendChild(resultDiv);
     });
 }
-
+export function sendScoreToDatabase(score) {
+    fetch('/api/highscore', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ highscore: score })
+    })
+        .then(response => response.json())
+        .then(data => console.log(data))
+        .catch(error => console.error(error))
+}
 
 
 window.addEventListener("DOMContentLoaded", () => {
 
-    //  friends tab
+    //  Friends tab
     const friendsBody = document.getElementById("friends-requests-list");
     const friendsRequestsTab = document.getElementById("received-requests-tab");
 
@@ -290,15 +301,14 @@ window.addEventListener("DOMContentLoaded", () => {
     /* ------------------------------------------------------------------- */
     //  Game history
     const gameHistory = document.getElementById("game-history-list");
-
     function fetchGameHistory() {
-        fetch(`/api/friends?gameid=${gameId}&userid=${userId}&type=friends`)
+        fetch(`/api/allhighscore?gameid=${gameId}&userid=${userId}`)
             .then((response) => response.json())
             .then((body) => {
                 if (body.error) {
                     return alert(body.error);
                 }
-                return displayGameHistory(body.data);
+                return displayGameHistory(gameHistory, body.data);
             })
             .catch((error) => {
                 console.error("Error fetching data:", error);
@@ -308,8 +318,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
     //  Received request tab
     const receivedFriendsBody = document.getElementById("received-requests-list");
-
-    const receivedRequestsTab = document.querySelector("#received-requests-tab");;
+    const receivedRequestsTab = document.querySelector("#received-requests-tab");
     receivedRequestsTab.addEventListener("click", (event) => {
 
         event.preventDefault();
@@ -402,6 +411,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
     /* ----------------------------------------------------------------------------- */
 
+    Promise.all(fetchGameHistory(), handleFriendsRequestsTabClick());
 
     if (friendsRequestsTab) {
         friendsRequestsTab.addEventListener("click", handleFriendsRequestsTabClick);
