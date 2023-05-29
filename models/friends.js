@@ -24,7 +24,7 @@ module.exports.getReceivedFriends = function getReceivedFriends(gameid, userid) 
 //4 sending sql statement
 //  to get all friend 
 module.exports.getFriends = function getFriends(gameid, userid) {
-    return pool.query("Select username from friends join user on user.userid=friends.sent_request or user.userid=friends.received_request where gameid=  ? and status='Accepted' and user.userid not in (userid= ?)", [gameid, userid])
+    return pool.query("Select username from friends join user on user.userid=friends.sent_request or user.userid=friends.received_request where gameid=  ? and status='Accepted' and user.userid != ?", [gameid, userid])
         .then(([rows]) => {
             if (!rows || rows.length === 0) {
                 return [];
@@ -75,7 +75,7 @@ module.exports.searchByUsername = function searchByUsername(username) {
 module.exports.addNewFriends = function addNewFriends(gameid, received_request, sent_request) {
     return pool.query("INSERT INTO friends (gameid,received_request, sent_request) VALUES (?, ?,?)", [gameid, received_request, sent_request])
         .then(([result]) => {
-            if (result[0].affectedRows !== 1) {
+            if (result.affectedRows !== 1) {
                 throw new Error(`Can't add friend. Please try again`);
             }
         })
@@ -90,7 +90,7 @@ module.exports.addNewFriends = function addNewFriends(gameid, received_request, 
 module.exports.deleteFriends = function deleteFriends(received_request, sent_request, gameId) {
     return pool.query("DELETE FROM friends WHERE received_request=? AND sent_request=? and gameid=?", [received_request, sent_request, gameId])
         .then(([response]) => {
-            if (!response[0].affectedRows) throw new Error(`Can't delete friend. Please try again`);
+            if (!response.affectedRows) throw new Error(`Can't delete friend. Please try again`);
         })
         .catch((error) => {
             throw error;
@@ -101,7 +101,7 @@ module.exports.deleteFriends = function deleteFriends(received_request, sent_req
 module.exports.updateStatus = function updateStatus(status, id) {
     return pool.query("UPDATE friends set status=? where id=?", [status, id])
         .then(([response]) => {
-            if (!response[0].affectedRows) throw new Error(`Something went wrong with status updating`);
+            if (!response.affectedRows) throw new Error(`Something went wrong with status updating`);
         })
         .catch((error) => {
             throw error;
