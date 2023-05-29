@@ -18,14 +18,20 @@ app.use('/api/user', friendsRouter);
 app.use('/api/highscore', recordsRouter);
 
 //GET /api/highscore get all highscore of a person
-app.use('/api/allhighscore', recordsRouter);
+app.use('./api/highscore/gameId', recordsRouter);
 
 
 app.use('/api/update', usersRouter);
 // POST /api/register
+app.use('/api/register', usersRouter); // for registering
+app.use('/', usersRouter); // for delete
+app.use('/api/login', usersRouter); // for login
+
 app.use('/api/register', usersRouter);
 app.use('/api/delete', usersRouter);
 app.use('/api/login', usersRouter);
+app.use('/api/profile', usersRouter);
+app.use('/api/update', usersRouter);
 
 
 app.use('/api/users', usersRouter);
@@ -34,7 +40,7 @@ app.use('/api/settings',settingsRouter)
 
 
 app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, '/main.html'));
+    res.sendFile(path.join(__dirname, '/public/main.html'));
 });
 
 

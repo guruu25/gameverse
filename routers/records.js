@@ -6,19 +6,40 @@ router.use(bodyParser.json());
 
 
 // update highscore in sql table using userid , gameid and highscore as input
-router.put('/api/highscore', async (req, res) => {
-  const { userid, gameid, highscore } = req.body;
+// router.put('/highscore', async (req, res) => {
+//   const { userid, gameid, highscore } = req.body;
 
+//   try {
+//     const result = await records.updateHighscore(userid, gameid, highscore);
+
+//     if (result.success) {
+//       res.status(200).json({ message: 'Highscore updated successfully' });
+//     } else {
+//       res.status(400).json({ message: 'Highscore is not higher. Not updated.' });
+//     }
+//   } catch (error) {
+//     res.status(500).json({ message: 'Internal server error' });
+//   }
+// });
+
+// // Define a GET endpoint to retrieve the highscore
+// router.get('/highscore', function(req, res) {
+//   database.getHighScore()
+//     .then(highscore => {
+//       res.json({ highscore });
+//     })
+//     .catch(error => {
+//       res.status(500).json({ error: 'Failed to retrieve highscore' });
+//     });
+// });
+
+router.get("/highscore", async (req, res) => {
   try {
-    const result = await records.updateHighscore(userid, gameid, highscore);
-
-    if (result.success) {
-      res.status(200).json({ message: 'Highscore updated successfully' });
-    } else {
-      res.status(400).json({ message: 'Highscore is not higher. Not updated.' });
-    }
+      const highscore = await records.getAllHighscore();
+      res.json({ highscore });
   } catch (error) {
-    res.status(500).json({ message: 'Internal server error' });
+      console.error('Error:', error);
+      res.status(500).json({ error: 'An error occurred' });
   }
 });
 
@@ -52,7 +73,8 @@ router.get("/api/highscore", async (req, res) =>{
       res.status(400).json({ message: 'Highscore  or user does not exist' });
     }
   } catch (error) {
-    res.status(500).json({ message: 'Internal server error' });
+      console.error('Error:', error);
+      res.status(500).json({ error: 'An error occurred' });
   }
 });
 

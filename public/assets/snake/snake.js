@@ -1,3 +1,7 @@
+import { sendScoreToDatabase } from './friendsList';
+const gameId = +localStorage.getItem('gameid');
+const userId = +localStorage.getItem('userid');
+
 const board = document.querySelector("#board1");
 const display = board.getContext("2d");
 const displayScore = document.querySelector("#score");
@@ -22,7 +26,7 @@ let snake = [
 ];
 
 window.addEventListener("keydown", changeDirection);
-resetBtn.addEventListener("click", resetGame);
+resetBtn.addEventListener("click", resetGame());
 
 gameStart();
 
@@ -164,6 +168,7 @@ function displayGameOver() {
   display.textAlign = "center"
   display.fillText("GAME OVER!", gameBoardWidth / 2, gameBoardHeight / 2)
   run = false;
+  sendScoreToDatabase(+score);
 
 }
 function resetGame() {
@@ -181,3 +186,17 @@ function getRandomPosition() {
   return Math.floor(Math.random() * (gameBoardWidth / unitSize)) * unitSize;
 }
 
+window.addEventListener("DOMContentLoaded", () => {
+
+  const displayHighScore = document.querySelector("#highest-score");
+  function getHighScore() {
+    fetch(`/api/highscore?gameid=${gameId}&userid=${userId}`)
+      .then(response => response.json())
+      .then((body) => {
+        // Display high score
+        displayHighScore.textContent = body.data;
+      })
+      .catch(error => console.error(error))
+  }
+
+})
