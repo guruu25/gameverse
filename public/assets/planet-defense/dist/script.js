@@ -411,6 +411,8 @@ function game() {
         }
     }
 
+    
+
     function init() {
         window.requestAnimationFrame(init);
         start();

@@ -18,7 +18,7 @@ app.use('/api/user', friendsRouter);
 app.use('/api/highscore', recordsRouter);
 
 //GET /api/highscore get all highscore of a person
-app.use('/api/allhighscore', recordsRouter);
+app.use('./api/highscore/gameId', recordsRouter);
 
 
 app.use('/api/update', usersRouter);

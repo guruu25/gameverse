@@ -1,57 +1,53 @@
-// Replace the existing record variable with the following line
-let record = 0;
+document.addEventListener('DOMContentLoaded', () => {
+  const getAllButton = document.getElementById('getAllButton');
+  const highscoreList = document.getElementById('highscoreList');
+  const updateButton = document.getElementById('updateButton');
+  const updateGameId = document.getElementById('updateGameId');
+  const updateResult = document.getElementById('updateResult');
+  const deleteButton = document.getElementById('deleteButton');
+  const deleteGameId = document.getElementById('deleteGameId');
+  const deleteResult = document.getElementById('deleteResult');
 
-// ...
+  // Handle the "Retrieve All Highscores" button click event
+  getAllButton.addEventListener('click', () => {
+      fetch('/highscore')
+          .then(response => response.json())
+          .then(data => {
+              highscoreList.innerHTML = '';
+              data.highscore.forEach(highscore => {
+                  const li = document.createElement('li');
+                  li.innerText = highscore;
+                  highscoreList.appendChild(li);
+              });
+          })
+          .catch(error => {
+              console.error('Error:', error);
+          });
+  });
 
-// Update the high score using a POST request when the game is over
-function gameOver() {
-  // ...
+  // Handle the "Update Highscore" button click event
+  updateButton.addEventListener('click', () => {
+      const gameId = updateGameId.value;
+      fetch(`/highscore/${gameId}`, { method: 'PUT' })
+          .then(response => response.json())
+          .then(data => {
+              updateResult.innerText = `Updated highscore: ${data.highscore}`;
+          })
+          .catch(error => {
+              console.error('Error:', error);
+          });
+  });
 
-  // Replace the existing record assignment with the following code
-  fetch('/highscore', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ score: destroyed })
-  })
-    .then(response => {
-      if (response.ok) {
-        return response.json();
-      } else {
-        throw new Error('Failed to update high score.');
-      }
-    })
-    .then(data => {
-      record = data.highScore;
-    })
-    .catch(error => {
-      console.error(error);
-    });
-}
-
-// ...
-
-// Retrieve the high score using a GET request when the game starts
-function game() {
-  // ...
-
-  fetch('/highscore')
-    .then(response => {
-      if (response.ok) {
-        return response.json();
-      } else {
-        throw new Error('Failed to retrieve high score.');
-      }
-    })
-    .then(data => {
-      record = data.highScore;
-      // Start the game after retrieving the high score
-      start();
-    })
-    .catch(error => {
-      console.error(error);
-      // Start the game even if the high score couldn't be retrieved
-      start();
-    });
-
-  // ...
-}
+  // Handle the "Delete Highscore" button click event
+  deleteButton.addEventListener('click', () => {
+      const gameId = deleteGameId.value;
+      fetch(`/highscore/${gameId}`, { method: 'DELETE' })
+          .then(response => response.json())
+          .then(data => {
+              deleteResult.innerText = data.message;
+          })
+          .catch(error => {
+              console.error('Error:', error);
+          });
+  });
+});
