@@ -74,44 +74,7 @@ module.exports.deleteHighscore = function deleteHighscore(userid) {
     });
 };
 
-// // Export a function to retrieve the highscore
-// module.exports.getHighScore = function() {
-//   return new Promise((resolve, reject) => {
-//     // Perform the query to retrieve the highscore
-//     pool.query('SELECT highscore FROM records', function(error, results) {
-//       if (error) {
-//         reject(error);
-//       } else {
-//         // Extract the highscore from the result
-//         const highscore = results[0].highscore;
-//         resolve(highscore);
-//       }
-//     });
-//   });
-// };
 
-// module.exports.updateHighScore = function(newHighScore) {
-//   return new Promise((resolve, reject) => {
-//     // Perform the query to update the highscore
-//     pool.query('UPDATE records SET highscore = ? WHERE userid = 1', [newHighScore], function(error, results) {
-//       if (error) {
-//         reject(error);
-//       } else {
-//         resolve();
-//       }
-//     });
-//   });
-// };
-
-//   module.exports.deleteHighscore = function deleteHighscore(userid) {
-//     const connection = getConnection();
-//     return connection
-//       .run("DELETE FROM records WHERE highscore = ?", [userid])
-//       .then((response) => {
-//         if (response.changes === 0) throw new NotFoundError(`User ${userid} not found`);
-//         return;
-//       });
-//   };
 module.exports = {
     getAllHighscore: () => {
         return new Promise((resolve, reject) => {
