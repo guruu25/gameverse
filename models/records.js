@@ -126,6 +126,7 @@ module.exports = {
         });
     },
     updateHighscore: (gameId) => {
+      
         return new Promise((resolve, reject) => {
             pool.query('UPDATE records SET highscore = 20 WHERE gameid = ?', [gameId], (error, results) => {
                 if (error) {
