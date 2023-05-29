@@ -302,6 +302,6 @@ function resetGame() {
 
 function goToHomepage() {
   // Redirect to the homepage
-  window.location.href = "../main.html";
+  window.location.href = "../../main.html";
   alert("Redirecting to the homepage...");
 }

@@ -1,33 +1,54 @@
 <!DOCTYPE html>
 <html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Document</title>
+</head>
+
+<body>
+  <button id="snake">Snake</button>
+  <button id="2048">2048</button>
+  <button id="space-invaders">Space Invaders</button>
+  <button id="tetris">Tetris</button>
+  <button id="planet-defense">Planet Defense</button>
+
+
+
+  <button id="profile">Profile</button>
+  <button id="login">Login</button>
   <script src="main.js"></script>
-  <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
-  </head>
-  <body>
-    <button onclick="window.location.href = '/assets/snake/homepage.html'">
-      Snake
-    </button>
-    <button onclick="window.location.href = '/assets/planet-defense/dist/index.html'">
-      Planet Defense
-    </button>
-    <button onclick="window.location.href = '/assets/tetris/tetris.html'">
-      Tetris
-    </button>
-    <button onclick="window.location.href = '/assets/2048/2048.html'">
-      2048
-    </button>
-    <button onclick="window.location.href = '/assets/space-invaders/index.html'">
-      space-invaders
-    </button>
-    <button onclick="window.location.href = '/pages/profile.html'">
-      Profile
-    </button>
-    <button onclick="window.location.href = '/pages/login.html'">
-      Login
-    </button>
-  </body>
+  <script>
+    document.getElementById("snake").onclick = function () {
+      selectGame(1)
+
+    };
+    document.getElementById("2048").onclick = function () {
+      selectGame(2)
+    };
+    document.getElementById("space-invaders").onclick = function () {
+      selectGame(3)    
+    };
+    document.getElementById("tetris").onclick = function () {
+      selectGame(4)
+    };
+    document.getElementById("planet-defense").onclick = function () {
+      selectGame(5)
+    };
+
+
+
+
+
+    document.getElementById("profile").onclick = function () {
+      window.location.href = "/pages/profile.html";
+    };
+    document.getElementById("login").onclick = function () {
+      window.location.href = "/pages/login.html";
+    };
+  </script>
+</body>
+
 </html>
