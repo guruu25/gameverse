@@ -49,7 +49,8 @@ router.post("/api/login", function (req, res) {
 
 // PUT updateUser endpoint
 router.put("/api/update", function (req, res) {
-  let userid = parseInt(req.params.userid);
+  let userid = req.body.userid;
+  // let userid = parseInt(req.params.userid);
   let username = req.body.username;
   let email = req.body.email;
   let password = req.body.password;
@@ -86,7 +87,7 @@ router.put("/api/update", function (req, res) {
     .then(() => {
       res
         .type("application/json")
-        .json({ success_msg: "User updated successfully" });
+        .json({ success: true, success_msg: "User updated successfully" });
     })
     .catch((err) => {
       if (err.name === "NotFoundError") {
