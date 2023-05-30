@@ -13,7 +13,7 @@ app.use(express.static('public'));
 app.use('/api/friends', friendsRouter);
 app.use('/api/user', friendsRouter);
 
-
+//testing if i can commmit
 //PUT /api/highscore update records table to only put highest score 
 app.use('/api/highscore', recordsRouter);
 
