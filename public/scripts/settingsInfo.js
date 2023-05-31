@@ -1,41 +1,48 @@
 document.addEventListener("DOMContentLoaded", function() {
+  // Get the selected theme from local storage and apply it
   const selectedTheme = getSelectedTheme();
   applyTheme(selectedTheme);
 
+  // Toggle theme switch event listener
   const toggleSwitch = document.querySelector("#theme-toggle");
   if (toggleSwitch) {
     toggleSwitch.addEventListener("change", () => {
       const theme = toggleSwitch.checked ? "dark" : "light";
       applyTheme(theme);
       saveSelectedTheme(theme);
-      updateThemePreference(theme);
+      updateThemePreference(theme); // Update theme preference on the server
     });
   }
 
+  // Get the selected volume from local storage and set it
   const selectedVolume = getSelectedVolume();
   setVolume(selectedVolume);
 
+  // Volume slider change event listener
   const volumeSlider = document.querySelector("#volume-slider");
   if (volumeSlider) {
     volumeSlider.addEventListener("change", () => {
       const volume = volumeSlider.value;
       setVolume(volume);
       saveSelectedVolume(volume);
-      updateVolumePreference(volume);
+      updateVolumePreference(volume); // Update volume preference on the server
     });
   }
 
+  // Delete button click event listener
   const deleteButton = document.querySelector("#delete-btn");
   deleteButton.addEventListener("click", () => {
-    deleteSettings();
-    deleteServerSettings();
+    deleteSettings(); // Delete settings from local storage
+    deleteServerSettings(); // Delete settings on the server
   });
 
+  // Function to get the selected theme from local storage
   function getSelectedTheme() {
     const theme = localStorage.getItem("selectedTheme");
     return theme ? theme : "light";
   }
 
+  // Function to apply the selected theme to the body and toggle switch
   function applyTheme(theme) {
     const body = document.querySelector("body");
     body.classList.remove("theme-light", "theme-dark");
@@ -46,13 +53,15 @@ document.addEventListener("DOMContentLoaded", function() {
       toggleSwitch.checked = theme === "dark";
     }
 
-    saveSelectedTheme(theme);
+    saveSelectedTheme(theme); // Save selected theme to local storage
   }
 
+  // Function to save the selected theme to local storage
   function saveSelectedTheme(theme) {
     localStorage.setItem("selectedTheme", theme);
   }
 
+  // Function to update the theme preference on the server
   function updateThemePreference(theme) {
     getUserIdFromLocalStorage().then(userid => {
       if (userid) {
@@ -79,11 +88,13 @@ document.addEventListener("DOMContentLoaded", function() {
     });
   }
 
+  // Function to get the selected volume from local storage
   function getSelectedVolume() {
     const volume = localStorage.getItem("selectedVolume");
     return volume ? volume : 50;
   }
 
+  // Function to set the volume slider value
   function setVolume(volume) {
     const volumeSlider = document.querySelector("#volume-slider");
     if (volumeSlider) {
@@ -91,10 +102,12 @@ document.addEventListener("DOMContentLoaded", function() {
     }
   }
 
+  // Function to save the selected volume to local storage
   function saveSelectedVolume(volume) {
     localStorage.setItem("selectedVolume", volume);
   }
 
+  // Function to update the volume preference on the server
   function updateVolumePreference(volume) {
     getUserIdFromLocalStorage().then(userid => {
       if (userid) {
@@ -121,6 +134,7 @@ document.addEventListener("DOMContentLoaded", function() {
     });
   }
 
+  // Function to delete the settings from local storage
   function deleteSettings() {
     if (confirm("Are you sure you want to delete your settings? This action cannot be undone.")) {
       localStorage.removeItem("selectedTheme");
@@ -129,6 +143,7 @@ document.addEventListener("DOMContentLoaded", function() {
     }
   }
 
+  // Function to delete the settings on the server
   function deleteServerSettings() {
     getUserIdFromLocalStorage().then(userid => {
       if (userid) {
@@ -152,6 +167,7 @@ document.addEventListener("DOMContentLoaded", function() {
     });
   }
 
+  // Function to get the user ID from local storage
   function getUserIdFromLocalStorage() {
     return new Promise(resolve => {
       const userid = localStorage.getItem("userid");
