@@ -31,6 +31,8 @@ document.addEventListener("DOMContentLoaded", function () {
     })
       .then((response) => response.json())
       .then((data) => {
+        // console.log(data);
+
         if (data.success) {
           alert("Profile updated successfully."); // Display success message
         } else {

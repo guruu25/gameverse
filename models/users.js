@@ -31,8 +31,9 @@ module.exports.updateUserInfo = function updateUserInfo(userid, username, email,
   return pool
     .query("UPDATE user SET username = ?, email = ?, password = ? WHERE userid = ?", [username, email, password, userid])
     .then((result) => {
-      // if (!result.affectedRows) throw new NotFoundError(`User ${userid} not found`);
-      console.log("user not found")
+      if (result.affectedRows === 0) {
+        throw new Error(`User ${userid} not found`);
+      }
     });
 };
 
