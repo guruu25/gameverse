@@ -14,11 +14,21 @@ app.use('/api/friends', friendsRouter);
 app.use('/api/user', friendsRouter);
 
 
+//GET /api/highscore get all highscore of a person
+app.use('/api/highscore/:userid/:gameid', recordsRouter);
+
+//GET /api/highscore get all highscore of a person
+app.use('/api/highscore/userid', recordsRouter);
+
 //PUT /api/highscore update records table to only put highest score 
 app.use('/api/highscore', recordsRouter);
 
-//GET /api/highscore get all highscore of a person
-app.use('./api/highscore/gameId', recordsRouter);
+
+
+
+
+
+
 
 
 app.use('/api/update', usersRouter);
