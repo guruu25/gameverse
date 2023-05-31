@@ -305,3 +305,6 @@ function goToHomepage() {
   window.location.href = "../../main.html";
   alert("Redirecting to the homepage...");
 }
+  function goToSettings() {
+    window.location.href = "settings.html";
+  }
