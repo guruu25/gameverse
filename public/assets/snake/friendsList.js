@@ -1,106 +1,133 @@
 const gameId = +localStorage.getItem('gameid');
 const userId = +localStorage.getItem('userid');
 
-function displayGameHistory(modulesBody, data) {
+function displayGameHistory(modulesBody, highscore) {
     // Clear any existing content
     modulesBody.innerHTML = "";
 
-    // Iterate over the data and populate the game history list
-    data.forEach((game) => {
-        // Create a new list item element
-        const listItem = document.createElement("li");
+    // Create a new list item element
+    const listItem = document.createElement("li");
 
-        // Create a paragraph element for the score
-        const scoreParagraph = document.createElement("p");
-        scoreParagraph.textContent = `Score: ${game.highscore}`;
+    // Create a paragraph element for the score
+    const scoreParagraph = document.createElement("p");
+    scoreParagraph.textContent = `Score 1: ${highscore}`;
 
-        // Create a paragraph element for the date
-        const dateParagraph = document.createElement("p");
-        dateParagraph.textContent = `Date: ${game.time_stamp}`;
+    // Append the score paragraph to the list item
+    listItem.appendChild(scoreParagraph);
 
-        // Append the score and date paragraphs to the list item
-        listItem.appendChild(scoreParagraph);
-        listItem.appendChild(dateParagraph);
-
-        // Append the list item to the game history list
-        modulesBody.appendChild(listItem);
-    });
+    // Append the list item to the game history list
+    modulesBody.appendChild(listItem);
 }
+
 function displayFriendList(modulesBody, friendsRequests) {
     const friendsList = document.getElementById("friends-requests-list");
 
     // Clear the existing content
     modulesBody.innerHTML = "";
 
-    // Create a list item for each friend request
+    // Create a table
+    const table = document.createElement("table");
+    friendsList.appendChild(table);
+
+    // Create a table row for each friend request
     friendsRequests.forEach((request) => {
-        const listItem = document.createElement("li");
-        listItem.textContent = `${request.username}`;
-        friendsList.appendChild(listItem);
+        const tr = document.createElement("tr");
+        table.appendChild(tr);
+
+        // Create a cell for the username
+        const usernameCell = document.createElement("td");
+        usernameCell.textContent = request.username;
+        tr.appendChild(usernameCell);
+
+
     });
 }
+
 function displayReceivedList(modulesBody, receivedRequests) {
     // Clear the existing list
     modulesBody.innerHTML = "";
 
-    // Create a new list item for each received request
+    // Create a table element
+    const table = document.createElement("table");
+
+    // Create a new table row for each received request
     receivedRequests.forEach((request) => {
-        const listItem = document.createElement("li");
+        const tr = document.createElement("tr");
 
-        // Create a container div for the request details and buttons
-        const container = document.createElement("div");
-        container.classList.add("request-container");
+        // Create a table cell to display the username
+        const usernameTd = document.createElement("td");
+        usernameTd.innerText = `${request.username}`;
+        usernameTd.style.width = "100%";
 
-        // Create a span to display the username
-        const usernameSpan = document.createElement("span");
-        usernameSpan.innerText = `${request.username}`;
+
+        // Create a table cell for the accept button
+        const acceptTd = document.createElement("td");
+        acceptTd.style.textAlign = "right";
 
         // Create a tick button to accept the request
         const acceptButton = document.createElement("button");
-        acceptButton.innerText = "✔";
+        acceptButton.innerText = "✔️";
         acceptButton.classList.add("accept-button");
         const id = +`${request.id}`
+
         // Add event listener to accept button
         acceptButton.addEventListener("click", (request) => {
-            acceptRequest(id, acceptButton, listItem);
+            acceptRequest(id, acceptButton, tr);
         });
+
+        // Append the accept button to the acceptTd
+        acceptTd.appendChild(acceptButton);
+
+        // Create a table cell for the reject button
+        const rejectTd = document.createElement("td");
+        rejectTd.style.textAlign = "right";
 
         // Create a reject button to reject the request
         const rejectButton = document.createElement("button");
-        rejectButton.innerText = "X";
+        rejectButton.innerText = "❌";
         rejectButton.classList.add("reject-button");
 
         // Add event listener to reject button
         rejectButton.addEventListener("click", (request) => {
-            rejectRequest(id, rejectButton, listItem);
+            rejectRequest(id, rejectButton, tr);
         });
 
-        // Append the username span, accept button, and reject button to the container
-        container.appendChild(usernameSpan);
-        container.appendChild(acceptButton);
-        container.appendChild(rejectButton);
+        // Append the reject button to the rejectTd
+        rejectTd.appendChild(rejectButton);
 
-        // Append the container to the list item
-        listItem.appendChild(container);
+        // Append the usernameTd, acceptTd, and rejectTd to the tr
+        tr.appendChild(usernameTd);
+        tr.appendChild(acceptTd);
+        tr.appendChild(rejectTd);
 
-        // Append the list item to the modules body
-        modulesBody.appendChild(listItem);
+        // Append the tr to the table
+        table.appendChild(tr);
     });
+
+    // Append the table to the modules body
+    modulesBody.appendChild(table);
 }
+
 function displaySentList(modulesBody, sentRequests) {
     // Clear the existing list
     modulesBody.innerHTML = "";
     console.log(sentRequests);
 
-    // Create a new list item for each received request
+    // Create a table element
+    const table = document.createElement("table");
+
+    // Create a new table row for each sent request
     sentRequests.forEach((request) => {
+        const tr = document.createElement("tr");
 
-        const listItem = document.createElement("li");
-        listItem.classList.add("sent-requests-list");
+        // Create a table cell to display the request details
+        const requestDetailsTd = document.createElement("td");
+        requestDetailsTd.innerText = `${request.username}`;
+        requestDetailsTd.style.width = "100%";
 
-        // Create a span to display the request details
-        const requestDetails = document.createElement("span");
-        requestDetails.innerText = `${request.username} ${request.status}`;
+        // Create a table cell for the cancel button
+        const cancelTd = document.createElement("td");
+        cancelTd.style.textAlign = "right";
 
         // Create a cancel button
         const cancelButton = document.createElement("button");
@@ -108,43 +135,27 @@ function displaySentList(modulesBody, sentRequests) {
         cancelButton.classList.add("cancel-button");
 
         // Add event listener to cancel button
+        const sentRequest = +`${request.sent_request}`
+        const receivedRequest = +`${request.received_request}`
         cancelButton.addEventListener("click", () => {
-            cancelButton.textContent = "loading...";
-            cancelButton.disabled = true;
-
-            fetch(`/api/friends/${request.sent_request}/${request.received_request}/${gameId}`, {
-                method: "DELETE",
-            })
-                .then((response) => {
-                    if (response.ok) {
-                        return {};
-                    }
-                    throw new Error("Request failed: " + response.status);
-                })
-                .then((body) => {
-                    if (body.error) {
-                        alert(body.error);
-                    } else {
-                        alert("Success!");
-                    }
-                })
-                .catch((error) => {
-                    console.error("Error fetching data:", error);
-                    alert("Error occurred while fetching data");
-                })
-                .finally(() => {
-                    listItem.remove();
-                });
+            cancelRequest(sentRequest, receivedRequest, gameId, cancelButton, tr);
         });
 
-        // Append the request details and cancel button to the list item
-        listItem.appendChild(requestDetails);
-        listItem.appendChild(cancelButton);
+        // Append the cancel button to the cancelTd
+        cancelTd.appendChild(cancelButton);
 
-        // Append the list item to the modules body
-        modulesBody.appendChild(listItem);
+        // Append the requestDetailsTd and cancelTd to the tr
+        tr.appendChild(requestDetailsTd);
+        tr.appendChild(cancelTd);
+
+        // Append the tr to the table
+        table.appendChild(tr);
     });
+
+    // Append the table to the modules body
+    modulesBody.appendChild(table);
 }
+
 function acceptRequest(id, acceptButton, listItem) {
     const originalValue = acceptButton.textContent;
     acceptButton.textContent = "loading...";
@@ -202,6 +213,34 @@ function rejectRequest(id, rejectButton, listItem) {
         });
 
 }
+function cancelRequest(sentRequest, receivedRequest, gameId, cancelButton, tr) {
+    cancelButton.textContent = "loading...";
+    cancelButton.disabled = true;
+
+    fetch(`/api/friends/${sentRequest}/${receivedRequest}/${gameId}`, {
+        method: "DELETE",
+    })
+        .then((response) => {
+            if (response.ok) {
+                return {};
+            }
+            throw new Error("Request failed: " + response.status);
+        })
+        .then((body) => {
+            if (body.error) {
+                alert(body.error);
+            } else {
+                alert("Success!");
+            }
+        })
+        .catch((error) => {
+            console.error("Error fetching data:", error);
+            alert("Error occurred while fetching data");
+        })
+        .finally(() => {
+            tr.remove();
+        });
+}
 function searchResult(modulesBody, searchResult) {
     // Clear the search results
     modulesBody.innerHTML = "";
@@ -212,14 +251,22 @@ function searchResult(modulesBody, searchResult) {
         return;
     }
 
-    // Loop through each search result and create a div with the username and a request button
-    searchResult.forEach((result) => {
-        const resultDiv = document.createElement("div");
-        resultDiv.className = "search-result";
+    // Create a table element
+    const table = document.createElement("table");
 
-        const username = document.createElement("p");
-        username.textContent = `${result.username}`;
-        resultDiv.appendChild(username);
+    // Loop through each search result and create a table row with the username and a request button
+    searchResult.forEach((result) => {
+        const tr = document.createElement("tr");
+
+        // Create a table cell to display the username
+        const usernameTd = document.createElement("td");
+        usernameTd.textContent = `${result.username}`;
+        usernameTd.style.width = "100%";
+
+
+        // Create a table cell for the request button
+        const requestTd = document.createElement("td");
+        requestTd.style.textAlign = "right";
 
         //for request button
         const requestButton = document.createElement("button");
@@ -255,24 +302,21 @@ function searchResult(modulesBody, searchResult) {
                     console.error("Error fetching data:", error);
                 })
         });
-        resultDiv.appendChild(requestButton);
 
-        modulesBody.appendChild(resultDiv);
+        // Append the request button to the requestTd
+        requestTd.appendChild(requestButton);
+
+        // Append the usernameTd and requestTd to the tr
+        tr.appendChild(usernameTd);
+        tr.appendChild(requestTd);
+
+        // Append the tr to the table
+        table.appendChild(tr);
     });
-}
-export function sendScoreToDatabase(score) {
-    fetch('/api/highscore', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ highscore: score })
-    })
-        .then(response => response.json())
-        .then(data => console.log(data))
-        .catch(error => console.error(error))
-}
 
+    // Append the table to the modules body
+    modulesBody.appendChild(table);
+}
 
 window.addEventListener("DOMContentLoaded", () => {
 
@@ -302,13 +346,14 @@ window.addEventListener("DOMContentLoaded", () => {
     //  Game history
     const gameHistory = document.getElementById("game-history-list");
     function fetchGameHistory() {
-        fetch(`/api/allhighscore?gameid=${gameId}&userid=${userId}`)
+        fetch(`/api/highscore/${userId}/${gameId}`)
             .then((response) => response.json())
             .then((body) => {
                 if (body.error) {
                     return alert(body.error);
                 }
-                return displayGameHistory(gameHistory, body.data);
+
+                return displayGameHistory(gameHistory, body.highscore);
             })
             .catch((error) => {
                 console.error("Error fetching data:", error);
@@ -411,7 +456,8 @@ window.addEventListener("DOMContentLoaded", () => {
 
     /* ----------------------------------------------------------------------------- */
 
-    Promise.all(fetchGameHistory(), handleFriendsRequestsTabClick());
+    Promise.all([fetchGameHistory(), handleFriendsRequestsTabClick()]);
+
 
     if (friendsRequestsTab) {
         friendsRequestsTab.addEventListener("click", handleFriendsRequestsTabClick);
