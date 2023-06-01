@@ -315,7 +315,7 @@ function endGame() {
   const highscore = score; // Get the score from the game
 
   // Send the highscore, user ID, and game ID to the API
-  fetch("/api/highscore", {
+  fetch("/api/highscore/update", {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
@@ -336,6 +336,7 @@ function endGame() {
         alert("Score submitted successfully.");
       } else {
         alert("Failed to submit score. Please try again.");
+
       }
     })
     .catch((error) => {
@@ -344,11 +345,13 @@ function endGame() {
       console.log("Error status:", error.status);
       console.log("Error message:", error.message);
     });
+    retrieveHighscore()
 }
 
 // Wait for the DOM to fully load
 document.addEventListener("DOMContentLoaded", function () {
   // Access the start button and add event listener
+  retrieveHighscore()
   var startButton = document.getElementById("start-button");
   startButton.addEventListener("click", function () {
     clearInterval(intervalId);
@@ -357,16 +360,24 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 document.addEventListener("DOMContentLoaded", function () {
+  
+});
+
+
+function retrieveHighscore() {
   const storedUserId = localStorage.getItem("userid");
   const storedGameId = localStorage.getItem("gameid");
+  const userid = parseInt(storedUserId);
+  const gameid = parseInt(storedGameId);
 
-  if (storedUserId === "" || storedGameId === "") {
+
+  if (userid === "" || gameid === "") {
     alert("Please go back to main.html and try again");
     return;
   }
 
   // Construct the URL with query parameters
-  const url = `/api/highscore/${storedUserId}/${storedGameId}`;
+  const url = `/api/highscore/${userid}/${gameid}`;
 
   // Send the GET request to the API
   fetch(url)
@@ -376,14 +387,16 @@ document.addEventListener("DOMContentLoaded", function () {
       return response.json();
     })
     .then((data) => {
-      if (data.success) {
-        alert("Score submitted successfully.");
+      if (data!=null&&data!=undefined) {
+        alert("Score retrieved successfully.");
+        // Update the high score element in the HTML
+        console.log(data.highscore)
+        const highscoreValueElement = document.getElementById("highscore-value");
+        highscoreValueElement.textContent = data.highscore; 
+
+        
       } else {
-        alert("Failed to submit score. Please try again.");
-        console.error("Error:", data.error);
-        // Log additional information about the error
-        console.log("Error status:", data.status);
-        console.log("Error message:", data.message);
+        alert("Failed to retrieve score. Please try again.");
       }
     })
     .catch((error) => {
@@ -392,4 +405,4 @@ document.addEventListener("DOMContentLoaded", function () {
       console.log("Error status:", error.status);
       console.log("Error message:", error.message);
     });
-});
+}
