@@ -1,9 +1,8 @@
 function selectGame(gameid) {
     // Storing the selected gameid in localStorage
-    localStorage.setItem('gameid', gameid);
-    localStorage.setItem("userid", 1);
+
     if (gameid == 1) {
-        window.location.href = '/assets/snake/homepage.html'; // Replace with the actual game page URL
+        window.location.href = '/assets/snake/generalHomepage.html'; // Replace with the actual game page URL
     } else if (gameid == 2) {
         window.location.href = '/assets/2048/2048.html';
     } else if (gameid == 3) {

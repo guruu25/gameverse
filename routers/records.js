@@ -20,7 +20,7 @@ router.get("/:userid/:gameid", async (req, res) => {
 
     if (result!= null ||result != undefined) {
       console.log("Highscore retrieved successfully. User ID:", userid, "Game ID:", gameid);
-      res.status(200).json({ success: true , highscore:result , message: 'Highscore displayed successfully' });
+      res.status(200).json({ success: true , highscore: result , message: 'Highscore displayed successfully' });
     } else {
       console.log("Failed to retrieve highscore. User ID:", userid, "Game ID:", gameid);
       res.status(400).json({success: false, message: 'Highscore or user does not exist' });
