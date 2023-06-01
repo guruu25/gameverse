@@ -14,11 +14,12 @@ app.use('/api/friends', friendsRouter);
 app.use('/api/user', friendsRouter);
 
 
-//PUT /api/highscore update records table to only put highest score 
-app.use('/api/highscore', recordsRouter);
 
-//GET /api/highscore get all highscore of a person
-app.use('./api/highscore/gameId', recordsRouter);
+
+//linking to records 
+//choi loon said that this is just a route to the router when using the router it would add things like /:userid/:gamerid making this the link 
+
+app.use('/api/highscore', recordsRouter);
 
 
 app.use('/api/update', usersRouter);
@@ -35,6 +36,8 @@ app.use('/api/update', usersRouter);
 
 
 app.use('/api/users', usersRouter);
+
+
 app.use('/api/settings',settingsRouter)
 
 

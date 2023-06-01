@@ -1,7 +1,5 @@
-import { sendScoreToDatabase } from './friendsList';
-const gameId = +localStorage.getItem('gameid');
-const userId = +localStorage.getItem('userid');
 
+// Use const and let instead of var
 const board = document.querySelector("#board1");
 const display = board.getContext("2d");
 const displayScore = document.querySelector("#score");
@@ -14,19 +12,17 @@ const snakeBorder = "black";
 const foodColor = "red";
 const unitSize = 25;
 
-var run = false;
-var xVelocity = unitSize;
-var yVelocity = 0;
-var foodX;
-var foodY;
-var score = 0;
+let run = false;
+let snakeXVelocity = unitSize;
+let snakeYVelocity = 0;
+let foodX;
+let foodY;
+let score = 0;
 let snake = [
   { x: unitSize * 4, y: 0 },
-
 ];
 
 window.addEventListener("keydown", changeDirection);
-resetBtn.addEventListener("click", resetGame());
 
 gameStart();
 
@@ -37,7 +33,6 @@ function gameStart() {
   drawFood();   // then drawFood()
   nextTick();
 }
-
 
 function nextTick() {
   if (run) {
@@ -77,15 +72,14 @@ function createFood() {
   foodYGlobal = foodY;
 }
 
-
-
 function drawFood() {
   display.fillStyle = foodColor;
   display.fillRect(foodXGlobal, foodYGlobal, unitSize, unitSize);
 }
 
 function moveSnake() {
-  const head = { x: snake[0].x + xVelocity, y: snake[0].y + yVelocity };
+  const head = { x: snake[0].x + snakeXVelocity, y: snake[0].y + snakeYVelocity };
+
   // check for collision with walls
   if (head.x < 0 || head.x >= gameBoardWidth || head.y < 0 || head.y >= gameBoardHeight) {
     run = false;
@@ -116,44 +110,20 @@ function changeDirection(event) {
   const RIGHT = 39;
   const DOWN = 40;
 
-  const goingUp = yVelocity == -unitSize;
-  const goingDown = yVelocity == unitSize;
-  const goingRight = xVelocity == unitSize;
-  const goingLeft = xVelocity == -unitSize;
+  const goingUp = snakeYVelocity == -unitSize;
+  const goingDown = snakeYVelocity == unitSize;
+  const goingRight = snakeXVelocity == unitSize;
+  const goingLeft = snakeXVelocity == -unitSize;
 
   switch (true) {
     case (keyPressed == LEFT && !goingRight):
-      xVelocity = -unitSize;
-      yVelocity = 0;
-      break;
-    case (keyPressed == UP && !goingDown):
-      xVelocity = 0;
-      yVelocity = -unitSize;
-      break;
-    case (keyPressed == RIGHT && !goingLeft):
-      xVelocity = unitSize;
-      yVelocity = 0;
-      break;
-    case (keyPressed == DOWN && !goingUp):
-      xVelocity = 0;
-      yVelocity = unitSize;
-      break;
+      snakeXVelocity = -unitSize; snakeYVelocity = 0; break; case (keyPressed == UP && !goingDown): snakeXVelocity = 0; snakeYVelocity = -unitSize; break; case (keyPressed == RIGHT && !goingLeft): snakeXVelocity = unitSize; snakeYVelocity = 0; break; case (keyPressed == DOWN && !goingUp): snakeXVelocity = 0; snakeYVelocity = unitSize; break;
   }
 }
 function checkGameOver() {
   switch (true) {
     case (snake[0].x < 0):
-      run = false;
-      break;
-    case (snake[0].x >= gameBoardWidth):
-      run = false;
-      break;
-    case (snake[0].y < 0):
-      run = false;
-      break;
-    case (snake[0].y >= gameBoardHeight):
-      run = false;
-      break;
+      run = false; break; case (snake[0].x >= gameBoardWidth): run = false; break; case (snake[0].y < 0): run = false; break; case (snake[0].y >= gameBoardHeight): run = false; break;
 
   }
   for (var i = 1; i < snake.length; i++) {
@@ -168,13 +138,13 @@ function displayGameOver() {
   display.textAlign = "center"
   display.fillText("GAME OVER!", gameBoardWidth / 2, gameBoardHeight / 2)
   run = false;
-  sendScoreToDatabase(+score);
+
 
 }
 function resetGame() {
   score = 0;
-  xVelocity = unitSize;
-  yVelocity = 0;
+  snakeXVelocity = unitSize;
+  snakeYVelocity = 0;
   snake = [
     { x: getRandomPosition(), y: getRandomPosition() },
 
@@ -185,8 +155,20 @@ function resetGame() {
 function getRandomPosition() {
   return Math.floor(Math.random() * (gameBoardWidth / unitSize)) * unitSize;
 }
+/* function sendScoreToDatabase(score) {
+  fetch('/api/highscore', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ highscore: score })
+  })
+    .then(response => response.json())
+    .then(data => console.log(data))
+    .catch(error => console.error(error))
+}  */
 
-window.addEventListener("DOMContentLoaded", () => {
+/* window.addEventListener("DOMContentLoaded", () => {
 
   const displayHighScore = document.querySelector("#highest-score");
   function getHighScore() {
@@ -199,4 +181,4 @@ window.addEventListener("DOMContentLoaded", () => {
       .catch(error => console.error(error))
   }
 
-})
+}) */

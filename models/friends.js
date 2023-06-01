@@ -24,7 +24,7 @@ module.exports.getReceivedFriends = function getReceivedFriends(gameid, userid) 
 //4 sending sql statement
 //  to get all friend 
 module.exports.getFriends = function getFriends(gameid, userid) {
-    return pool.query("Select username from user where userid in (select sent_request from friends where received_request = ? and gameid = ? and status = 'Accepted' union select received_request from friends WHERE sent_request = ? AND gameid = ? AND status = 'Accepted')", [userid, gameid, userid, gameid])
+    return pool.query("Select * from user where userid in (select sent_request from friends where received_request = ? and gameid = ? and status = 'Accepted' union select received_request from friends WHERE sent_request = ? AND gameid = ? AND status = 'Accepted')", [userid, gameid, userid, gameid])
         .then(([rows]) => {
             if (!rows || rows.length === 0) {
                 return [];
