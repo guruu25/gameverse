@@ -7,6 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="main.css" />
     <title>Document</title>
+    <script src="main.js"></script>
   </head>
   <body>
     <nav>
@@ -22,7 +23,7 @@
     </nav>
     <div>
       <button
-        onclick="window.location.href = '/assets/snake/generalHomepage.html'"
+        onclick="selectGame(1)"
         class="custom-button"
       >
         <img
@@ -31,22 +32,24 @@
         />
         <h3>Snake Game</h3>
       </button>
-      <button
-        onclick="window.location.href = '/assets/planet-defense/dist/homepage.html'"
-      >
-        Planet Defense
-      </button>
-      <button onclick="window.location.href = '/assets/tetris/tetris.html'">
-        Tetris
-      </button>
-      <button onclick="window.location.href = '/assets/2048/2048.html'">
+      <button onclick="window.location.href = selectGame(2)">
         2048
       </button>
       <button
-        onclick="window.location.href = '/assets/space-invaders/index.html'"
-      >
-        space-invaders
+      onclick="selectGame(3)"
+    >
+      space-invaders
+    </button>
+
+      <button onclick="selectGame(4)">
+        Tetris
       </button>
+      <button
+        onclick="selectGame(5)"
+      >
+        Planet Defense
+      </button>
+
     </div>
   </body>
 </html>

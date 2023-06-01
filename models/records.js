@@ -52,14 +52,19 @@ module.exports.getAllHighscore = function (userid) {
 
 module.exports.getHighscore = function (userid, gameid) {
   return pool
-    .query("SELECT * FROM records WHERE userid = ? AND gameid = ?", [userid, gameid])
+    .query("SELECT highscore FROM records WHERE userid = ? AND gameid = ?", [userid, gameid])
     .then((highscores) => {
       if (highscores.length === 0) {
         throw new NotFoundError(`User ${userid} not found`);
       }
-      return highscores[0];
+      
+      const highscore = highscores[0][0].highscore;
+      console.log("Retrieved highscore:", highscore); // Log the highscore
+      
+      return highscore;
     });
 };
+
 
 // Records Endpoint 4: Delete highscore
 

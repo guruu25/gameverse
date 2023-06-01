@@ -8,29 +8,52 @@ router.use(bodyParser.json());
 
 
 
-router.get("/api/highscore/:userid/:gameid", async (req, res) =>{
+
+router.get("/:userid/:gameid", async (req, res) => {
   const userid = req.params.userid;
-  const gameid  = req.params.gameid;
+  const gameid = req.params.gameid;
 
   try {
+    console.log("Received GET request for highscore. User ID:", userid, "Game ID:", gameid);
+
     const result = await records.getHighscore(userid, gameid);
 
-    if (result.success) {
-      res.status(200).json({ message: 'Highscore displayed successfully' });
+    if (result!= null ||result != undefined) {
+      console.log("Highscore retrieved successfully. User ID:", userid, "Game ID:", gameid);
+      res.status(200).json({ highscore:result,message: 'Highscore displayed successfully' });
     } else {
-      res.status(400).json({ message: 'Highscore  or user does not exist' });
+      console.log("Failed to retrieve highscore. User ID:", userid, "Game ID:", gameid);
+      res.status(400).json({ message: 'Highscore or user does not exist' });
     }
   } catch (error) {
-      console.error('Error:', error);
-      res.status(500).json({ error: 'An error occurred' });
+    console.error('Error:', error);
+    console.log("An error occurred while retrieving highscore. User ID:", userid, "Game ID:", gameid);
+    res.status(500).json({ error: 'An error occurred' });
   }
 });
 
 
 
+// update highscore in sql table using userid , gameid and highscore as input
+router.put('/update', async (req, res) => {
+  const { userid, gameid, highscore } = req.body;
+
+  try {
+    const result = await records.updateHighscore(userid, gameid, highscore);
+
+    if (result.success) {
+      res.status(200).json({ message: 'Highscore updated successfully' });
+    } else {
+      res.status(400).json({ message: 'Highscore is not higher. Not updated.' });
+    }
+  } catch (error) {
+    res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
 //getting all highscore to be displayed with userid as input
 
-router.get("/api/highscore/userid", async (req, res) =>{
+router.get("/userid", async (req, res) =>{
   const { userid } = req.body;
 
   try {
@@ -47,15 +70,16 @@ router.get("/api/highscore/userid", async (req, res) =>{
 });
 
 
-router.get("/api/highscore", async (req, res) => {
-  try {
-      const highscore = await records.getAllHighscore();
-      res.json({ highscore });
-  } catch (error) {
-      console.error('Error:', error);
-      res.status(500).json({ error: 'An error occurred' });
-  }
-});
+// router.get("/api/highscore", async (req, res) => {
+//   try {
+//       const highscore = await records.getAllHighscore();
+//       res.json({ highscore });
+//   } catch (error) {
+//       console.error('Error:', error);
+//       res.status(500).json({ error: 'An error occurred' });
+//   }
+// });
+
 
 
 
@@ -63,22 +87,7 @@ module.exports = router;
 
 
 
-// update highscore in sql table using userid , gameid and highscore as input
-// router.put('/highscore', async (req, res) => {
-//   const { userid, gameid, highscore } = req.body;
 
-//   try {
-//     const result = await records.updateHighscore(userid, gameid, highscore);
-
-//     if (result.success) {
-//       res.status(200).json({ message: 'Highscore updated successfully' });
-//     } else {
-//       res.status(400).json({ message: 'Highscore is not higher. Not updated.' });
-//     }
-//   } catch (error) {
-//     res.status(500).json({ message: 'Internal server error' });
-//   }
-// });
 
 // // Define a GET endpoint to retrieve the highscore
 // router.get('/highscore', function(req, res) {
