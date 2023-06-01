@@ -65,7 +65,7 @@ document.addEventListener("DOMContentLoaded", function() {
   function updateThemePreference(theme) {
     getUserIdFromLocalStorage().then(userid => {
       if (userid) {
-        fetch("api/settings/background", {
+        fetch("/api/settings/background", {
           method: "POST",
           headers: {
             "Content-Type": "application/json"
@@ -111,7 +111,7 @@ document.addEventListener("DOMContentLoaded", function() {
   function updateVolumePreference(volume) {
     getUserIdFromLocalStorage().then(userid => {
       if (userid) {
-        fetch("api/settings/volume", {
+        fetch("/api/settings/volume", {
           method: "POST",
           headers: {
             "Content-Type": "application/json"
@@ -147,7 +147,7 @@ document.addEventListener("DOMContentLoaded", function() {
   function deleteServerSettings() {
     getUserIdFromLocalStorage().then(userid => {
       if (userid) {
-        fetch("api/settings", {
+        fetch("/api/settings", {
           method: "DELETE",
           headers: {
             "Content-Type": "application/json"

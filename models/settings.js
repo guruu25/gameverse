@@ -12,18 +12,30 @@ module.exports.getUserSettings = (userid) => {
 };
 
 // Create user settings
-module.exports.createUserSettings = (userid, background, volume) => {
-  return pool
-    .query("INSERT INTO settings (userid, background, volume) VALUES (?, ?, ?)", [
-      userid,
-      background,
-      volume,
-    ])
-    .then((response) => {
-      if (!response.affectedRows) throw new Error("Failed to create user settings");
-      return;
-    });
+// Create or update user settings
+module.exports.createUserSettings = async (userid, background, volume) => {
+  try {
+    const existingSettings = await pool.query("SELECT * FROM settings WHERE userid = ?", [userid]);
+    if (existingSettings.length) {
+      // Settings exist, perform an update
+      const response = await pool.query(
+        "UPDATE settings SET background = ?, volume = ? WHERE userid = ?",
+        [background, volume, userid]
+      );
+      if (!response.affectedRows) throw new Error(`Failed to update settings for user ${userid}`);
+    } else {
+      // Settings don't exist, perform an insert
+      const response = await pool.query(
+        "INSERT INTO settings (userid, background, volume) VALUES (?, ?, ?)",
+        [userid, background, volume]
+      );
+      if (!response.affectedRows) throw new Error(`Failed to create settings for user ${userid}`);
+    }
+  } catch (error) {
+    throw error;
+  }
 };
+
 
 // Delete user settings
 module.exports.deleteUserSettings = (userid) => {
