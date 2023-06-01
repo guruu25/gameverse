@@ -323,7 +323,7 @@ function endGame() {
     body: JSON.stringify({
       userid: storedUserId,
       gameid: storedGameId,
-      highscore
+      highscore,
     }),
   })
     .then((response) => {
@@ -332,11 +332,15 @@ function endGame() {
       return response.json();
     })
     .then((data) => {
-      if (data.success) {
+      console.log(data);
+      if (data != null && data != undefined && data.success != false) {
         alert("Score submitted successfully.");
       } else {
         alert("Failed to submit score. Please try again.");
-
+        console.error("Error:", data);
+        // Log additional information about the error
+        console.log("Error status:", data.status);
+        console.log("Error message:", data.message);
       }
     })
     .catch((error) => {
@@ -345,24 +349,23 @@ function endGame() {
       console.log("Error status:", error.status);
       console.log("Error message:", error.message);
     });
-    retrieveHighscore()
+  retrieveHighscore();
 }
 
 // Wait for the DOM to fully load
 document.addEventListener("DOMContentLoaded", function () {
   // Access the start button and add event listener
-  retrieveHighscore()
+  retrieveHighscore();
   var startButton = document.getElementById("start-button");
   startButton.addEventListener("click", function () {
     clearInterval(intervalId);
     startGame();
   });
+  var resetButton = document.getElementById("reset-button");
+  resetButton.addEventListener("click", function () {
+    resetHighscore();
+  });
 });
-
-document.addEventListener("DOMContentLoaded", function () {
-  
-});
-
 
 function retrieveHighscore() {
   const storedUserId = localStorage.getItem("userid");
@@ -370,8 +373,7 @@ function retrieveHighscore() {
   const userid = parseInt(storedUserId);
   const gameid = parseInt(storedGameId);
 
-
-  if (userid === "" || gameid === "") {
+  if (isNaN(userid) || isNaN(gameid)) {
     alert("Please go back to main.html and try again");
     return;
   }
@@ -387,14 +389,16 @@ function retrieveHighscore() {
       return response.json();
     })
     .then((data) => {
-      if (data!=null&&data!=undefined) {
+      console.log(data.highscore);
+      console.log(data.success)
+      if (data.success) {
+        
         alert("Score retrieved successfully.");
         // Update the high score element in the HTML
-        console.log(data.highscore)
-        const highscoreValueElement = document.getElementById("highscore-value");
-        highscoreValueElement.textContent = data.highscore; 
-
-        
+        console.log(data.highscore);
+        const highscoreValueElement =
+          document.getElementById("highscore-value");
+        highscoreValueElement.textContent = data.highscore;
       } else {
         alert("Failed to retrieve score. Please try again.");
       }
@@ -406,3 +410,49 @@ function retrieveHighscore() {
       console.log("Error message:", error.message);
     });
 }
+
+
+
+function resetHighscore() {
+  const storedUserId = localStorage.getItem("userid");
+  const storedGameId = localStorage.getItem("gameid");
+  const userid = parseInt(storedUserId);
+  const gameid = parseInt(storedGameId);
+
+  if (isNaN(userid) || isNaN(gameid)) {
+    alert("Please go back to main.html and try again");
+    return;
+  }
+
+  // Construct the URL with query parameters
+  const url = `/api/highscore/reset/${userid}/${gameid}`;
+
+  // Send the PUT request to the API
+  fetch(url, {
+    method: "PUT",
+  })
+    .then((response) => {
+      // Check the URL of the response
+      console.log("Connected to:", response.url);
+      return response.json();
+    })
+    .then((data) => {
+      console.log(data);
+      if ( data != null && data != undefined) {
+        alert("Score reset successfully.");
+        // Update the high score element in the HTML
+        const highscoreValueElement = document.getElementById("highscore-value");
+        
+        highscoreValueElement.textContent = data.highscore;
+      } else {
+        alert("Failed to reset score. Please try again.");
+      }
+    })
+    .catch((error) => {
+      console.error("Error:", error);
+      // Log additional information about the error
+      console.log("Error status:", error.status);
+      console.log("Error message:", error.message);
+    });
+}
+

@@ -65,6 +65,26 @@ module.exports.getHighscore = function (userid, gameid) {
     });
 };
 
+module.exports.resetHighscore = function (userid, gameid) {
+  const query = "UPDATE records SET highscore = 0 WHERE userid = ? AND gameid = ?";
+  const values = [userid, gameid];
+
+  return pool.query(query, values)
+    .then((result) => {
+      if (result.affectedRows === 0) {
+        throw new NotFoundError(`User ${userid} not found`);
+      }
+      
+      console.log("Highscore reset for User ID:", userid, "Game ID:", gameid);
+      return result;
+    })
+    .catch((error) => {
+      console.error("Error resetting highscore:", error);
+      throw new InternalServerError("An error occurred while resetting highscore");
+    });
+};
+
+
 
 // Records Endpoint 4: Delete highscore
 
