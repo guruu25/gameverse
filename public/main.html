@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="en">
-
   <head>
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
@@ -23,7 +22,7 @@
     </nav>
     <div>
       <button
-        onclick="selectGame(1)"
+        onclick="window.location.href = '/assets/snake/generalHomepage.html'"
         class="custom-button"
       >
         <img
@@ -32,30 +31,23 @@
         />
         <h3>Snake Game</h3>
       </button>
-      <button onclick="window.location.href = selectGame(2)">
-        2048
-      </button>
       <button
-      onclick="selectGame(3)"
-    >
-      space-invaders
-    </button>
+        onclick="window.location.href = '/assets/space-invaders/index.html'"
+      >
+        space-invaders
+      </button>
 
-      <button onclick="selectGame(4)">
+      <button onclick="window.location.href = '/assets/tetris/tetris.html'">
         Tetris
       </button>
       <button
-        onclick="selectGame(5)"
+        onclick="window.location.href = '/assets/planet-defense/homepage.html'"
       >
         Planet Defense
       </button>
-      <button
-        onclick="window.location.href = '/pages/settings.html'"
-      >
+      <button onclick="window.location.href = './pages/settings.html'">
         settings
       </button>
     </div>
   </body>
 </html>
-
-
