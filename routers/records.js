@@ -65,7 +65,7 @@ router.put('/update', async (req, res) => {
   try {
     const result = await records.updateHighscore(userid, gameid, highscore);
 
-    if (result.success) {
+    if (result) {
       res.status(200).json({ success: true, highscore:result,message: 'Highscore displayed successfully' });
     } else {
       res.status(400).json({success: false, message: 'Highscore is not higher. Not updated.' });
@@ -83,6 +83,24 @@ router.get("/userid", async (req, res) =>{
   try {
     const result = await records.getAllHighscore(userid);
 
+    if (result) {
+      res.status(200).json({success: true, message: 'Highscore displayed successfully' });
+    } else {
+      res.status(400).json({success: false, message: 'Highscore or user does not exist' });
+    }
+  } catch (error) {
+    res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
+// new endpoint leader board 
+
+router.get("/leaderboard", async (req, res) =>{
+  const { gameid } = req.body;
+
+  try {
+    const result = await records.getAllHighscore(gameid);
+
     if (result.success) {
       res.status(200).json({ message: 'Highscore displayed successfully' });
     } else {
@@ -94,6 +112,10 @@ router.get("/userid", async (req, res) =>{
 });
 
 
+
+module.exports = router;
+
+
 // router.get("/api/highscore", async (req, res) => {
 //   try {
 //       const highscore = await records.getAllHighscore();
@@ -103,14 +125,6 @@ router.get("/userid", async (req, res) =>{
 //       res.status(500).json({ error: 'An error occurred' });
 //   }
 // });
-
-
-
-
-module.exports = router;
-
-
-
 
 
 // // Define a GET endpoint to retrieve the highscore

@@ -95,6 +95,6 @@ module.exports.deleteHighscore = function (userid) {
       if (result.affectedRows === 0) {
         throw new NotFoundError(`User ${userid} not found`);
       }
-      return;
+      return result;
     });
 };
