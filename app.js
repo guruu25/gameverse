@@ -22,6 +22,7 @@ app.use('/api/user', friendsRouter);
 app.use('/api/highscore', recordsRouter);
 
 
+
 app.use('/api/update', usersRouter);
 // POST /api/register
 app.use('/api/register', usersRouter); // for registering

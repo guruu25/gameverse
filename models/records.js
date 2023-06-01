@@ -39,12 +39,12 @@ module.exports.updateHighscore = function (userid, gameid, highscore) {
 
 module.exports.getAllHighscore = function (userid) {
   return pool
-    .query("SELECT * FROM records WHERE userid = ?", [userid])
-    .then((highscores) => {
-      if (highscores.length === 0) {
+    .query("SELECT userid , gameid , highscore FROM records WHERE userid = ?", [userid])
+    .then((result) => {
+      if (result.length === 0) {
         throw new NotFoundError(`User ${userid} not found`);
       }
-      return highscores;
+      return result;
     });
 };
 
@@ -88,13 +88,13 @@ module.exports.resetHighscore = function (userid, gameid) {
 
 // Records Endpoint 4: Delete highscore
 
-module.exports.deleteHighscore = function (userid) {
+module.exports.deleteHighscores = function (userid) {
   return pool
     .query("DELETE FROM records WHERE userid = ?", [userid])
     .then((result) => {
       if (result.affectedRows === 0) {
         throw new NotFoundError(`User ${userid} not found`);
       }
-      return;
+      return result;
     });
 };
