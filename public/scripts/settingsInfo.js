@@ -65,7 +65,7 @@ document.addEventListener("DOMContentLoaded", function() {
   function updateThemePreference(theme) {
     getUserIdFromLocalStorage().then(userid => {
       if (userid) {
-        fetch("api/settings/background", {
+        fetch("/api/settings/background", {
           method: "POST",
           headers: {
             "Content-Type": "application/json"
@@ -111,7 +111,7 @@ document.addEventListener("DOMContentLoaded", function() {
   function updateVolumePreference(volume) {
     getUserIdFromLocalStorage().then(userid => {
       if (userid) {
-        fetch("api/settings/volume", {
+        fetch("/api/settings/volume", {
           method: "POST",
           headers: {
             "Content-Type": "application/json"
@@ -147,7 +147,7 @@ document.addEventListener("DOMContentLoaded", function() {
   function deleteServerSettings() {
     getUserIdFromLocalStorage().then(userid => {
       if (userid) {
-        fetch("api/settings", {
+        fetch("/api/settings", {
           method: "DELETE",
           headers: {
             "Content-Type": "application/json"
@@ -174,4 +174,88 @@ document.addEventListener("DOMContentLoaded", function() {
       resolve(userid);
     });
   }
+
+  // Function to fetch the username from the server
+  function fetchUsername(userid) {
+    return fetch(`/api/users/${userid}`)
+      .then(response => {
+        if (response.ok) {
+          return response.json();
+        } else {
+          throw new Error("Failed to fetch username");
+        }
+      })
+      .then(data => {
+        return data.username;
+      })
+      .catch(error => {
+        console.error("Failed to fetch username", error);
+        return "";
+      });
+  }
+
+  // Function to update the username on the settings page
+  function updateUsername(username) {
+    const usernamePlaceholder = document.querySelector("#username-placeholder");
+    if (usernamePlaceholder) {
+      usernamePlaceholder.textContent = username;
+    }
+  }
+
+  // Fetch the user ID from local storage and update the username
+  getUserIdFromLocalStorage()
+    .then(userid => {
+      if (userid) {
+        return fetchUsername(userid);
+      } else {
+        throw new Error("User ID not found in local storage");
+      }
+    })
+    .then(username => {
+      updateUsername(username);
+    })
+    .catch(error => {
+      console.error("Failed to update username", error);
+    });
+    // Function to get the favorite settings for the user
+function getFavoriteSettings() {
+  getUserIdFromLocalStorage()
+    .then(userid => {
+      if (userid) {
+        return fetchFavoriteSettings(userid);
+      } else {
+        throw new Error("User ID not found in local storage");
+      }
+    })
+    .then(settings => {
+      displayFavoriteSettings(settings);
+    })
+    .catch(error => {
+      console.error("Failed to get favorite settings", error);
+    });
+}
+
+// Function to fetch the favorite settings from the server
+function fetchFavoriteSettings(userid) {
+  return fetch(`/api/users/${userid}/favorite-settings`)
+    .then(response => {
+      if (response.ok) {
+        return response.json();
+      } else {
+        throw new Error("Failed to fetch favorite settings");
+      }
+    })
+    .catch(error => {
+      console.error("Failed to fetch favorite settings", error);
+      return {};
+    });
+}
+
+// Function to display the favorite settings on the settings page
+function displayFavoriteSettings(settings) {
+  const favoriteSettingsElement = document.querySelector("#favorite-settings");
+  if (favoriteSettingsElement) {
+    favoriteSettingsElement.textContent = JSON.stringify(settings);
+  }
+}
 });
