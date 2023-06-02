@@ -315,8 +315,8 @@ function endGame() {
   const highscore = score; // Get the score from the game
 
   // Send the highscore, user ID, and game ID to the API
-  fetch("/api/highscore/update", {
-    method: "PUT",
+  fetch("/api/highscore/createNewScore", {
+    method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
@@ -333,8 +333,8 @@ function endGame() {
     })
     .then((data) => {
       console.log(data);
-      if (data != null && data != undefined && data.success != false) {
-        alert("Score submitted successfully.");
+      if (data.success) {
+        alert("Score insterted successfully.");
       } else {
         alert("Failed to submit score. Please try again.");
         console.error("Error:", data);
@@ -379,7 +379,7 @@ function retrieveHighscore() {
   }
 
   // Construct the URL with query parameters
-  const url = `/api/highscore/${userid}/${gameid}`;
+  const url = `/api/highscore/getHighscore/${userid}/${gameid}`;
 
   // Send the GET request to the API
   fetch(url)
