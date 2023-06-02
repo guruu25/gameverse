@@ -4,6 +4,7 @@ const createHttpError = require('http-errors');
 const friendsRouter = require('./routers/friends');
 const usersRouter = require('./routers/users');
 const recordsRouter = require('./routers/records');
+const scoresRouter = require('./routers/scores');
 const settingsRouter = require('./routers/settings');
 
 const app = express();
@@ -20,6 +21,7 @@ app.use('/api/user', friendsRouter);
 //choi loon said that this is just a route to the router when using the router it would add things like /:userid/:gamerid making this the link 
 
 app.use('/api/highscore', recordsRouter);
+app.use('/api/records', scoresRouter);
 
 
 
