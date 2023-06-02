@@ -87,10 +87,10 @@ router.post('/createNewScore', async (req, res) => {
   try {
     const result = await records.createNewScore(userid, gameid, score);
 
-    if (result) {
-      res.status(200).json({ success: true, result:result , message: 'Score created successfully' });
+    if (result.success) {
+      res.status(200).json({ success: true, result, message: 'Score created successfully' });
     } else {
-      res.status(400).json({success: false, message: 'Score is not higher. Not updated.' });
+      res.status(400).json({ success: false, message: 'Score is not higher. Not updated.' });
     }
   } catch (error) {
     res.status(500).json({ message: 'Internal server error' });
