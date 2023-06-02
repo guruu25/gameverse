@@ -5,29 +5,39 @@ const records = require("../models/scores.js");
 const bodyParser = require("body-parser");
 router.use(bodyParser.json());
 
-//gets the lowest score by user
-router.get("/lowest/:userid", async (req, res) =>{
+
+router.get("/lowest/:userid", async (req, res) => {
   const { userid } = req.params;
 
   try {
-    const result = await records.getLowestscore(userid);
+    const resultPromise = records.getLowestscore(userid);
+
+    // Make additional requests concurrently using Promise.all()
+    const [result] = await Promise.all([resultPromise]);
+
     console.log(result);
     if (result) {
-      res.status(200).json({result:result, success: true, message: 'Lowest score displayed successfully' });
+      res.status(200).json({ result: result, success: true, message: 'Lowest score displayed successfully' });
     } else {
-      res.status(400).json({success: false, message: 'Lowest score or user does not exist' });
+      res.status(400).json({ success: false, message: 'Lowest score or user does not exist' });
     }
   } catch (error) {
-    res.status(500).json({ message: 'Internal server error' });
+    console.error("Error:", error);
+    res.status(500).json({ success: false, message: 'Internal server error' });
   }
 });
 
-//gets the average score by user
+
+
 router.get("/average/:userid", async (req, res) => {
   const { userid } = req.params;
 
   try {
-    const result = await records.getAverageHighscore(userid);
+    const resultPromise = records.getAverageHighscore(userid);
+
+    // Make additional requests concurrently using Promise.all()
+    const [result] = await Promise.all([resultPromise]);
+
     console.log(result);
     if (result) {
       res.status(200).json({ result: result, success: true, message: 'Average score displayed successfully' });
