@@ -16,15 +16,15 @@ module.exports.getUserInfo = function getUserInfo(username) {
     });
 };
 
-  module.exports.getUserInfoByUserId = function getUserInfo(userid) {
-    return pool
-      .query("SELECT username,email,password FROM user WHERE userid = ?", [userid])
-      .then((result) => {
-        const user = result[0][0];
-        if (!user) throw new NotFoundError(`User ${userid} not found`);
-        return user;
-      });
-  };
+module.exports.getUserInfoByUserId = function getUserInfo(userid) {
+  return pool
+    .query("SELECT username,email,password FROM user WHERE userid = ?", [userid])
+    .then((result) => {
+      const user = result[0][0];
+      if (!user) throw new NotFoundError(`User ${userid} not found`);
+      return user;
+    });
+};
 
 // updateUserInfo function
 module.exports.updateUserInfo = function updateUserInfo(userid, username, email, password) {
