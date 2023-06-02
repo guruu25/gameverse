@@ -11,7 +11,7 @@ module.exports.getLowestscore = function (userid) {
       console.log(result)
       return result;
     });
-};
+};   
 
 module.exports.getAverageHighscore = function (userid) {
   return pool
