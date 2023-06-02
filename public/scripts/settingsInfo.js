@@ -3,6 +3,43 @@ document.addEventListener("DOMContentLoaded", function() {
   const selectedTheme = getSelectedTheme();
   applyTheme(selectedTheme);
 
+
+// Function to show the user section and hide the login section
+function showUserSection() {
+  const loginSection = document.querySelector("#login-section");
+  const userSection = document.querySelector("#user-section");
+  if (loginSection && userSection) {
+    loginSection.style.display = "none";
+    userSection.style.display = "block";
+  }
+}
+
+// Function to show the favorites button
+function showFavoritesButton() {
+  const favoritesButton = document.querySelector("#get-favorite-settings-btn");
+  if (favoritesButton) {
+    favoritesButton.style.display = "block";
+  }
+}
+
+// Fetch the user ID from local storage and update the username
+getUserIdFromLocalStorage()
+  .then(userid => {
+    if (userid) {
+      return fetchUsername(userid);
+    } else {
+      throw new Error("User ID not found in local storage");
+    }
+  })
+  .then(username => {
+    updateUsername(username);
+    showUserSection();
+    showFavoritesButton();
+  })
+  .catch(error => {
+    console.error("Failed to update username", error);
+  });
+  
   // Toggle theme switch event listener
   const toggleSwitch = document.querySelector("#theme-toggle");
   if (toggleSwitch) {
@@ -217,45 +254,52 @@ document.addEventListener("DOMContentLoaded", function() {
     .catch(error => {
       console.error("Failed to update username", error);
     });
-    // Function to get the favorite settings for the user
-function getFavoriteSettings() {
-  getUserIdFromLocalStorage()
-    .then(userid => {
-      if (userid) {
-        return fetchFavoriteSettings(userid);
-      } else {
-        throw new Error("User ID not found in local storage");
-      }
-    })
-    .then(settings => {
-      displayFavoriteSettings(settings);
-    })
-    .catch(error => {
-      console.error("Failed to get favorite settings", error);
-    });
-}
 
-// Function to fetch the favorite settings from the server
-function fetchFavoriteSettings(userid) {
-  return fetch(`/api/users/${userid}/favorite-settings`)
-    .then(response => {
-      if (response.ok) {
-        return response.json();
-      } else {
-        throw new Error("Failed to fetch favorite settings");
-      }
-    })
-    .catch(error => {
-      console.error("Failed to fetch favorite settings", error);
-      return {};
-    });
-}
-
-// Function to display the favorite settings on the settings page
-function displayFavoriteSettings(settings) {
-  const favoriteSettingsElement = document.querySelector("#favorite-settings");
-  if (favoriteSettingsElement) {
-    favoriteSettingsElement.textContent = JSON.stringify(settings);
+  // Function to get the favorite settings for the user
+  function getFavoriteSettings() {
+    getUserIdFromLocalStorage()
+      .then(userid => {
+        if (userid) {
+          return fetchFavoriteSettings(userid);
+        } else {
+          throw new Error("User ID not found in local storage");
+        }
+      })
+      .then(settings => {
+        displayFavoriteSettings(settings);
+      })
+      .catch(error => {
+        console.error("Failed to get favorite settings", error);
+      });
   }
-}
+
+  // Function to fetch the favorite settings from the server
+  function fetchFavoriteSettings(userid) {
+    return fetch(`/api/users/${userid}/favorite-settings`)
+      .then(response => {
+        if (response.ok) {
+          return response.json();
+        } else {
+          throw new Error("Failed to fetch favorite settings");
+        }
+      })
+      .catch(error => {
+        console.error("Failed to fetch favorite settings", error);
+        return {};
+      });
+  }
+
+  // Function to display the favorite settings on the settings page
+  function displayFavoriteSettings(settings) {
+    const favoriteSettingsElement = document.querySelector("#favorite-settings");
+    if (favoriteSettingsElement) {
+      favoriteSettingsElement.textContent = JSON.stringify(settings);
+    }
+  }
+
+  // Add event listener to the "Get My Favorite Settings" button
+  const getFavoriteSettingsButton = document.querySelector("#get-favorite-settings-btn");
+  if (getFavoriteSettingsButton) {
+    getFavoriteSettingsButton.addEventListener("click", getFavoriteSettings);
+  }
 });
