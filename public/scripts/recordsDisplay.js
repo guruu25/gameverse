@@ -40,6 +40,30 @@ document.addEventListener("DOMContentLoaded", function () {
         displayRecords(displayUserid);
     };
 
+    const displayButton2 = document.getElementById("display2");
+
+    // Add onclick event listener to the display button
+    displayButton2.onclick = function () {
+        // Get the user ID from the input field
+        const displayUseridInput2 = document.getElementById("userid-3");
+        const displayUserid2 = displayUseridInput2.value;
+
+        // Perform the display operation with the user ID
+        displayLowestRecords(displayUserid2);
+    };
+
+    const displayButton3 = document.getElementById("display3");
+
+    // Add onclick event listener to the display button
+    displayButton3.onclick = function () {
+    // Get the user ID from the input field
+    const displayUseridInput3 = document.getElementById("userid-5");
+    const displayUserid3 = displayUseridInput3.value;
+
+    // Perform the display operation with the user ID
+    displayAvghighscore(displayUserid3);
+  };
+
 
 
     // Get the display leaderboard button element
@@ -160,6 +184,83 @@ function displayLeaderboard(gameid) {
                 }
             } else {
                 alert("Failed to retrieve leaderboard. Please try again.");
+                console.error("Error:", data);
+                // Log additional information about the error
+                console.log("Error status:", data.status);
+                console.log("Error message:", data.message);
+            }
+        })
+        .catch((error) => {
+            console.error("Error:", error);
+            // Log additional information about the error
+            console.log("Error status:", error.status);
+            console.log("Error message:", error.message);
+        });
+}
+
+// Function to display the average high score for the provided user ID
+function displayAvghighscore(userid) {
+    // Make the API request or retrieve the records from the database
+    const url = `/api/records/userid/${userid}`;
+    fetch(url)
+      .then((response) => {
+        // Check the URL of the response
+        console.log("Connected to:", response.url);
+        return response.json();
+      })
+      .then((data) => {
+        console.log(data);
+        if (data.success) {
+          alert("Average high score retrieved successfully.");
+  
+          const averageHighscore = data.result.average_highscore;
+          const recordContainer = document.getElementById("recordContainer3");
+          recordContainer.innerHTML = ""; // Clear the existing content
+  
+          const recordElement = document.createElement("p");
+          recordElement.textContent = `User ID: ${userid}, Average Highscore: ${averageHighscore}`;
+          recordContainer.appendChild(recordElement);
+        } else {
+          alert("Failed to retrieve data. Please try again.");
+          console.error("Error:", data);
+          // Log additional information about the error
+          console.log("Error status:", data.status);
+          console.log("Error message:", data.message);
+        }
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+        // Log additional information about the error
+        console.log("Error status:", error.status);
+        console.log("Error message:", error.message);
+      });
+  }
+
+  function displayLowestRecords(userid) {
+    // Make the API request or retrieve the records from the database
+    const url = `/api/records/userid/${userid}`;
+    fetch(url)
+        .then((response) => {
+            // Check the URL of the response
+            console.log("Connected to:", response.url);
+            return response.json();
+        })
+        .then((data) => {
+            console.log(data);
+            if (data.success) {
+                alert("Userid, gameid and highscore retrieved successfully.");
+                
+                const records = data.result[0];
+                const recordContainer = document.getElementById("recordContainer2");
+                recordContainer.innerHTML = ""; // Clear the existing content
+
+                for (let record of records) {
+                    const recordElement = document.createElement("p");
+                    recordElement.textContent = `User ID: ${record.userid}, Game ID: ${record.gameid}, Highscore: ${record.highscore}`;
+                    recordContainer.appendChild(recordElement);
+                }
+            } else {
+                alert("Failed to submit score. Please try again.");
                 console.error("Error:", data);
                 // Log additional information about the error
                 console.log("Error status:", data.status);
