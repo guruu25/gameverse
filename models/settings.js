@@ -2,6 +2,22 @@ const { pool } = require("../database");
 const { NotFoundError } = require("../errors");
 const User = require("../models/users.js");
 
+
+// Get username by user ID
+module.exports.getUsernameByUserId = async (userid) => {
+  try {
+    const [result] = await pool.query("SELECT username FROM `user` WHERE userid = ?", [userid]);
+    if (!result) {
+      throw new NotFoundError(`User ${userid} not found`);
+    }
+    const { username } = result;
+    return username;
+  } catch (error) {
+    throw error;
+  }
+};
+
+
 // Get user settings by user ID
 module.exports.getUserSettings = async (userid) => {
   try {

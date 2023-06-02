@@ -132,9 +132,8 @@ function drawBoard() {
         !currentBlock.shape[rowIndex - currentBlock.row]
       ) {
         const block = document.createElement("div");
-        block.className = `block block-${
-          COLORS[board[rowIndex][colIndex] - 1]
-        }`;
+        block.className = `block block-${COLORS[board[rowIndex][colIndex] - 1]
+          }`;
         block.style.top = `${rowIndex * 20}px`;
         block.style.left = `${colIndex * 20}px`;
         block.style.opacity = "0.5";
@@ -323,13 +322,17 @@ function endGame() {
     body: JSON.stringify({
       userid: storedUserId,
       gameid: storedGameId,
-      highscore,
+      score:highscore,
     }),
   })
     .then((response) => {
-      // Check the URL of the response
-      console.log("Connected to:", response.url);
-      return response.json();
+      // Check the response status code
+      if (response.ok) {
+        console.log("Connected to:", response.url);
+        return response.json();
+      } else {
+        throw new Error(`Request failed with status ${response.status}`);
+      }
     })
     .then((data) => {
       console.log(data);
@@ -392,7 +395,7 @@ function retrieveHighscore() {
       console.log(data.highscore);
       console.log(data.success)
       if (data.success) {
-        
+
         alert("Score retrieved successfully.");
         // Update the high score element in the HTML
         console.log(data.highscore);
@@ -438,11 +441,11 @@ function resetHighscore() {
     })
     .then((data) => {
       console.log(data);
-      if ( data != null && data != undefined) {
+      if (data != null && data != undefined) {
         alert("Score reset successfully.");
         // Update the high score element in the HTML
         const highscoreValueElement = document.getElementById("highscore-value");
-        
+
         highscoreValueElement.textContent = data.highscore;
       } else {
         alert("Failed to reset score. Please try again.");
