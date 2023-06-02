@@ -2,38 +2,26 @@ const pool = require('../database');
 
 // Records Endpoint 1: Insert highscore after checking if it is the highest.
 
-// module.exports.createNewScore = function (userid, gameid, score) {
+
+
+// module.exports.createNewScore = function (userid, gameid, newScore) {
+//   console.log(newScore)
 //   return pool
 //     .query(
-//       "SELECT MAX(highscore) AS maxScore FROM records WHERE userid = ? AND gameid = ?",
-//       [userid, gameid]
+//       "INSERT INTO record (userid, gameid, score, highscore) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE score = VALUES(score), highscore = GREATEST(score, highscore)",
+//       [userid, gameid, newScore, newScore]
 //     )
-//     .then(([rows]) => {
-//       const maxScore = rows[0].maxScore;
-
-//       if (highscore > maxScore || maxScore === null) {
-//         return pool
-//           .query(
-//             "UPDATE records SET highscore = ? WHERE userid = ? AND gameid = ?",
-//             [highscore, userid, gameid]
-//           )
-//           .then(() => {
-//             return {
-//               success: true,
-//               message: "Highscore inserted successfully.",
-//             };
-//           });
-//       } else {
-//         return {
-//           success: false,
-//           message: "Highscore is not the highest. Not inserted.",
-//         };
-//       }
+//     .then(() => {
+//       return {
+//         success: true,
+//         message: "Score inserted successfully.",
+//       };
 //     })
 //     .catch((error) => {
-//       throw new Error(`Failed to insert highscore: ${error.message}`);
+//       throw new Error(`Failed to insert score: ${error.message}`);
 //     });
 // };
+
 
 module.exports.createNewScore = function (userid, gameid, score) {
   return pool
@@ -42,21 +30,12 @@ module.exports.createNewScore = function (userid, gameid, score) {
       [userid, gameid]
     )
     .then((rows) => {
-      const maxScore = rows[0].maxScore;
-      console.log(maxScore);
-      if (score > maxScore || maxScore === null) {
-        return pool
-          .query(
-            "INSERT INTO record (userid, gameid, score, highscore) VALUES (?, ?, ?, ?)",
-            [userid, gameid, score, score]
-          )
-          .then(() => {
-            return {
-              success: true,
-              message: "Score inserted successfully.",
-            };
-          });
-      } else if (score < maxScore) {
+      const maxScore = rows[0][0].maxScore;
+      console.log(rows[0])
+      console.log(maxScore)
+
+      if (score < maxScore) {
+
         return pool
           .query(
             "INSERT INTO record (userid, gameid, score, highscore) VALUES (?, ?, ?, ?)",
@@ -67,14 +46,43 @@ module.exports.createNewScore = function (userid, gameid, score) {
               success: true,
               message: "Score inserted successfully.",
             };
+          })
+          .catch((error) => {
+            throw new Error(`Failed to insert score: ${error.message}`);
           });
-
+      } else if (score > maxScore || maxScore === null) {
+        // If new score is greater than the current highscore or there is no existing highscore, update score and highscore
+        return pool
+          .query(
+            "INSERT INTO record (userid, gameid, score, highscore) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE score = VALUES(score), highscore = VALUES(highscore)",
+            [userid, gameid, score, score]
+          )
+          .then(() => {
+            return {
+              success: true,
+              message: "Score inserted successfully.",
+            };
+          })
+          .catch((error) => {
+            throw new Error(`Failed to insert score: ${error.message}`);
+          });
+      } else {
+        // If new score is not 0 and not higher than the current highscore, do nothing
+        return {
+          success: false,
+          message: "Score is not higher. Not updated.",
+        };
       }
     })
     .catch((error) => {
       throw new Error(`Failed to insert score: ${error.message}`);
     });
 };
+
+
+
+
+
 
 
 // Records Endpoint 2: Get all highscores of the user with their userid
