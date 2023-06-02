@@ -1,4 +1,5 @@
 document.addEventListener("DOMContentLoaded", function () {
+    
     // Get the delete button element
     const deleteButton = document.getElementById("delete");
 
@@ -6,15 +7,15 @@ document.addEventListener("DOMContentLoaded", function () {
     deleteButton.onclick = function () {
         // Get the user ID from the input field
         const deleteUseridInput = document.getElementById("userid-1");
-        const deleteUserid = parseInt(deleteUseridInput);
+        const deleteUserid = parseInt(deleteUseridInput.value);
 
         // Perform the delete operation with the user ID
         deleteRecord(deleteUserid);
     };
 
 
-    // Get the delete button element
-    const displayButton = document.getElementById("display");
+    // Get the display button element
+    const displayButton = document.getElementById("display records");
 
     // Add onclick event listener to the display button
     displayButton.onclick = function () {
@@ -25,7 +26,23 @@ document.addEventListener("DOMContentLoaded", function () {
         // Perform the display operation with the user ID
         displayRecords(displayUserid);
     };
+
+
+
+    // Get the display leaderboard button element
+    const displayLeaderboardButton = document.getElementById("display leaderboard");
+
+    // Add onclick event listener to the display leaderboard button
+    displayLeaderboardButton.onclick = function () {
+        // Get the game ID from the input field
+        const displayLeaderboardGameidInput = document.getElementById("gameid");
+        const displayLeaderboardGameid = displayLeaderboardGameidInput.value;
+
+        // Perform the display leaderboard operation with the game ID
+        displayLeaderboard(displayLeaderboardGameid);
+    };
 });
+
 
 // Function to delete the record with the provided user ID
 function deleteRecord(userid) {
@@ -67,7 +84,7 @@ function deleteRecord(userid) {
 // Function to display all records for the provided user ID
 function displayRecords(userid) {
     // Make the API request or retrieve the records from the database
-    const url = `/api/highscore/userid/${userid}`;
+    const url = `/api/highscore/Allhighscore/${userid}`;
     fetch(url)
         .then((response) => {
             // Check the URL of the response
@@ -78,7 +95,7 @@ function displayRecords(userid) {
             console.log(data);
             if (data.success) {
                 alert("Userid, gameid and highscore retrieved successfully.");
-                
+
                 const records = data.result[0];
                 const recordContainer = document.getElementById("recordContainer");
                 recordContainer.innerHTML = ""; // Clear the existing content
@@ -90,6 +107,46 @@ function displayRecords(userid) {
                 }
             } else {
                 alert("Failed to submit score. Please try again.");
+                console.error("Error:", data);
+                // Log additional information about the error
+                console.log("Error status:", data.status);
+                console.log("Error message:", data.message);
+            }
+        })
+        .catch((error) => {
+            console.error("Error:", error);
+            // Log additional information about the error
+            console.log("Error status:", error.status);
+            console.log("Error message:", error.message);
+        });
+}
+
+
+function displayLeaderboard(gameid) {
+    // Make the API request or retrieve the records from the database
+    const url = `/api/highscore/leaderboard/${gameid}`;
+    fetch(url)
+        .then((response) => {
+            // Check the URL of the response
+            console.log("Connected to:", response.url);
+            return response.json();
+        })
+        .then((data) => {
+            console.log(data);
+            if (data.success) {
+                alert("Leaderboard retrieved successfully.");
+
+                const leaderboardArr = data.result[0]; // Access the leaderboard array correctly
+                const leaderboardContainer = document.getElementById("leaderboardContainer");
+                leaderboardContainer.innerHTML = ""; // Clear the existing content
+
+                for (let leaderboard of leaderboardArr) {
+                    const leaderboardElement = document.createElement("p");
+                    leaderboardElement.textContent = `User ID: ${leaderboard.userid}, Highscore: ${leaderboard.highscore}`;
+                    leaderboardContainer.appendChild(leaderboardElement);
+                }
+            } else {
+                alert("Failed to retrieve leaderboard. Please try again.");
                 console.error("Error:", data);
                 // Log additional information about the error
                 console.log("Error status:", data.status);
