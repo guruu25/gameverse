@@ -31,20 +31,19 @@ router.get("/", requireLogin, async (req, res) => {
   }
 });
 
+
 // Get username for the settings page
 router.get("/users/:userid", requireLogin, async (req, res) => {
   const userid = req.params.userid;
   try {
-    const user = await User.getUserInfoByUserId(userid);
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
-    }
-    res.json({ username: user.username });
+    const username = await settings.getUsernameByUserId(userid);
+    res.json({ username });
   } catch (error) {
     console.error("Failed to fetch username", error);
     res.status(500).json({ message: "Internal Server Error" });
   }
 });
+
 
 
 // Get user background preference
