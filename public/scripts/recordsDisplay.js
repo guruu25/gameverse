@@ -13,6 +13,19 @@ document.addEventListener("DOMContentLoaded", function () {
         deleteRecord(deleteUserid);
     };
 
+    const deleteSelfButton = document.getElementById("delete-self");
+
+    // Add onclick event listener to the delete button
+    deleteSelfButton.onclick = function () {
+        // Get the user ID from the input field
+        const deleteStoredUserid = localStorage.getItem("userid");
+
+        const deleteUserid = parseInt(deleteStoredUserid);
+
+        // Perform the delete operation with the user ID
+        deleteRecord(deleteUserid);
+    };
+
 
     // Get the display button element
     const displayButton = document.getElementById("display records");
@@ -63,9 +76,9 @@ function deleteRecord(userid) {
         .then((data) => {
             console.log(data);
             if (data.success) {
-                alert("Score submitted successfully.");
+                alert("Score Deleted successfully.");
             } else {
-                alert("Failed to submit score. Please try again.");
+                alert("Failed to delete score. Please try again.");
                 console.error("Error:", data);
                 // Log additional information about the error
                 console.log("Error status:", data.status);
@@ -102,11 +115,11 @@ function displayRecords(userid) {
 
                 for (let record of records) {
                     const recordElement = document.createElement("p");
-                    recordElement.textContent = `User ID: ${record.userid}, Game ID: ${record.gameid}, Highscore: ${record.highscore}`;
+                    recordElement.textContent = `User ID: ${record.userid}, Game ID: ${record.gameid}, Highscore: ${record.highscore}, Score: ${record.score}`;
                     recordContainer.appendChild(recordElement);
                 }
             } else {
-                alert("Failed to submit score. Please try again.");
+                alert("Failed to retrieve score. Please try again.");
                 console.error("Error:", data);
                 // Log additional information about the error
                 console.log("Error status:", data.status);

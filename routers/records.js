@@ -5,11 +5,20 @@ const records = require("../models/records.js");
 const bodyParser = require("body-parser");
 router.use(bodyParser.json());
 
+
 // GET Highscore using userid and gameid displaying highscore 
+
 // UPDATE records using userid and gameid to reset the highscore 
-// UPDATE records using userid, gameid and highscore , only updateing when the new highscore is higher than the one in the database
+
+// INSERT records using userid, gameid and newScore changing the 
+// highscore to the newScore if it is higher than the old highscore 
+// or when the newScore is lower than the highscore it would take the 
+// highscore from the MAX(highscore) and use that to be inserted into the new row
+
 //GET all highscores by userid
+
 //GET all highscore into a leaderboard
+
 //DELETE all of a users records by their userid
 
 
