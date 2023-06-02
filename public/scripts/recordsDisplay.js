@@ -51,6 +51,21 @@ document.addEventListener("DOMContentLoaded", function () {
     displayAvghighscore(displayUserid3);
   };
 
+//   const displayButton4 = document.getElementById("display4");
+
+//   // Add onclick event listener to the display button                        //work in progress for UPDATE
+//   displayButton4.onclick = function () {
+//     // Get the user ID from the input field
+//     const displayUseridInput4 = document.getElementById("userid-4");
+//     const displayUserid4 = displayUseridInput4.value;
+
+//     // Get the new high score from the input field
+//     const scoreInput = document.getElementById("score");
+//     const newHighscore = scoreInput.value;
+
+//     if (newHighscore !== "") {
+//       updateHighscore(displayUserid4, newHighscore);
+//     };
 
 
     // Get the display leaderboard button element
@@ -187,8 +202,8 @@ function displayLeaderboard(gameid) {
 
 // Function to display the average high score for the provided user ID
 function displayAvghighscore(userid) {
-    // Make the API request or retrieve the records from the database
-    const url = `/api/records/userid/${userid}`;
+    // Make the API request to retrieve the average high score for the provided user ID
+    const url = `/api/records/average/${userid}`;
     fetch(url)
       .then((response) => {
         // Check the URL of the response
@@ -198,15 +213,12 @@ function displayAvghighscore(userid) {
       .then((data) => {
         console.log(data);
         if (data.success) {
-          alert("Average high score retrieved successfully.");
-  
-          const averageHighscore = data.result.average_highscore;
-          const recordContainer = document.getElementById("recordContainer3");
-          recordContainer.innerHTML = ""; // Clear the existing content
-  
-          const recordElement = document.createElement("p");
-          recordElement.textContent = `User ID: ${userid}, Average Highscore: ${averageHighscore}`;
-          recordContainer.appendChild(recordElement);
+          if (data.result !== null && typeof data.result !== 'undefined') {
+            const averageHighscore = data.result;
+            alert(`Average high score for User ID ${userid}: ${averageHighscore}`);
+          } else {
+            alert(`No average high score found for User ID ${userid}`);
+          }
         } else {
           alert("Failed to retrieve data. Please try again.");
           console.error("Error:", data);
@@ -222,10 +234,11 @@ function displayAvghighscore(userid) {
         console.log("Error message:", error.message);
       });
   }
+  
 
   function displayLowestRecords(userid) {
     // Make the API request or retrieve the records from the database
-    const url = `/api/records/userid/${userid}`;
+    const url = `/api/records/lowest/${userid}`;
     fetch(url)
         .then((response) => {
             // Check the URL of the response
@@ -243,7 +256,7 @@ function displayAvghighscore(userid) {
 
                 for (let record of records) {
                     const recordElement = document.createElement("p");
-                    recordElement.textContent = `User ID: ${record.userid}, Game ID: ${record.gameid}, Highscore: ${record.highscore}`;
+                    recordElement.textContent = `User ID: ${record.userid}, Lowest highscore: ${record.LowestHighscore}`;
                     recordContainer.appendChild(recordElement);
                 }
             } else {
@@ -261,3 +274,38 @@ function displayAvghighscore(userid) {
             console.log("Error message:", error.message);
         });
 }
+
+// function updateHighscore(userid, newHighscore) {
+//     // Make the API request to update the highscore in the database
+//     const url = `/api/records/userid/${userid}`;
+//     fetch(url, {
+//       method: "PUT",
+//       headers: {
+//         "Content-Type": "application/json",
+//       },
+//       body: JSON.stringify({ highscore: newHighscore }),
+//     })
+//       .then((response) => {
+//         // Check the URL of the response
+//         console.log("Connected to:", response.url);
+//         return response.json();
+//       })
+//       .then((data) => {
+//         console.log(data);
+//         if (data.success) {
+//           alert("Highscore updated successfully.");
+//         } else {
+//           alert("Failed to update highscore. Please try again.");
+//           console.error("Error:", data);
+//           // Log additional information about the error
+//           console.log("Error status:", data.status);
+//           console.log("Error message:", data.message);
+//         }
+//       })
+//       .catch((error) => {
+//         console.error("Error:", error);
+//         // Log additional information about the error
+//         console.log("Error status:", error.status);
+//         console.log("Error message:", error.message);
+//       });
+//   }
