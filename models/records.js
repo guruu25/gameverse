@@ -4,25 +4,6 @@ const pool = require('../database');
 
 
 
-// module.exports.createNewScore = function (userid, gameid, newScore) {
-//   console.log(newScore)
-//   return pool
-//     .query(
-//       "INSERT INTO record (userid, gameid, score, highscore) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE score = VALUES(score), highscore = GREATEST(score, highscore)",
-//       [userid, gameid, newScore, newScore]
-//     )
-//     .then(() => {
-//       return {
-//         success: true,
-//         message: "Score inserted successfully.",
-//       };
-//     })
-//     .catch((error) => {
-//       throw new Error(`Failed to insert score: ${error.message}`);
-//     });
-// };
-
-
 module.exports.createNewScore = function (userid, gameid, score) {
   return pool
     .query(
@@ -66,12 +47,6 @@ module.exports.createNewScore = function (userid, gameid, score) {
           .catch((error) => {
             throw new Error(`Failed to insert score: ${error.message}`);
           });
-      } else {
-        // If new score is not 0 and not higher than the current highscore, do nothing
-        return {
-          success: false,
-          message: "Score is not higher. Not updated.",
-        };
       }
     })
     .catch((error) => {
@@ -89,7 +64,7 @@ module.exports.createNewScore = function (userid, gameid, score) {
 
 module.exports.getAllHighscore = function (userid) {
   return pool
-    .query("SELECT userid , gameid , highscore FROM record WHERE userid = ?", [userid])
+    .query("SELECT userid , gameid , highscore, score FROM record WHERE userid = ?", [userid])
     .then((result) => {
       if (result.length === 0) {
         throw new NotFoundError(`User ${userid} not found`);
@@ -150,7 +125,7 @@ module.exports.deleteHighscores = function (userid) {
 
 module.exports.getLeaderboard = function (gameid) {
   return pool
-    .query("SELECT userid, highscore FROM record WHERE gameid = ? ORDER BY highscore DESC LIMIT 5", [gameid])
+    .query("SELECT DISTINCT userid, MAX(highscore) AS highscore FROM record WHERE gameid = ? GROUP BY userid ORDER BY highscore DESC LIMIT 5", [gameid])
     .then((result) => {
       if (result.length === 0) {
         throw new NotFoundError(`No records found for game ${gameid}`);
@@ -158,3 +133,4 @@ module.exports.getLeaderboard = function (gameid) {
       return result;
     });
 };
+
