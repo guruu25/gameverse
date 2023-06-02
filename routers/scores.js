@@ -50,7 +50,40 @@ router.get("/average/:userid", async (req, res) => {
   }
 });
 
-
+function createRecord(userid, highscore) {
+  // Make the API request to create a new record in the database
+  const url = "/api/records";
+  fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ userid: userid, highscore: highscore }),
+  })
+    .then((response) => {
+      // Check the URL of the response
+      console.log("Connected to:", response.url);
+      return response.json();
+    })
+    .then((data) => {
+      console.log(data);
+      if (data.success) {
+        alert("Record created successfully.");
+      } else {
+        alert("Failed to create record. Please try again.");
+        console.error("Error:", data);
+        // Log additional information about the error
+        console.log("Error status:", data.status);
+        console.log("Error message:", data.message);
+      }
+    })
+    .catch((error) => {
+      console.error("Error:", error);
+      // Log additional information about the error
+      console.log("Error status:", error.status);
+      console.log("Error message:", error.message);
+    });
+}
 
 // router.put("/api/records/userid/:userid", async (req, res) => {
 //   const { userid } = req.params;
@@ -68,5 +101,7 @@ router.get("/average/:userid", async (req, res) => {
 //     res.status(500).json({ message: "Internal server error" });
 //   }
 // });
+
+
 
 module.exports = router;

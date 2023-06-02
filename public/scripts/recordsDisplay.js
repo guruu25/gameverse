@@ -64,6 +64,18 @@ document.addEventListener("DOMContentLoaded", function () {
     displayAvghighscore(displayUserid3);
   };
 
+//   const displayButton6 = document.getElementById("display6");
+
+//     // Add onclick event listener to the display button
+//     displayButton6.onclick = function () {
+//     // Get the user ID from the input field
+//     const displayUseridInput6 = document.getElementById("userid-5");         //work in progress for create..
+//     const displayUserid3 = displayUseridInput3.value;
+
+    
+//     displayAvghighscore(displayUserid6);
+  
+
 //   const displayButton4 = document.getElementById("display4");
 
 //   // Add onclick event listener to the display button                        //work in progress for UPDATE
