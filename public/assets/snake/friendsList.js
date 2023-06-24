@@ -18,7 +18,6 @@ function displayGameHistory(modulesBody, highscore) {
     // Append the list item to the game history list
     modulesBody.appendChild(listItem);
 }
-
 function displayFriendList(modulesBody, friendsRequests) {
     const friendsList = document.getElementById("friends-requests-list");
 
@@ -42,7 +41,6 @@ function displayFriendList(modulesBody, friendsRequests) {
 
     });
 }
-
 function displayReceivedList(modulesBody, receivedRequests) {
     // Clear the existing list
     modulesBody.innerHTML = "";
@@ -107,7 +105,6 @@ function displayReceivedList(modulesBody, receivedRequests) {
     // Append the table to the modules body
     modulesBody.appendChild(table);
 }
-
 function displaySentList(modulesBody, sentRequests) {
     // Clear the existing list
     modulesBody.innerHTML = "";
@@ -155,7 +152,6 @@ function displaySentList(modulesBody, sentRequests) {
     // Append the table to the modules body
     modulesBody.appendChild(table);
 }
-
 function acceptRequest(id, acceptButton, listItem) {
     const originalValue = acceptButton.textContent;
     acceptButton.textContent = "loading...";
@@ -318,12 +314,173 @@ function searchResult(modulesBody, searchResult) {
     modulesBody.appendChild(table);
 }
 
+function displayChatList(modulesBody, chats, selectedUser = null) {
+    console.log(" to userId: " + modulesBody.userid);
+    const chatList = document.getElementById("chat-list");
+
+    // Clear the existing content
+    modulesBody.innerHTML = "";
+
+    if (selectedUser) {
+        console.log("From user id: " + userId + " to userId: ", selectedUser.userid);
+        // Display the chat history with the selected user
+        const chatItem = document.createElement("li");
+        chatItem.classList.add("chat-item");
+        chatList.appendChild(chatItem);
+
+        // Create a back button
+        const backButton = document.createElement("i");
+        backButton.classList.add("fas", "fa-arrow-left"); // Add Font Awesome classes to display the desired icon
+        backButton.addEventListener("click", () => {
+            // Re-render the chat list to display the chat list
+            displayChatList(modulesBody, chats);
+        });
+        chatItem.appendChild(backButton);
+
+        // Create a container for the user avatar and name
+        const userContainer = document.createElement("div");
+        userContainer.classList.add("user-container");
+        chatItem.appendChild(userContainer);
+
+        // Create an element for the user avatar
+        const userAvatar = document.createElement("img");
+        userAvatar.classList.add("user-avatar");
+        userAvatar.src = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSLt0x6sP1iV1ROmpHYsliaw9EAobS1A6od-7EZuLQ&s"//selectedUser.avatarUrl;
+        userContainer.appendChild(userAvatar);
+
+        // Create a container for the username and status
+        const userInfoContainer = document.createElement("div");
+        userInfoContainer.classList.add("user-info-container");
+        userContainer.appendChild(userInfoContainer);
+
+        // Create an element for the username
+        const username = document.createElement("div");
+        username.classList.add("username");
+        username.textContent = selectedUser.username;
+        userInfoContainer.appendChild(username);
+
+        // Create an element for the status
+        const status = document.createElement("div");
+        status.classList.add("status");
+        status.textContent = selectedUser.status;
+        userInfoContainer.appendChild(status);
+
+        //space for text messages
+        const messagesContainer = document.createElement("div");
+        messagesContainer.classList.add("messages-container");
+        chatList.appendChild(messagesContainer);
+
+        const inputContainer = document.createElement("div");
+        inputContainer.classList.add("input-container");
+        chatItem.appendChild(inputContainer);
+
+        // Load the chat history with the selected user
+        const socket = io('http://localhost:4000');
+        loadChatHistory(selectedUser.userid);
+        function loadChatHistory(userid) {
+            socket.on('chat message', (msg) => {
+                // Check if the message is from or to the selected user
+                console.log("msg from " + msg.from);
+                if (+msg.from == userid || +msg.to == userId) {
+                    // Code to update your chat interface with the received message
+                    const messagesContainer = document.querySelector("#chat-list .messages-container");
+                    const messageItem = document.createElement("li");
+                    messageItem.classList.add("message-item", "received-message");
+                    messageItem.textContent = msg.text;
+                    messagesContainer.appendChild(messageItem);
+                }
+            });
+        }
+
+        // Create an input field for typing messages
+        const messageInput = document.createElement("input");
+        messageInput.type = "text";
+        messageInput.placeholder = "Type a message...";
+        inputContainer.appendChild(messageInput);
+
+        // Create a send button for sending messages
+        const sendButton = document.createElement("i");
+        sendButton.classList.add("fas", "fa-paper-plane"); // Add Font Awesome classes to display the desired icon
+        sendButton.addEventListener("click", () => {
+            // Code to send the message typed in the input field
+            const message = messageInput.value;
+            socket.emit('chat message', { from: userId, to: selectedUser.userid, text: message });
+
+            // Code to update your chat interface with the sent message
+            const messagesContainer = document.querySelector("#chat-list .messages-container");
+            const messageItem = document.createElement("li");
+            messageItem.classList.add("message-item", "sent-message");
+            messageItem.textContent = message;
+            messagesContainer.appendChild(messageItem);
+
+            messageInput.value = "";
+        });
+        inputContainer.appendChild(sendButton);
+
+    } else {
+        // Display the chat list
+        chats.forEach((chat) => {
+            const chatItem = document.createElement("li");
+            chatItem.classList.add("chat-item");
+            chatList.appendChild(chatItem);
+
+            // Create a container for the user avatar and name
+            const userContainer = document.createElement("div");
+            userContainer.classList.add("user-container");
+            chatItem.appendChild(userContainer);
+
+            // Create an element for the user avatar
+            const userAvatar = document.createElement("img");
+            userAvatar.classList.add("user-avatar");
+            userAvatar.src = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSLt0x6sP1iV1ROmpHYsliaw9EAobS1A6od-7EZuLQ&s"//chat.avatarUrl;
+            userContainer.appendChild(userAvatar);
+
+            // Create a container for the username and status
+            const userInfoContainer = document.createElement("div");
+            userInfoContainer.classList.add("user-info-container");
+            userContainer.appendChild(userInfoContainer);
+
+            // Create an element for the username
+            const username = document.createElement("div");
+            username.classList.add("username");
+            username.textContent = chat.username;
+            userInfoContainer.appendChild(username);
+
+            // Create an element for the status
+            const status = document.createElement("div");
+            status.classList.add("status");
+            status.textContent = chat.status;
+            userInfoContainer.appendChild(status);
+            console.log("Test : " + chat.userid);
+            // Add an event listener to the chat item
+            chatItem.addEventListener("click", () => {
+                // Re-render the chat list to display the chat history with the selected user
+                displayChatList(modulesBody, chats, {
+                    userid: chat.userid,
+                    username: chat.username,
+                    avatarUrl: chat.avatarUrl,
+                    status: chat.status
+                });
+            });
+        });
+    }
+}
+
+
+
+
+
+
+/* ---------------------------------------------------------------------------------- */
+
 window.addEventListener("DOMContentLoaded", () => {
 
     //  Friends tab
     const friendsBody = document.getElementById("friends-requests-list");
+    const chatBody = document.getElementById("chat-list");
     const friendsRequestsTab = document.getElementById("received-requests-tab");
 
+    // Friends and chat
     function handleFriendsRequestsTabClick() {
         friendsRequestsTab.classList.add("disabled");
         fetch(`/api/friends?gameid=${gameId}&userid=${userId}&type=friends`)
@@ -332,7 +489,10 @@ window.addEventListener("DOMContentLoaded", () => {
                 if (body.error) {
                     return alert(body.error);
                 }
-                return displayFriendList(friendsBody, body.data);
+                console.log(body.data);
+                displayFriendList(friendsBody, body.data);
+                displayChatList(chatBody, body.data);
+                return;
             })
             .catch((error) => {
                 console.error("Error fetching data:", error);
@@ -453,6 +613,11 @@ window.addEventListener("DOMContentLoaded", () => {
                 searchButton.disabled = false;
             });
     });
+
+    /* ----------------------------------------------------------------------------- */
+
+
+
 
     /* ----------------------------------------------------------------------------- */
 
