@@ -372,7 +372,6 @@ function displayChatList(modulesBody, chats, selectedUser = null) {
 
         const inputContainer = document.createElement("div");
         inputContainer.classList.add("input-container");
-        chatItem.appendChild(inputContainer);
 
         // Load the chat history with the selected user
         const socket = io('http://localhost:4000');
@@ -395,7 +394,7 @@ function displayChatList(modulesBody, chats, selectedUser = null) {
         // Create an input field for typing messages
         const messageInput = document.createElement("input");
         messageInput.type = "text";
-        messageInput.placeholder = "Type a message...";
+        messageInput.placeholder = "Message...";
         inputContainer.appendChild(messageInput);
 
         // Create a send button for sending messages
@@ -416,6 +415,7 @@ function displayChatList(modulesBody, chats, selectedUser = null) {
             messageInput.value = "";
         });
         inputContainer.appendChild(sendButton);
+        chatList.appendChild(inputContainer);
 
     } else {
         // Display the chat list

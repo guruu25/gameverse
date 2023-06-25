@@ -307,38 +307,23 @@ table {
     color: gray;
 }
 
-.chat-page {
-    display: none;
-}
-
-.chat-page .header {
+.input-container {
     display: flex;
     align-items: center;
     padding: 10px;
 }
 
-.chat-page .back-button {
-    font-size: 18px;
+.input-container input[type="text"] {
+    flex-grow: 1;
+    padding: 4px;
+    border-radius: 5px;
+    border: none;
     margin-right: 10px;
 }
 
-.chat-page .user-avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    margin-right: 10px;
-}
-
-.chat-page .user-info {
-    display: flex;
-    flex-direction: column;
-}
-
-.chat-page .username {
-    font-size: 18px;
-    font-weight: bold;
-}
-
-.chat-page .status {
-    font-size: 14px;
+.input-container i.fas.fa-paper-plane {
+    font-size: 24px;
+    color: #ffffff;
+    cursor: pointer;
+    transform: rotate(46deg);
 }
