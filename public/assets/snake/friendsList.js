@@ -412,6 +412,30 @@ function displayChatList(modulesBody, chats, selectedUser = null) {
             messageItem.textContent = message;
             messagesContainer.appendChild(messageItem);
 
+            // Code to insert the message into the database
+            fetch('/api/messages', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    sender: userId,
+                    receiver: selectedUser.userid,
+                    message: message
+                })
+            })
+                .then((response) => response.json())
+                .then((body) => {
+                    if (body.error) {
+                        return alert(body.error);
+                    }
+                    console.log('Message inserted into database');
+                })
+                .catch((error) => {
+                    console.error('Error inserting message into database:', error);
+                });
+
+
             messageInput.value = "";
         });
         inputContainer.appendChild(sendButton);
@@ -461,15 +485,24 @@ function displayChatList(modulesBody, chats, selectedUser = null) {
                     avatarUrl: chat.avatarUrl,
                     status: chat.status
                 });
+
+                fetch(`/api/messages/${chat.userid}/${userId}`)
+                    .then(response => response.json())
+                    .then((messages) => {
+                        console.log("data of chat: ", messages);
+
+                        // Update the messages-container with the messages
+                        const messagesContainer = document.querySelector('.messages-container');
+                        messages.data.forEach((message) => {
+                            const messageItem = document.createElement('li');
+                            messageItem.textContent = message.message;
+                            messagesContainer.appendChild(messageItem);
+                        });
+                    });
             });
         });
     }
 }
-
-
-
-
-
 
 /* ---------------------------------------------------------------------------------- */
 
