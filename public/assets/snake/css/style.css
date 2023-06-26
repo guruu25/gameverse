@@ -327,3 +327,54 @@ table {
     cursor: pointer;
     transform: rotate(46deg);
 }
+
+.messages-container {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+/* Make the scrollbar very small in WebKit-based browsers */
+.messages-container::-webkit-scrollbar {
+    width: 2px;
+}
+
+/* .sent-message {
+    text-align: right;
+    padding: 3px;
+
+}
+
+.received-message {
+    text-align: left;
+    padding: 3px;
+} */
+.messages-container {
+    display: flex;
+    flex-direction: column;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.message-item {
+    max-width: 60%;
+    padding: 12px 15px;
+    margin-bottom: 10px;
+    border-radius: 20px;
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+.sent-message {
+    border-radius: 7px;
+    align-self: flex-end;
+    padding: 6px;
+    background-color: #224b5f;
+    color: #ffffff;
+}
+
+.received-message {
+    border-radius: 7px;
+    padding: 6px;
+    align-self: flex-start;
+    background-color: #085804;
+}
