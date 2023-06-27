@@ -305,6 +305,7 @@ table {
 
 .status {
     color: gray;
+    font-size: 13px;
 }
 
 .input-container {
@@ -312,6 +313,30 @@ table {
     align-items: center;
     padding: 10px;
 }
+
+.typing-animation::after {
+    content: "";
+    animation: typing 1s steps(4) infinite;
+}
+
+@keyframes typing {
+    0% {
+        content: "";
+    }
+
+    25% {
+        content: ".";
+    }
+
+    50% {
+        content: "..";
+    }
+
+    75% {
+        content: "...";
+    }
+}
+
 
 .input-container input[type="text"] {
     flex-grow: 1;
@@ -334,7 +359,14 @@ table {
 }
 
 /* Make the scrollbar very small in WebKit-based browsers */
-.messages-container::-webkit-scrollbar {
+.messages-container::-webkit-scrollbar,
+.chat-list::-webkit-scrollbar {
+    width: 2px;
+}
+
+#search-results::-webkit-scrollbar,
+#search-results::-webkit-scrollbar, #sent-requests-list::-webkit-scrollbar,
+#received-requests-list::-webkit-scrollbar, #friends-requests-list::-webkit-scrollbar {
     width: 2px;
 }
 
@@ -348,7 +380,14 @@ table {
     text-align: left;
     padding: 3px;
 } */
-.messages-container {
+.messages-container, .chat-list {
+    display: flex;
+    flex-direction: column;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+#friends-requests-list, #search-results, #sent-requests-list, #received-requests-list {
     display: flex;
     flex-direction: column;
     max-height: 300px;
@@ -365,16 +404,16 @@ table {
 }
 
 .sent-message {
-    border-radius: 7px;
+    border-radius: 8px;
     align-self: flex-end;
-    padding: 6px;
+    padding: 8px;
     background-color: #224b5f;
     color: #ffffff;
 }
 
 .received-message {
-    border-radius: 7px;
-    padding: 6px;
+    border-radius: 8px;
+    padding: 8px;
     align-self: flex-start;
     background-color: #085804;
 }
