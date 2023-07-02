@@ -4,21 +4,52 @@ const createHttpError = require('http-errors');
 const friendsRouter = require('./routers/friends');
 const usersRouter = require('./routers/users');
 const recordsRouter = require('./routers/records');
+const scoresRouter = require('./routers/scores');
 const settingsRouter = require('./routers/settings');
+const chatRouter = require('./routers/chat');
 
 const app = express();
+//socket-io
+const http = require('http').Server(app);
+const io = require('socket.io')(http, {
+    cors: {
+        origin: "http://localhost:3000",
+        methods: ["GET", "POST"]
+    }
+});
+
+
+io.on('connection', (socket) => {
+    console.log('a user connected');
+
+    // Handle chat message events
+    socket.on('chat message', (msg) => {
+        // Broadcast the received message to all connected clients
+        io.emit('chat message', msg);
+    });
+});
+
+
+http.listen(4000, () => {
+    console.log('listening on *:4000');
+});
+
 app.use(express.json()); // to process JSON in request body
 app.use(express.static('public'));
 
 app.use('/api/friends', friendsRouter);
 app.use('/api/user', friendsRouter);
+app.use('/api/messages', chatRouter);
 
 
-//PUT /api/highscore update records table to only put highest score 
+
+
+//linking to records 
+//choi loon said that this is just a route to the router when using the router it would add things like /:userid/:gamerid making this the link 
+
 app.use('/api/highscore', recordsRouter);
+app.use('/api/records', scoresRouter);
 
-//GET /api/highscore get all highscore of a person
-app.use('./api/highscore/gameId', recordsRouter);
 
 
 app.use('/api/update', usersRouter);
@@ -35,7 +66,9 @@ app.use('/api/update', usersRouter);
 
 
 app.use('/api/users', usersRouter);
-app.use('/api/settings',settingsRouter)
+
+
+app.use('/api/settings', settingsRouter)
 
 
 

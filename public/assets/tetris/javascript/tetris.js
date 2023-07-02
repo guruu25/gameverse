@@ -119,6 +119,28 @@ function drawBoard() {
       }
     });
   });
+
+  for (
+    let rowIndex = currentBlock.row + 1;
+    rowIndex < board.length;
+    rowIndex++
+  ) {
+    for (let colIndex = 0; colIndex < board[0].length; colIndex++) {
+      if (
+        board[rowIndex][colIndex] &&
+        !currentBlock.shape[rowIndex - currentBlock.row - 1] &&
+        !currentBlock.shape[rowIndex - currentBlock.row]
+      ) {
+        const block = document.createElement("div");
+        block.className = `block block-${COLORS[board[rowIndex][colIndex] - 1]
+          }`;
+        block.style.top = `${rowIndex * 20}px`;
+        block.style.left = `${colIndex * 20}px`;
+        block.style.opacity = "0.5";
+        gameBoard.appendChild(block);
+      }
+    }
+  }
 }
 
 // Function to move the current block down
@@ -147,6 +169,19 @@ function moveRight() {
   currentBlock.col++;
   if (checkCollision()) {
     currentBlock.col--;
+  }
+}
+
+// Function to perform a hard drop
+function hardDrop() {
+  while (!checkCollision()) {
+    currentBlock.row++;
+  }
+  currentBlock.row--;
+  placeBlock();
+  createBlock();
+  if (checkCollision()) {
+    endGame();
   }
 }
 
@@ -262,6 +297,9 @@ function handleKeyDown(event) {
     case "ArrowUp":
       rotateBlock();
       break;
+    case "z":
+      hardDrop();
+      break;
   }
   drawBoard();
 }
@@ -270,91 +308,157 @@ function handleKeyDown(event) {
 function endGame() {
   clearInterval(intervalId);
   alert("Game Over!");
-      // Retrieve user ID and game ID from localStorage
-      const storedUserId = localStorage.getItem("userid");
-      const storedGameId = localStorage.getItem("gameid");
-      const highscore = score; // Get the score from the game
+  // Retrieve user ID and game ID from localStorage
+  const storedUserId = localStorage.getItem("userid");
+  const storedGameId = localStorage.getItem("gameid");
+  const highscore = score; // Get the score from the game
 
-      // Send the highscore, user ID, and game ID to the API
-      fetch("/api/highscore", {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ userid: storedUserId, gameid: storedGameId, highscore }),
-      })
-        .then((response) => {
-          // Check the URL of the response
-          console.log("Connected to:", response.url);
-          return response.json();
-        })
-        .then((data) => {
-          if (data.success) {
-            alert("Score submitted successfully.");
-          } else {
-            alert("Failed to submit score. Please try again.");
-          }
-        })
-        .catch((error) => {
-          console.error("Error:", error);
-          // Log additional information about the error
-          console.log("Error status:", error.status);
-          console.log("Error message:", error.message);
-        });
-    
+  // Send the highscore, user ID, and game ID to the API
+  fetch("/api/highscore/createNewScore", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      userid: storedUserId,
+      gameid: storedGameId,
+      score:highscore,
+    }),
+  })
+    .then((response) => {
+      // Check the response status code
+      if (response.ok) {
+        console.log("Connected to:", response.url);
+        return response.json();
+      } else {
+        throw new Error(`Request failed with status ${response.status}`);
+      }
+    })
+    .then((data) => {
+      console.log(data);
+      if (data.success) {
+        alert("Score insterted successfully.");
+      } else {
+        alert("Failed to submit score. Please try again.");
+        console.error("Error:", data);
+        // Log additional information about the error
+        console.log("Error status:", data.status);
+        console.log("Error message:", data.message);
+      }
+    })
+    .catch((error) => {
+      console.error("Error:", error);
+      // Log additional information about the error
+      console.log("Error status:", error.status);
+      console.log("Error message:", error.message);
+    });
+  retrieveHighscore();
 }
 
 // Wait for the DOM to fully load
 document.addEventListener("DOMContentLoaded", function () {
   // Access the start button and add event listener
+  retrieveHighscore();
   var startButton = document.getElementById("start-button");
   startButton.addEventListener("click", function () {
     clearInterval(intervalId);
     startGame();
   });
+  var resetButton = document.getElementById("reset-button");
+  resetButton.addEventListener("click", function () {
+    resetHighscore();
+  });
 });
 
-// document.addEventListener("DOMContentLoaded", function () {
-//   document
-//     .getElementById("submit-highscore")
-//     .addEventListener("click", function () {
-//       const userIdInput = document.getElementById("userid-input");
-//       const gameIdInput = document.getElementById("gameid-input");
+function retrieveHighscore() {
+  const storedUserId = localStorage.getItem("userid");
+  const storedGameId = localStorage.getItem("gameid");
+  const userid = parseInt(storedUserId);
+  const gameid = parseInt(storedGameId);
 
-//       const userId = userIdInput.value; // Get the entered user ID
-//       const gameId = gameIdInput.value; // Get the entered game ID
-//       const highscore = score; // Get the score from the game
+  if (isNaN(userid) || isNaN(gameid)) {
+    alert("Please go back to main.html and try again");
+    return;
+  }
 
-//       if (userId === "" || gameId === "") {
-//         alert("Please enter your user ID and game ID to submit your score.");
-//         return;
-//       }
+  // Construct the URL with query parameters
+  const url = `/api/highscore/getHighscore/${userid}/${gameid}`;
 
-//       // Send the highscore, user ID, and game ID to the API
-//       fetch("/api/highscore", {
-//         method: "PUT",
-//         headers: {
-//           "Content-Type": "application/json",
-//         },
-//         body: JSON.stringify({ userid: userId, gameid: gameId, highscore }),
-//       })
-//         .then((response) => {
-//           // Check the URL of the response
-//           console.log("Connected to:", response.url);
-//           return response.json();
-//         })
-//         .then((data) => {
-//           if (data.success) {
-//             alert("Score submitted successfully.");
-//           } else {
-//             alert("Failed to submit score. Please try again.");
-//           }
-//         })
-//         .catch((error) => {
-//           console.error("Error:", error);
-//           // Log additional information about the error
-//           console.log("Error status:", error.status);
-//           console.log("Error message:", error.message);
-//         });
-//     });
-// });
+  // Send the GET request to the API
+  fetch(url)
+    .then((response) => {
+      // Check the URL of the response
+      console.log("Connected to:", response.url);
+      return response.json();
+    })
+    .then((data) => {
+      console.log(data.highscore);
+      console.log(data.success)
+      if (data.success) {
+
+        alert("Score retrieved successfully.");
+        // Update the high score element in the HTML
+        console.log(data.highscore);
+        const highscoreValueElement =
+          document.getElementById("highscore-value");
+        highscoreValueElement.textContent = data.highscore;
+      } else {
+        alert("Failed to retrieve score. Please try again.");
+      }
+    })
+    .catch((error) => {
+      console.error("Error:", error);
+      // Log additional information about the error
+      console.log("Error status:", error.status);
+      console.log("Error message:", error.message);
+    });
+}
+
+
+
+function resetHighscore() {
+  const storedUserId = localStorage.getItem("userid");
+  const storedGameId = localStorage.getItem("gameid");
+  const userid = parseInt(storedUserId);
+  const gameid = parseInt(storedGameId);
+
+  if (isNaN(userid) || isNaN(gameid)) {
+    alert("Please go back to main.html and try again");
+    return;
+  }
+
+  // Construct the URL with query parameters
+  const url = `/api/highscore/reset/${userid}/${gameid}`;
+
+  // Send the PUT request to the API
+  fetch(url, {
+    method: "PUT",
+  })
+    .then((response) => {
+      // Check the URL of the response
+      console.log("Connected to:", response.url);
+      return response.json();
+    })
+    .then((data) => {
+      console.log(data);
+      if (data != null && data != undefined) {
+        alert("Score reset successfully.");
+        // Update the high score element in the HTML
+        const highscoreValueElement = document.getElementById("highscore-value");
+
+        highscoreValueElement.textContent = data.highscore;
+      } else {
+        alert("Failed to reset score. Please try again.");
+      }
+    })
+    .catch((error) => {
+      console.error("Error:", error);
+      // Log additional information about the error
+      console.log("Error status:", error.status);
+      console.log("Error message:", error.message);
+    });
+}
+
+
+
+
