@@ -8,6 +8,14 @@
     font-family: sans-serif;
     font-size: 14px;
   }
+  .credit-container {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: #fff;
+            padding: 25px;
+            border-radius: 5px;
+        }
 </style>
 
 <div style="position: relative" id="parentDiv">
@@ -47,6 +55,10 @@
     <div style="text-align: center">
       <h1 style="color: white">Space Invaders</h1>
 
+      <div class="credit-container">
+        <span id="creditAmount">0</span> Credits
+      </div>
+      
       <!-- button -->
       <div
         id="startButton"
@@ -122,9 +134,7 @@
       <h1 id="finalScore" style="color: white; margin: 0; font-size: 48px">
         300
       </h1>
-      <h1 id="credits" style="color: white; margin: 0; font-size: 48px">
-        300
-      </h1>
+      <h1 id="credits" style="color: white; margin: 0; font-size: 48px">300</h1>
       <p style="color: white; margin-top: 0">Points</p>
 
       <!-- button -->
@@ -144,7 +154,7 @@
           >Restart</span
         >
       </div>
-        <div
+      <div
         id="backButton"
         style="cursor: pointer; position: relative; display: inline-block"
       >

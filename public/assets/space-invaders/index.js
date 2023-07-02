@@ -88,46 +88,81 @@ function init() {
 }
 
 function endGame() {
-  console.log('you lose');
-  audio.gameOver.play();
+  console.log('you lose')
+  audio.gameOver.play()
 
   // Makes player disappear
   setTimeout(() => {
-    player.opacity = 0;
-    game.over = true;
-  }, 0);
+    player.opacity = 0
+    game.over = true
+  }, 0)
 
   // stops game altogether
   setTimeout(() => {
-    game.active = false;
-    document.querySelector('#restartScreen').style.display = 'flex';
-    document.querySelector('#finalScore').innerHTML = score;
+    game.active = false
+    document.querySelector('#restartScreen').style.display = 'flex'
+    document.querySelector('#finalScore').innerHTML = score
 
     // Define the calculateCredits function
     const calculateCredits = (score) => {
       // Define your formula here to calculate credits based on the score
-      const credits = Math.floor(score / 100); // For example, 1 credit for every 10000 points
-
-      return credits;
-    };
+      const credits = Math.floor(score / 100) // For example, 1 credit for every 10000 points
+      return credits
+    }
 
     // Function to handle user's final score and calculate credits
     const handleFinalScore = (score) => {
-      const credits = calculateCredits(score);
-      document.querySelector('#credits').innerHTML = `Credits Earned: ${credits}`;
-    };
+      const credits = calculateCredits(score)
+      document.querySelector(
+        '#credits'
+      ).innerHTML = `Credits Earned: ${credits}`
+    }
 
     // Call the handleFinalScore function with the final score
-    handleFinalScore(score);
-  }, 2000);
+    handleFinalScore(score)
+
+    // Update credit amount concurrently using an API call
+    // Update credit amount concurrently using an API call
+    const updateCreditAmount = async (score) => {
+      try {
+        const earnedCredit = calculateCredits(score)
+
+        // Make an API call to update the credit amount on the server
+        const response = await fetch('/update-credit', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ credits: earnedCredit })
+        })
+
+        if (response.ok) {
+          // Update the credit amount on the page
+          const creditAmountElement = document.getElementById('creditAmount')
+          const currentCredit = parseInt(creditAmountElement.innerText)
+          const newCredit = currentCredit + earnedCredit
+          creditAmountElement.innerText = newCredit
+        } else {
+          console.log('Failed to update the credit amount on the server.')
+        }
+      } catch (error) {
+        console.log(
+          'An error occurred while updating the credit amount:',
+          error
+        )
+      }
+    }
+
+    // Call the updateCreditAmount function with the final score
+    updateCreditAmount(score)
+  }, 2000)
 
   createParticles({
     object: player,
     color: 'white',
     fades: true
-  });
+  })
 }
-
 
 function animate() {
   if (!game.active) return
