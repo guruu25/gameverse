@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", function() {
-    const itemContainer = document.getElementById("item-container");
+    const itemContainer = document.querySelector(".item-container"); // Update the selector to use querySelector
   
     // Fetch item data from the server and populate the item container
     fetch("/api/items")
@@ -14,6 +14,8 @@ document.addEventListener("DOMContentLoaded", function() {
         console.error("Error:", error);
       });
   });
+   
+  
   
   function createItemCard(item) {
     const itemCard = document.createElement("div");
