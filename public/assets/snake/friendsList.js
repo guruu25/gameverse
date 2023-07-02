@@ -362,7 +362,7 @@ function displayChatList(modulesBody, chats, selectedUser = null) {
         // Create an element for the status
         const status = document.createElement("div");
         status.classList.add("status");
-        status.textContent = selectedUser.status;
+        status.textContent = selectedUser.availability;
         userInfoContainer.appendChild(status);
 
         //space for text messages
@@ -377,19 +377,30 @@ function displayChatList(modulesBody, chats, selectedUser = null) {
         const socket = io('http://localhost:4000');
         loadChatHistory(selectedUser.userid);
         function loadChatHistory(userid) {
+            // Remove any existing event listener for incoming messages
+            socket.off('chat message');
+
             socket.on('chat message', (msg) => {
                 // Check if the message is from or to the selected user
                 console.log("msg from " + msg.from);
-                if (+msg.from == userid || +msg.to == userId) {
-                    // Code to update your chat interface with the received message
-                    const messagesContainer = document.querySelector("#chat-list .messages-container");
-                    const messageItem = document.createElement("li");
-                    messageItem.classList.add("message-item", "received-message");
-                    messageItem.textContent = msg.text;
-                    messagesContainer.appendChild(messageItem);
-                }
+                if (msg.from == userid && msg.to == userId) {
+                    // Check if the selected user is the same as the sender of the message
+                    if (selectedUser.userid === msg.from) {
+                        // Code to update your chat interface with the received message
+                        const messagesContainer = document.querySelector("#chat-list .messages-container");
+                        const messageItem = document.createElement("li");
+                        messageItem.classList.add("message-item", "received-message");
+                        messageItem.textContent = msg.text;
+                        messagesContainer.appendChild(messageItem);
+
+                        // Scroll to the bottom of the messages-container
+                        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                    }
+                } else { }
             });
         }
+
+
 
         // Create an input field for typing messages
         const messageInput = document.createElement("input");
@@ -397,47 +408,62 @@ function displayChatList(modulesBody, chats, selectedUser = null) {
         messageInput.placeholder = "Message...";
         inputContainer.appendChild(messageInput);
 
+
+        //code to insert
+        function sendMessage() {
+            // Code to send the message typed in the input field
+            const message = messageInput.value;
+            if (message) {
+                socket.emit('chat message', { from: userId, to: selectedUser.userid, text: message });
+
+                // Code to update your chat interface with the sent message
+                const messagesContainer = document.querySelector("#chat-list .messages-container");
+                const messageItem = document.createElement("li");
+                messageItem.classList.add("message-item", "sent-message");
+                messageItem.textContent = message;
+                messagesContainer.appendChild(messageItem);
+
+                // Scroll to the bottom of the messages-container
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+                // Code to insert the message into the database
+                fetch('/api/messages', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        sender: userId,
+                        receiver: selectedUser.userid,
+                        message: message
+                    })
+                })
+                    .then((response) => response.json())
+                    .then((body) => {
+                        if (body.error) {
+                            return alert(body.error);
+                        }
+                        console.log('Message inserted into database');
+                    })
+                    .catch((error) => {
+                        console.error('Error inserting message into database:', error);
+                    });
+
+            }
+            messageInput.value = "";
+        }
+
         // Create a send button for sending messages
         const sendButton = document.createElement("i");
         sendButton.classList.add("fas", "fa-paper-plane"); // Add Font Awesome classes to display the desired icon
-        sendButton.addEventListener("click", () => {
-            // Code to send the message typed in the input field
-            const message = messageInput.value;
-            socket.emit('chat message', { from: userId, to: selectedUser.userid, text: message });
+        sendButton.addEventListener("click", sendMessage);
 
-            // Code to update your chat interface with the sent message
-            const messagesContainer = document.querySelector("#chat-list .messages-container");
-            const messageItem = document.createElement("li");
-            messageItem.classList.add("message-item", "sent-message");
-            messageItem.textContent = message;
-            messagesContainer.appendChild(messageItem);
-
-            // Code to insert the message into the database
-            fetch('/api/messages', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    sender: userId,
-                    receiver: selectedUser.userid,
-                    message: message
-                })
-            })
-                .then((response) => response.json())
-                .then((body) => {
-                    if (body.error) {
-                        return alert(body.error);
-                    }
-                    console.log('Message inserted into database');
-                })
-                .catch((error) => {
-                    console.error('Error inserting message into database:', error);
-                });
-
-
-            messageInput.value = "";
+        messageInput.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") {
+                sendMessage();
+            }
         });
+
         inputContainer.appendChild(sendButton);
         chatList.appendChild(inputContainer);
 
@@ -473,9 +499,10 @@ function displayChatList(modulesBody, chats, selectedUser = null) {
             // Create an element for the status
             const status = document.createElement("div");
             status.classList.add("status");
-            status.textContent = chat.status;
+            status.textContent = chat.availability;
             userInfoContainer.appendChild(status);
             console.log("Test : " + chat.userid);
+            // Add an event listener to the chat item
             // Add an event listener to the chat item
             chatItem.addEventListener("click", () => {
                 // Re-render the chat list to display the chat history with the selected user
@@ -483,23 +510,35 @@ function displayChatList(modulesBody, chats, selectedUser = null) {
                     userid: chat.userid,
                     username: chat.username,
                     avatarUrl: chat.avatarUrl,
-                    status: chat.status
+                    availability: chat.availability
                 });
 
                 fetch(`/api/messages/${chat.userid}/${userId}`)
                     .then(response => response.json())
                     .then((messages) => {
-                        console.log("data of chat: ", messages);
-
                         // Update the messages-container with the messages
                         const messagesContainer = document.querySelector('.messages-container');
+
+                        // Clear the messages-container before appending new messages
+                        messagesContainer.innerHTML = "";
+
                         messages.data.forEach((message) => {
                             const messageItem = document.createElement('li');
                             messageItem.textContent = message.message;
+                            // Add a class to the messageItem based on whether the message was sent or received
+                            if (message.sender === userId) {
+                                messageItem.classList.add('sent-message');
+                            } else {
+                                messageItem.classList.add('received-message');
+                            }
                             messagesContainer.appendChild(messageItem);
+
+                            // Scroll to the bottom of the messages-container
+                            messagesContainer.scrollTop = messagesContainer.scrollHeight;
                         });
                     });
             });
+
         });
     }
 }
