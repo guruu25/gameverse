@@ -11,5 +11,9 @@ function selectGame(gameid) {
         window.location.href = '/assets/tetris/tetris.html';
     } else if (gameid == 5) {
         window.location.href = '/assets/planet-defense/homepage.html';
+    }else if (gameid == 6) {
+        window.location.href = '/assets/blackjack/index.html';
+    }else if (gameid == 7) {
+        window.location.href = '/assets/chess/home.html';
     }
 }
