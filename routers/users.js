@@ -5,7 +5,8 @@ const {
   updateUserInfo,
   deleteUserInfo,
   addNewUser,
-  getUserInfoByUserId
+  getUserInfoByUserId,
+  getItemInfo
 } = require("../models/users");
 const bodyParser = require("body-parser");
 const router = express.Router();
@@ -172,6 +173,7 @@ router.delete("/api/delete", function (req, res) {
       res.status(500).json({ success: false });
     });
 });
+
 
 
 module.exports = router;

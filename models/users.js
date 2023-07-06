@@ -57,4 +57,6 @@ module.exports.addNewUser = function addNewUser(username, password, email) {
       if (!insertId) throw new Error("Failed to add new user");
       return insertId;
     });
+
 };
+
