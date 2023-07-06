@@ -2,44 +2,69 @@ const pool = require('../database');
 
 // Records Endpoint 1: Insert highscore after checking if it is the highest.
 
-module.exports.updateHighscore = function (userid, gameid, highscore) {
+
+
+module.exports.createNewScore = function (userid, gameid, score) {
   return pool
     .query(
-      "SELECT MAX(highscore) AS maxScore FROM records WHERE userid = ? AND gameid = ?",
+      "SELECT MAX(highscore) AS maxScore FROM record WHERE userid = ? AND gameid = ?",
       [userid, gameid]
     )
-    .then(([rows]) => {
-      const maxScore = rows[0].maxScore;
+    .then((rows) => {
+      const maxScore = rows[0][0].maxScore;
+      console.log(rows[0])
+      console.log(maxScore)
 
-      if (highscore > maxScore || maxScore === null) {
+      if (score < maxScore) {
+
         return pool
           .query(
-            "UPDATE records SET highscore = ? WHERE userid = ? AND gameid = ?",
-            [highscore, userid, gameid]
+            "INSERT INTO record (userid, gameid, score, highscore) VALUES (?, ?, ?, ?)",
+            [userid, gameid, score, maxScore]
           )
           .then(() => {
             return {
               success: true,
-              message: "Highscore inserted successfully.",
+              message: "Score inserted successfully.",
             };
+          })
+          .catch((error) => {
+            throw new Error(`Failed to insert score: ${error.message}`);
           });
-      } else {
-        return {
-          success: false,
-          message: "Highscore is not the highest. Not inserted.",
-        };
+      } else if (score > maxScore || maxScore === null) {
+        // If new score is greater than the current highscore or there is no existing highscore, update score and highscore
+        return pool
+          .query(
+            "INSERT INTO record (userid, gameid, score, highscore) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE score = VALUES(score), highscore = VALUES(highscore)",
+            [userid, gameid, score, score]
+          )
+          .then(() => {
+            return {
+              success: true,
+              message: "Score inserted successfully.",
+            };
+          })
+          .catch((error) => {
+            throw new Error(`Failed to insert score: ${error.message}`);
+          });
       }
     })
     .catch((error) => {
-      throw new Error(`Failed to insert highscore: ${error.message}`);
+      throw new Error(`Failed to insert score: ${error.message}`);
     });
 };
+
+
+
+
+
+
 
 // Records Endpoint 2: Get all highscores of the user with their userid
 
 module.exports.getAllHighscore = function (userid) {
   return pool
-    .query("SELECT userid , gameid , highscore FROM records WHERE userid = ?", [userid])
+    .query("SELECT userid , gameid , highscore, score FROM record WHERE userid = ?", [userid])
     .then((result) => {
       if (result.length === 0) {
         throw new NotFoundError(`User ${userid} not found`);
@@ -52,21 +77,20 @@ module.exports.getAllHighscore = function (userid) {
 
 module.exports.getHighscore = function (userid, gameid) {
   return pool
-    .query("SELECT highscore FROM records WHERE userid = ? AND gameid = ?", [userid, gameid])
+    .query("SELECT MAX(highscore) AS highscore FROM record WHERE userid = ? AND gameid = ?", [userid, gameid])
     .then((highscores) => {
       if (highscores.length === 0) {
         throw new NotFoundError(`User ${userid} not found`);
       }
-      
+      console.log(highscores[0]);
       const highscore = highscores[0][0].highscore;
-      console.log("Retrieved highscore:", highscore); // Log the highscore
-      
+      console.log("Retrieved highscore:", highscore); 
       return highscore;
     });
 };
 
 module.exports.resetHighscore = function (userid, gameid) {
-  const query = "UPDATE records SET highscore = 0 WHERE userid = ? AND gameid = ?";
+  const query = "UPDATE record SET highscore = 0 WHERE userid = ? AND gameid = ?";
   const values = [userid, gameid];
 
   return pool.query(query, values)
@@ -90,7 +114,7 @@ module.exports.resetHighscore = function (userid, gameid) {
 
 module.exports.deleteHighscores = function (userid) {
   return pool
-    .query("DELETE FROM records WHERE userid = ?", [userid])
+    .query("DELETE FROM record WHERE userid = ?", [userid])
     .then((result) => {
       if (result.affectedRows === 0) {
         throw new NotFoundError(`User ${userid} not found`);
@@ -98,3 +122,15 @@ module.exports.deleteHighscores = function (userid) {
       return result;
     });
 };
+
+module.exports.getLeaderboard = function (gameid) {
+  return pool
+    .query("SELECT DISTINCT userid, MAX(highscore) AS highscore FROM record WHERE gameid = ? GROUP BY userid ORDER BY highscore DESC LIMIT 5", [gameid])
+    .then((result) => {
+      if (result.length === 0) {
+        throw new NotFoundError(`No records found for game ${gameid}`);
+      }
+      return result;
+    });
+};
+

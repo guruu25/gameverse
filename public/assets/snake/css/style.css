@@ -275,3 +275,145 @@ ul {
 table {
     margin: 0;
 }
+
+.chat-item {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+}
+
+.user-container {
+    display: flex;
+    align-items: center;
+}
+
+.user-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    margin-right: 10px;
+}
+
+.user-info-container {
+    display: flex;
+    flex-direction: column;
+}
+
+.username {
+    font-weight: bold;
+}
+
+.status {
+    color: gray;
+    font-size: 13px;
+}
+
+.input-container {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+}
+
+.typing-animation::after {
+    content: "";
+    animation: typing 1s steps(4) infinite;
+}
+
+@keyframes typing {
+    0% {
+        content: "";
+    }
+
+    25% {
+        content: ".";
+    }
+
+    50% {
+        content: "..";
+    }
+
+    75% {
+        content: "...";
+    }
+}
+
+
+.input-container input[type="text"] {
+    flex-grow: 1;
+    padding: 4px;
+    border-radius: 5px;
+    border: none;
+    margin-right: 10px;
+}
+
+.input-container i.fas.fa-paper-plane {
+    font-size: 24px;
+    color: #ffffff;
+    cursor: pointer;
+    transform: rotate(46deg);
+}
+
+.messages-container {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+/* Make the scrollbar very small in WebKit-based browsers */
+.messages-container::-webkit-scrollbar,
+.chat-list::-webkit-scrollbar {
+    width: 2px;
+}
+
+#search-results::-webkit-scrollbar,
+#search-results::-webkit-scrollbar, #sent-requests-list::-webkit-scrollbar,
+#received-requests-list::-webkit-scrollbar, #friends-requests-list::-webkit-scrollbar {
+    width: 2px;
+}
+
+/* .sent-message {
+    text-align: right;
+    padding: 3px;
+
+}
+
+.received-message {
+    text-align: left;
+    padding: 3px;
+} */
+.messages-container, .chat-list {
+    display: flex;
+    flex-direction: column;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+#friends-requests-list, #search-results, #sent-requests-list, #received-requests-list {
+    display: flex;
+    flex-direction: column;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.message-item {
+    max-width: 60%;
+    padding: 12px 15px;
+    margin-bottom: 10px;
+    border-radius: 20px;
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+.sent-message {
+    border-radius: 8px;
+    align-self: flex-end;
+    padding: 8px;
+    background-color: #224b5f;
+    color: #ffffff;
+}
+
+.received-message {
+    border-radius: 8px;
+    padding: 8px;
+    align-self: flex-start;
+    background-color: #085804;
+}

@@ -30,6 +30,7 @@
       crossorigin="anonymous"
     ></script>
     <link rel="stylesheet" href="./css/style.css" />
+    <script src="https://cdn.socket.io/4.4.1/socket.io.min.js"></script>
   </head>
   <body>
     <div class="box">
@@ -43,7 +44,7 @@
         </button>
         <button
           class="button multiplayer"
-          onclick="window.location.href = 'snake.html'"
+          onclick="window.location.href = 'multiplayer.html'"
         >
           Multiplayer
         </button>
@@ -70,6 +71,7 @@
             <li id="search-tab"><i class="fas fa-search"></i></li>
             <li id="sent-requests-tab"><i class="fas fa-paper-plane"></i></li>
             <li id="received-requests-tab"><i class="fas fa-envelope"></i></li>
+            <li id="chat-tab"><i class="fas fa-comment-alt"></i></li>
           </ul>
         </div>
         <div class="friends-content">
@@ -102,6 +104,12 @@
             <h2 style="color: aliceblue">Received Requests</h2>
             <ul id="received-requests-list">
               <!-- List of received requests -->
+            </ul>
+          </div>
+          <div class="chat-tab">
+            <h2 style="color: aliceblue">Chat</h2>
+            <ul id="chat-list">
+              <!-- List of chatlist -->
             </ul>
           </div>
         </div>

@@ -132,9 +132,8 @@ function drawBoard() {
         !currentBlock.shape[rowIndex - currentBlock.row]
       ) {
         const block = document.createElement("div");
-        block.className = `block block-${
-          COLORS[board[rowIndex][colIndex] - 1]
-        }`;
+        block.className = `block block-${COLORS[board[rowIndex][colIndex] - 1]
+          }`;
         block.style.top = `${rowIndex * 20}px`;
         block.style.left = `${colIndex * 20}px`;
         block.style.opacity = "0.5";
@@ -315,26 +314,30 @@ function endGame() {
   const highscore = score; // Get the score from the game
 
   // Send the highscore, user ID, and game ID to the API
-  fetch("/api/highscore/update", {
-    method: "PUT",
+  fetch("/api/highscore/createNewScore", {
+    method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
       userid: storedUserId,
       gameid: storedGameId,
-      highscore,
+      score:highscore,
     }),
   })
     .then((response) => {
-      // Check the URL of the response
-      console.log("Connected to:", response.url);
-      return response.json();
+      // Check the response status code
+      if (response.ok) {
+        console.log("Connected to:", response.url);
+        return response.json();
+      } else {
+        throw new Error(`Request failed with status ${response.status}`);
+      }
     })
     .then((data) => {
       console.log(data);
-      if (data != null && data != undefined && data.success != false) {
-        alert("Score submitted successfully.");
+      if (data.success) {
+        alert("Score insterted successfully.");
       } else {
         alert("Failed to submit score. Please try again.");
         console.error("Error:", data);
@@ -379,7 +382,7 @@ function retrieveHighscore() {
   }
 
   // Construct the URL with query parameters
-  const url = `/api/highscore/${userid}/${gameid}`;
+  const url = `/api/highscore/getHighscore/${userid}/${gameid}`;
 
   // Send the GET request to the API
   fetch(url)
@@ -392,7 +395,7 @@ function retrieveHighscore() {
       console.log(data.highscore);
       console.log(data.success)
       if (data.success) {
-        
+
         alert("Score retrieved successfully.");
         // Update the high score element in the HTML
         console.log(data.highscore);
@@ -438,11 +441,11 @@ function resetHighscore() {
     })
     .then((data) => {
       console.log(data);
-      if ( data != null && data != undefined) {
+      if (data != null && data != undefined) {
         alert("Score reset successfully.");
         // Update the high score element in the HTML
         const highscoreValueElement = document.getElementById("highscore-value");
-        
+
         highscoreValueElement.textContent = data.highscore;
       } else {
         alert("Failed to reset score. Please try again.");

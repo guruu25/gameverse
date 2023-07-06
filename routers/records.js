@@ -5,17 +5,26 @@ const records = require("../models/records.js");
 const bodyParser = require("body-parser");
 router.use(bodyParser.json());
 
+
 // GET Highscore using userid and gameid displaying highscore 
+
 // UPDATE records using userid and gameid to reset the highscore 
-// UPDATE records using userid, gameid and highscore , only updateing when the new highscore is higher than the one in the database
+
+// INSERT records using userid, gameid and newScore changing the 
+// highscore to the newScore if it is higher than the old highscore 
+// or when the newScore is lower than the highscore it would take the 
+// highscore from the MAX(highscore) and use that to be inserted into the new row
+
 //GET all highscores by userid
+
 //GET all highscore into a leaderboard
+
 //DELETE all of a users records by their userid
 
 
 //getting all highscore to be displayed with userid as input
 
-router.get("/userid/:userid", async (req, res) =>{
+router.get("/Allhighscore/:userid", async (req, res) =>{
   const { userid } = req.params;
 
   try {
@@ -31,7 +40,7 @@ router.get("/userid/:userid", async (req, res) =>{
   }
 });
 
-router.get("/:userid/:gameid", async (req, res) => {
+router.get("/getHighscore/:userid/:gameid", async (req, res) => {
   const userid = req.params.userid;
   const gameid = req.params.gameid;
 
@@ -80,18 +89,27 @@ router.put("/reset/:userid/:gameid", async (req, res) => {
 
 
 
-// update highscore in sql table using userid , gameid and highscore as input
-router.put('/update', async (req, res) => {
-  const { userid, gameid, highscore } = req.body;
+// update highscore in sql table using userid , gameid and score as input
+router.post('/createNewScore', async (req, res) => {
+  const { userid, gameid, score } = req.body;
 
   try {
-    const result = await records.updateHighscore(userid, gameid, highscore);
+    const promises = [];
+    promises.push(records.createNewScore(userid, gameid, score));
 
-    if (result) {
-      res.status(200).json({ success: true, highscore:result,message: 'Highscore displayed successfully' });
-    } else {
-      res.status(400).json({success: false, message: 'Highscore is not higher. Not updated.' });
-    }
+    Promise.all(promises)
+      .then((results) => {
+        const result = results[0];
+
+        if (result.success) {
+          res.status(200).json({ success: true, result, message: 'Score created successfully' });
+        } else {
+          res.status(400).json({ success: false, message: 'Score is not higher. Not updated.' });
+        }
+      })
+      .catch(() => {
+        res.status(500).json({ message: 'Internal server error' });
+      });
   } catch (error) {
     res.status(500).json({ message: 'Internal server error' });
   }
@@ -101,16 +119,16 @@ router.put('/update', async (req, res) => {
 
 // new endpoint leader board 
 
-router.get("/leaderboard", async (req, res) =>{//in prog
-  const { gameid } = req.body;
+router.get("/leaderboard/:gameid", async (req, res) =>{//in prog
+  const { gameid } = req.params;
 
   try {
-    const result = await records.getAllHighscore(gameid);
+    const result = await records.getLeaderboard(gameid);
 
     if (result) {
-      res.status(200).json({success: true, message: 'Highscore displayed successfully' });
+      res.status(200).json({result:result, success: true, message: 'Leaderboard displayed successfully' });
     } else {
-      res.status(400).json({success: false, message: 'Highscore or user does not exist' });
+      res.status(400).json({success: false, message: 'Game does not exist' });
     }
   } catch (error) {
     res.status(500).json({ message: 'Internal server error' });
