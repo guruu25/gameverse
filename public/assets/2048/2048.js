@@ -315,8 +315,10 @@ function goToHomepage() {
 }
 
   function goToSettings() {
-    window.location.href = "settings.html";
+    window.location.href = "../../pages/settings.html";
   }
+
+  //logout
   function logout() {
     // Clear the userid from local storage or perform any other logout actions
     localStorage.removeItem("userid");
@@ -324,3 +326,20 @@ function goToHomepage() {
     // Redirect to the login page or any other desired location
     window.location.href = "../../pages/login.html";
   }
+
+
+  // Function to handle the "View Leaderboard" button click
+function viewLeaderboard() {
+  // Add your logic here to display the leaderboard
+  console.log("View Leaderboard button clicked");
+}
+
+// Function to handle the "Personal Scores" button click
+function viewPersonalScores() {
+  // Add your logic here to display the personal scores
+  console.log("Personal Scores button clicked");
+}
+
+// Add event listeners to the buttons
+document.getElementById("view-leaderboard-btn").addEventListener("click", viewLeaderboard);
+document.getElementById("personal-scores-btn").addEventListener("click", viewPersonalScores);

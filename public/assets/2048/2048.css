@@ -277,6 +277,7 @@
     padding: 20px;
     border: 1px solid #ccc;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+    color: #000000;
   }
 
   .popup p {
@@ -315,7 +316,12 @@
     text-decoration: none;
   }
 
-  .score-value {
-    color: #ffffff;
+  .score-label {
+    color: #000000;
   }
+  
+  .score-value {
+    color: #000000;
+  }
+  
   
