@@ -1,5 +1,7 @@
 // JavaScript code for the game
 
+
+
 // Constants for block colors
 const COLORS = ["cyan", "blue", "orange", "yellow", "lime", "purple", "red"];
 
@@ -353,6 +355,7 @@ function endGame() {
       console.log("Error message:", error.message);
     });
   retrieveHighscore();
+  score = 0;
 }
 
 // Wait for the DOM to fully load
@@ -376,8 +379,12 @@ function retrieveHighscore() {
   const userid = parseInt(storedUserId);
   const gameid = parseInt(storedGameId);
 
-  if (isNaN(userid) || isNaN(gameid)) {
-    alert("Please go back to main.html and try again");
+  if (isNaN(userid)) {
+    alert("To save your Score user has to log in");
+    return;
+  }
+  if (isNaN(userid)) {
+    alert("Please go back to the home page ");
     return;
   }
 
@@ -392,13 +399,12 @@ function retrieveHighscore() {
       return response.json();
     })
     .then((data) => {
-      console.log(data.highscore);
-      console.log(data.success)
+
       if (data.success) {
 
-        alert("Score retrieved successfully.");
+
         // Update the high score element in the HTML
-        console.log(data.highscore);
+
         const highscoreValueElement =
           document.getElementById("highscore-value");
         highscoreValueElement.textContent = data.highscore;
@@ -423,7 +429,7 @@ function resetHighscore() {
   const gameid = parseInt(storedGameId);
 
   if (isNaN(userid) || isNaN(gameid)) {
-    alert("Please go back to main.html and try again");
+    
     return;
   }
 
@@ -442,7 +448,7 @@ function resetHighscore() {
     .then((data) => {
       console.log(data);
       if (data != null && data != undefined) {
-        alert("Score reset successfully.");
+        
         // Update the high score element in the HTML
         const highscoreValueElement = document.getElementById("highscore-value");
 
