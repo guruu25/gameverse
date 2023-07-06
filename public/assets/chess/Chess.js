@@ -623,22 +623,21 @@ document.querySelectorAll(".box").forEach((item) => {
         }
       }, 100);
     }
-    // Restarts the game
-    function restartGame() {
-      // Clear the board and reset game state
-      document.querySelectorAll(".box").forEach((box) => {
-        box.innerText = "";
-      });
-      document.getElementById("tog").innerText = "White's Turn";
-    }
-
-    // Goes back to the home page
-    function back() {
-      // Redirect to the home page (home.html)
-      window.location.href = "home.html";
-    }
   });
 });
+// Restarts the game
+function restartGame() {
+  // Clear the board and reset game state
+  document.querySelectorAll(".box").forEach((box) => {
+    box.innerText = "";
+  });
+  document.getElementById("tog").innerText = "White's Turn";
+}
+
+// Goes back to the home page
+function goBack() {
+  window.location.href = "home.html";
+}
 
 // Moving the element
 document.querySelectorAll(".box").forEach((hathiTest) => {
