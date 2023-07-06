@@ -89,6 +89,7 @@ startButton.addEventListener('click', () => {
 
 
 socket.on('start game', (data) => {
+    console.log("in game.js start");
     // Create an iframe element and set its src attribute to the URL of the snake.html page
     const iframe = document.createElement('iframe');
     iframe.src = 'snake.html';
@@ -101,7 +102,10 @@ socket.on('start game', (data) => {
     iframe.style.border = 'none';
     // Append the iframe element to the document body
     document.body.appendChild(iframe);
-});
+    iframe.onload = function () {
+        iframe.contentWindow.runSnakeGame(socket, roomCode);
+    }
 
+});
 
 
