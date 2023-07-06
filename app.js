@@ -165,6 +165,7 @@ const gameBoardHeight = 600;
 const unitSize = 25;
 
 function startGameLoop(roomCode) {
+    console.log("1");
     setInterval(() => {
         // Update the game state for the room
         updateGameState(roomCode);
@@ -175,6 +176,7 @@ function startGameLoop(roomCode) {
 }
 
 function updateGameState(roomCode) {
+
     // Update the position of each player's snake based on their current direction
     for (const playerId in rooms[roomCode].gameState.players) {
         const player = rooms[roomCode].gameState.players[playerId];
@@ -229,9 +231,10 @@ function updateGameState(roomCode) {
             do {
                 // Choose a random position on the game board
                 newFood = {
-                    x: Math.floor(Math.random() * gameBoardWidth),
-                    y: Math.floor(Math.random() * gameBoardHeight)
+                    x: Math.floor(Math.random() * (gameBoardWidth / unitSize)) * unitSize,
+                    y: Math.floor(Math.random() * (gameBoardHeight / unitSize)) * unitSize
                 };
+                console.log(`newFood: ${JSON.stringify(newFood)}`); // Log the new food position
             } while (isFoodOnSnake(roomCode, newFood)); // Repeat until the new food position is not on any player's snake
 
             // Update the food position in the game state
@@ -245,10 +248,12 @@ function updateGameState(roomCode) {
 
 // Helper function to check if a given position is on any player's snake
 function isFoodOnSnake(roomCode, food) {
+    console.log("3");
     for (const playerId in rooms[roomCode].gameState.players) {
         const player = rooms[roomCode].gameState.players[playerId];
         for (const segment of player.position) {
             if (segment.x === food.x && segment.y === food.y) {
+                console.log(`food is on player ${playerId}'s snake`); // Log if the food is on a player's snake
                 return true;
             }
         }
