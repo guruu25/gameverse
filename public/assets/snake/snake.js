@@ -11,9 +11,10 @@ function runSnakeGame(socket, roomCode) {
   const snakeBorder = "black";
   const foodColor = "red";
   const unitSize = 25;
-
+  let currentDirection;
   // Handle 'game state' events from the server
   socket.on('game state', (data) => {
+    console.log("here 1");
     // Clear the game board
     clearBoard();
 
@@ -22,6 +23,8 @@ function runSnakeGame(socket, roomCode) {
 
     // Render each player's snake
     drawSnakes(data);
+
+    currentDirection = data.players[socket.id].direction;
   });
 
 
@@ -44,6 +47,7 @@ function runSnakeGame(socket, roomCode) {
 
 
   function drawSnake(position) {
+    console.log("here 2");
     display.fillStyle = snakeColor;
     display.strokeStyle = snakeBorder;
     position.forEach((snakePart) => {
@@ -63,16 +67,24 @@ function runSnakeGame(socket, roomCode) {
     let newDirection;
     switch (keyPressed) {
       case LEFT:
-        newDirection = 'left';
+        if (currentDirection !== 'right') {
+          newDirection = 'left';
+        }
         break;
       case UP:
-        newDirection = 'up';
+        if (currentDirection !== 'down') {
+          newDirection = 'up';
+        }
         break;
       case RIGHT:
-        newDirection = 'right';
+        if (currentDirection !== 'left') {
+          newDirection = 'right';
+        }
         break;
       case DOWN:
-        newDirection = 'down';
+        if (currentDirection !== 'up') {
+          newDirection = 'down';
+        }
         break;
     }
 
