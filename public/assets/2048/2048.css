@@ -287,14 +287,35 @@
     margin-right: 10px;
   }
   
-/* Light theme */
-body[data-theme="light"] {
-  background-color: #ffffff;
-  color: #000000;
-}
+.theme-dark {
+    background-color: #212121;
+    color: #ffffff;
+  }
 
-/* Dark theme */
-body[data-theme="dark"] {
-  background-color: #333333;
-  color: #ffffff;
-}
+  .navbar {
+    background-color: #0000FF;
+    padding: 10px;
+  }
+
+  .navbar ul {
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .navbar li {
+    display: inline-block;
+    margin-right: 10px;
+  }
+
+  .navbar a {
+    color: #ffffff;
+    text-decoration: none;
+  }
+
+  .score-value {
+    color: #ffffff;
+  }
+  

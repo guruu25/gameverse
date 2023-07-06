@@ -7,7 +7,15 @@
   <link rel="stylesheet" href="2048.css" />
 </head>
 
-<body>
+<body class="theme-dark">
+  <div class="navbar">
+    <ul>
+      <li><a href="../../pages/profile.html">View profile</a></li>
+      <li><a href="../../pages/settings.html">Settings</a></li>
+      <li><a href="#" onclick="logout()">Logout</a></li>
+    </ul>
+  </div>
+  
   <h1>2048</h1>
   <hr />
 
@@ -40,7 +48,6 @@
   </div>
 
   <script src="2048.js"></script>
-
-
+  <script src="../../scripts/theme.js"></script>
 </body>
 </html>

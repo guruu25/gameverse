@@ -56,7 +56,9 @@ function updateTile(tile, num) {
   }
 }
 
-document.addEventListener("keyup", (e) => {
+document.addEventListener("keydown", (e) => {
+  e.preventDefault(); // Prevent default behavior (scrolling)
+
   if (e.code == "ArrowLeft") {
     slideLeft();
     spawnTile();
@@ -73,6 +75,7 @@ document.addEventListener("keyup", (e) => {
   updateScore();
   gameover();
 });
+
 
 function filterZero(row) {
   return row.filter((num) => num != 0); //create new array of all nums != 0
@@ -301,10 +304,23 @@ function resetGame() {
 }
 
 function goToHomepage() {
-  // Redirect to the homepage
-  window.location.href = "../../main.html";
   alert("Redirecting to the homepage...");
+  if (localStorage.getItem("userid")) {
+    // Redirect to the logged-in user's homepage
+    window.location.href = "../../pages/index.html";
+  } else {
+    // Redirect to the default homepage for users who are not logged in
+    window.location.href = "../../main.html";
+  }
 }
+
   function goToSettings() {
     window.location.href = "settings.html";
+  }
+  function logout() {
+    // Clear the userid from local storage or perform any other logout actions
+    localStorage.removeItem("userid");
+
+    // Redirect to the login page or any other desired location
+    window.location.href = "../../pages/login.html";
   }
