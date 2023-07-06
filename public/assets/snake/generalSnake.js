@@ -105,6 +105,7 @@ function drawSnake() {
         display.strokeRect(snakePart.x, snakePart.y, unitSize, unitSize);
     });
 }
+
 function changeDirection(event) {
     const keyPressed = event.keyCode;
     const LEFT = 37;
