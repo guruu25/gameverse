@@ -118,6 +118,16 @@ function endGame() {
       ).innerHTML = `Credits Earned: ${credits}`
     }
 
+    // updateCreditsInDatabase(${credits})
+    // .then(() => {
+    //   // Redirect to index.html
+    //   window.location.href = "../pages/index.html";
+    // })
+    // .catch((error) => {
+    //   console.error("Failed to update credits in the database:", error);
+    //   alert("An error occurred while updating credits. Please try again.");
+    // });
+
     // Call the handleFinalScore function with the final score
     handleFinalScore(score)
 

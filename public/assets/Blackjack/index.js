@@ -459,3 +459,16 @@ function doubleDown() {
 function noMoney() {
     messageEl.textContent = "You don't have enough money!"
 }
+
+// Optional: Close the stats dropdown when clicking outside of it
+window.addEventListener('click', function(event) {
+    const statsDropdown = document.querySelector('.stats-dropdown');
+    if (!statsDropdown.contains(event.target)) {
+      const statsToggle = statsDropdown.querySelector('.stats-toggle');
+      statsToggle.checked = false;
+    }
+  });
+  
+function goBack() {
+    window.location.href = "home.html";
+}

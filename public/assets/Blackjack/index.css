@@ -100,11 +100,10 @@ button {
     margin: .5%;
 }
 
-/*.stats-leftCol {
-}
-
-.stats-rightCol {
-}*/
+.backbtn {
+    display: block;
+    margin: 0 auto;
+  }
 
 .dealer {
     display: grid;
