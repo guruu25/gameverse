@@ -117,9 +117,92 @@ function createScore(userid, gameid, highscore) {
     .then((data) => {
       console.log(data);
       if (data.success) {
-        
+
       } else {
         alert("Failed to submit score. Please try again.");
+        console.error("Error:", data);
+        // Log additional information about the error
+        console.log("Error status:", data.status);
+        console.log("Error message:", data.message);
+      }
+    })
+    .catch((error) => {
+      console.error("Error:", error);
+      // Log additional information about the error
+      console.log("Error status:", error.status);
+      console.log("Error message:", error.message);
+    });
+}
+
+
+
+
+function displayLeaderboard(gameid) {
+  // Make the API request or retrieve the records from the database
+  const url = `/api/highscore/leaderboard/${gameid}`;
+  fetch(url)
+    .then((response) => {
+      // Check the URL of the response
+      console.log("Connected to:", response.url);
+      return response.json();
+    })
+    .then((data) => {
+      console.log(data);
+      if (data.success) {
+        alert("Leaderboard retrieved successfully.");
+
+        const leaderboardArr = data.result[0]; // Access the leaderboard array correctly
+        const leaderboardContainer = document.getElementById("leaderboardContainer");
+        leaderboardContainer.innerHTML = ""; // Clear the existing content
+
+        for (let leaderboard of leaderboardArr) {
+          const leaderboardElement = document.createElement("p");
+          leaderboardElement.textContent = `User ID: ${leaderboard.userid}, Highscore: ${leaderboard.highscore}`;
+          leaderboardContainer.appendChild(leaderboardElement);
+        }
+      } else {
+        alert("Failed to retrieve leaderboard. Please try again.");
+        console.error("Error:", data);
+        // Log additional information about the error
+        console.log("Error status:", data.status);
+        console.log("Error message:", data.message);
+      }
+    })
+    .catch((error) => {
+      console.error("Error:", error);
+      // Log additional information about the error
+      console.log("Error status:", error.status);
+      console.log("Error message:", error.message);
+    });
+}
+
+// Function to display all records for the provided user ID
+// basically display every single records that the user has done 
+function displayRecords(userid) {
+  // Make the API request or retrieve the records from the database
+  const url = `/api/highscore/Allhighscore/${userid}`;
+  fetch(url)
+    .then((response) => {
+      // Check the URL of the response
+      console.log("Connected to:", response.url);
+      return response.json();
+    })
+    .then((data) => {
+      console.log(data);
+      if (data.success) {
+        alert("Userid, gameid and highscore retrieved successfully.");
+
+        const records = data.result[0];
+        const recordContainer = document.getElementById("recordContainer");
+        recordContainer.innerHTML = ""; // Clear the existing content
+
+        for (let record of records) {
+          const recordElement = document.createElement("p");
+          recordElement.textContent = `User ID: ${record.userid}, Game ID: ${record.gameid}, Highscore: ${record.highscore}, Score: ${record.score}`;
+          recordContainer.appendChild(recordElement);
+        }
+      } else {
+        alert("Failed to retrieve score. Please try again.");
         console.error("Error:", data);
         // Log additional information about the error
         console.log("Error status:", data.status);
