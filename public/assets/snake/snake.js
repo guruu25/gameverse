@@ -12,6 +12,7 @@ function runSnakeGame(socket, roomCode) {
   const foodColor = "red";
   const unitSize = 25;
   let currentDirection;
+
   // Handle 'game state' events from the server
   socket.on('game state', (data) => {
     console.log("here 1");
@@ -24,9 +25,13 @@ function runSnakeGame(socket, roomCode) {
     // Render each player's snake
     drawSnakes(data);
 
+    // Render the power-ups
+    for (const powerUp of data.powerUps) {
+      drawPowerUp(powerUp);
+    }
+
     currentDirection = data.players[socket.id].direction;
   });
-
 
   function clearBoard() {
     display.fillStyle = boardBackground;
@@ -47,13 +52,27 @@ function runSnakeGame(socket, roomCode) {
 
 
   function drawSnake(position) {
-    console.log("here 2");
     display.fillStyle = snakeColor;
     display.strokeStyle = snakeBorder;
     position.forEach((snakePart) => {
       display.fillRect(snakePart.x, snakePart.y, unitSize, unitSize);
       display.strokeRect(snakePart.x, snakePart.y, unitSize, unitSize);
     });
+  }
+
+  function drawPowerUp(powerUp) {
+    switch (powerUp.type) {
+      case 'stun':
+        display.fillStyle = 'blue';
+        break;
+      case 'doubleScore':
+        display.fillStyle = 'yellow';
+        break;
+      case 'invincibility':
+        display.fillStyle = 'purple';
+        break;
+    }
+    display.fillRect(powerUp.x, powerUp.y, unitSize, unitSize);
   }
 
 
