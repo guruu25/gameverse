@@ -95,4 +95,16 @@ function runSnakeGame(socket, roomCode) {
   }
   document.addEventListener('keydown', changeDirection);
 
+  document.addEventListener('keydown', (event) => {
+    if (event.code === 'Space') {
+      socket.emit('speed up', { roomCode, playerId: socket.id });
+    }
+  });
+
+  document.addEventListener('keyup', (event) => {
+    if (event.code === 'Space') {
+      socket.emit('slow down', { roomCode, playerId: socket.id });
+    }
+  });
+
 }
