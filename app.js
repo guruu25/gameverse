@@ -20,6 +20,7 @@ const io = require('socket.io')(http, {
 
 // Room data
 const rooms = {};
+
 io.on('connection', (socket) => {
     console.log('a user connected');
 
@@ -28,6 +29,7 @@ io.on('connection', (socket) => {
         // Broadcast the received message to all connected clients
         io.emit('chat message', msg);
     });
+
     // Handle 'create room' events
     socket.on('create room', (data) => {
         // Generate a unique room code
@@ -61,6 +63,7 @@ io.on('connection', (socket) => {
 
     // Handle 'join room' events
     socket.on('join room', (data) => {
+        console.log("handling join room")
         const roomCode = data.roomCode;
 
         // Check if the room exists
@@ -88,6 +91,7 @@ io.on('connection', (socket) => {
 
     // Handle 'play' events
     socket.on('play', () => {
+        console.log("Handling play")
         // Get a list of all public rooms
         const publicRooms = getPublicRooms();
 
@@ -113,15 +117,149 @@ io.on('connection', (socket) => {
         }
     });
 
-    // for start game
+    // Handle 'start game' events
     socket.on('start game', (data) => {
+        console.log("handling start");
         const roomCode = data.roomCode;
+
+        // Initialize the game state for the room
+        rooms[roomCode].gameState = {
+            food: { x: 0, y: 0 },
+            players: {}
+        };
+
+        // Initialize the game state for each player
+        let i = 0;
+        for (const playerId of rooms[roomCode].players) {
+            rooms[roomCode].gameState.players[playerId] = {
+                // Initialize the position, direction, and score for each player
+                position: [{ x: i * unitSize, y: 0 }],
+                direction: 'right',
+                score: 0
+            };
+            i += 3;
+        }
+
+        // Start the game loop for the room
+        startGameLoop(roomCode);
+
         // Emit a 'start game' event to all clients in the room
         io.to(roomCode).emit('start game', { roomCode });
+    });
 
+
+    // Handle 'change direction' events
+    socket.on('change direction', (data) => {
+        const roomCode = data.roomCode;
+        const newDirection = data.newDirection;
+
+        // Update the direction of the player's snake
+        rooms[roomCode].gameState.players[socket.id].direction = newDirection;
     });
 
 });
+
+// codes for multiplayer snake game
+const gameBoardWidth = 1400;
+const gameBoardHeight = 600;
+const unitSize = 25;
+
+function startGameLoop(roomCode) {
+    console.log("1");
+    setInterval(() => {
+        // Update the game state for the room
+        updateGameState(roomCode);
+
+        // Broadcast the updated game state to all players in the room
+        io.to(roomCode).emit('game state', rooms[roomCode].gameState);
+    }, 1000 / 10); // 10 updates per second
+}
+
+function updateGameState(roomCode) {
+
+    // Update the position of each player's snake based on their current direction
+    for (const playerId in rooms[roomCode].gameState.players) {
+        const player = rooms[roomCode].gameState.players[playerId];
+
+        // Calculate the new head position based on the current direction
+        let newHead;
+        switch (player.direction) {
+            case 'left':
+                newHead = { x: player.position[0].x - unitSize, y: player.position[0].y };
+                break;
+            case 'up':
+                newHead = { x: player.position[0].x, y: player.position[0].y - unitSize };
+                break;
+            case 'right':
+                newHead = { x: player.position[0].x + unitSize, y: player.position[0].y };
+                break;
+            case 'down':
+                newHead = { x: player.position[0].x, y: player.position[0].y + unitSize };
+                break;
+        }
+
+
+        // Check for collision with walls
+        if (newHead.x < 0 || newHead.x >= gameBoardWidth || newHead.y < 0 || newHead.y >= gameBoardHeight) {
+            // Handle collision with wall
+            // ...
+        }
+
+        // Check for collision with other snakes
+        for (const otherPlayerId in rooms[roomCode].gameState.players) {
+            if (otherPlayerId !== playerId) {
+                const otherPlayer = rooms[roomCode].gameState.players[otherPlayerId];
+                for (const segment of otherPlayer.position) {
+                    if (newHead.x === segment.x && newHead.y === segment.y) {
+                        // Handle collision with other snake
+                        // ...
+                    }
+                }
+            }
+        }
+
+        // Add the new head to the front of the snake
+        player.position.unshift(newHead);
+
+        // Check if the snake has eaten the food
+        if (player.position[0].x === rooms[roomCode].gameState.food.x && player.position[0].y === rooms[roomCode].gameState.food.y) {
+            // Increase the player's score
+            player.score++;
+
+            // Generate new food
+            let newFood;
+            do {
+                // Choose a random position on the game board
+                newFood = {
+                    x: Math.floor(Math.random() * (gameBoardWidth / unitSize)) * unitSize,
+                    y: Math.floor(Math.random() * (gameBoardHeight / unitSize)) * unitSize
+                };
+                console.log(`newFood: ${JSON.stringify(newFood)}`); // Log the new food position
+            } while (isFoodOnSnake(roomCode, newFood)); // Repeat until the new food position is not on any player's snake
+
+            // Update the food position in the game state
+            rooms[roomCode].gameState.food = newFood;
+        } else {
+            // Remove the last segment of the snake
+            player.position.pop();
+        }
+    }
+}
+
+// Helper function to check if a given position is on any player's snake
+function isFoodOnSnake(roomCode, food) {
+    console.log("3");
+    for (const playerId in rooms[roomCode].gameState.players) {
+        const player = rooms[roomCode].gameState.players[playerId];
+        for (const segment of player.position) {
+            if (segment.x === food.x && segment.y === food.y) {
+                console.log(`food is on player ${playerId}'s snake`); // Log if the food is on a player's snake
+                return true;
+            }
+        }
+    }
+    return false;
+}
 
 
 // Helper function to generate a unique room code
