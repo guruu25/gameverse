@@ -157,6 +157,24 @@ io.on('connection', (socket) => {
         rooms[roomCode].gameState.players[socket.id].direction = newDirection;
     });
 
+    // Handle 'speed up' events
+    socket.on('speed up', (data) => {
+        const roomCode = data.roomCode;
+        const playerId = data.playerId;
+
+        // Set a flag to indicate that the player's snake should move faster
+        rooms[roomCode].gameState.players[playerId].isSpeedingUp = true;
+    });
+
+    // Handle 'slow down' events
+    socket.on('slow down', (data) => {
+        const roomCode = data.roomCode;
+        const playerId = data.playerId;
+
+        // Clear the flag to indicate that the player's snake should move at normal speed
+        rooms[roomCode].gameState.players[playerId].isSpeedingUp = false;
+    });
+
 });
 
 // codes for multiplayer snake game
@@ -165,86 +183,104 @@ const gameBoardHeight = 600;
 const unitSize = 25;
 
 function startGameLoop(roomCode) {
-    console.log("1");
-    setInterval(() => {
-        // Update the game state for the room
-        updateGameState(roomCode);
+    // Start a separate game loop for each player
+    for (const playerId in rooms[roomCode].gameState.players) {
+        let intervalId;
+        let currentInterval;
 
-        // Broadcast the updated game state to all players in the room
-        io.to(roomCode).emit('game state', rooms[roomCode].gameState);
-    }, 1000 / 10); // 10 updates per second
+        // Update the game loop interval based on the player's isSpeedingUp flag
+        const updateInterval = () => {
+            const player = rooms[roomCode].gameState.players[playerId];
+            const newInterval = player.isSpeedingUp ? 10 : 100; // Use a shorter interval if the player's isSpeedingUp flag is true
+
+            if (newInterval !== currentInterval) {
+                clearInterval(intervalId);
+                intervalId = setInterval(() => {
+                    // Update the game state for the specified player
+                    updateGameState(roomCode, playerId);
+
+                    // Broadcast the updated game state to all players in the room
+                    io.to(roomCode).emit('game state', rooms[roomCode].gameState);
+                }, newInterval);
+                currentInterval = newInterval;
+            }
+        };
+
+        updateInterval();
+
+        // Periodically check for changes to the player's isSpeedingUp flag
+        setInterval(updateInterval, 100);
+    }
 }
 
-function updateGameState(roomCode) {
-
-    // Update the position of each player's snake based on their current direction
-    for (const playerId in rooms[roomCode].gameState.players) {
-        const player = rooms[roomCode].gameState.players[playerId];
-
-        // Calculate the new head position based on the current direction
-        let newHead;
-        switch (player.direction) {
-            case 'left':
-                newHead = { x: player.position[0].x - unitSize, y: player.position[0].y };
-                break;
-            case 'up':
-                newHead = { x: player.position[0].x, y: player.position[0].y - unitSize };
-                break;
-            case 'right':
-                newHead = { x: player.position[0].x + unitSize, y: player.position[0].y };
-                break;
-            case 'down':
-                newHead = { x: player.position[0].x, y: player.position[0].y + unitSize };
-                break;
-        }
 
 
-        // Check for collision with walls
-        if (newHead.x < 0 || newHead.x >= gameBoardWidth || newHead.y < 0 || newHead.y >= gameBoardHeight) {
-            // Handle collision with wall
-            // ...
-        }
+function updateGameState(roomCode, playerId) {
+    const player = rooms[roomCode].gameState.players[playerId];
 
-        // Check for collision with other snakes
-        for (const otherPlayerId in rooms[roomCode].gameState.players) {
-            if (otherPlayerId !== playerId) {
-                const otherPlayer = rooms[roomCode].gameState.players[otherPlayerId];
-                for (const segment of otherPlayer.position) {
-                    if (newHead.x === segment.x && newHead.y === segment.y) {
-                        // Handle collision with other snake
-                        // ...
-                    }
+    // Calculate the new head position based on the current direction
+    let newHead;
+    switch (player.direction) {
+        case 'left':
+            newHead = { x: player.position[0].x - unitSize, y: player.position[0].y };
+            break;
+        case 'up':
+            newHead = { x: player.position[0].x, y: player.position[0].y - unitSize };
+            break;
+        case 'right':
+            newHead = { x: player.position[0].x + unitSize, y: player.position[0].y };
+            break;
+        case 'down':
+            newHead = { x: player.position[0].x, y: player.position[0].y + unitSize };
+            break;
+    }
+
+    // Check for collision with walls
+    if (newHead.x < 0 || newHead.x >= gameBoardWidth || newHead.y < 0 || newHead.y >= gameBoardHeight) {
+        // Handle collision with wall
+        // ...
+    }
+
+    // Check for collision with other snakes
+    for (const otherPlayerId in rooms[roomCode].gameState.players) {
+        if (otherPlayerId !== playerId) {
+            const otherPlayer = rooms[roomCode].gameState.players[otherPlayerId];
+            for (const segment of otherPlayer.position) {
+                if (newHead.x === segment.x && newHead.y === segment.y) {
+                    // Handle collision with other snake
+                    // ...
                 }
             }
         }
+    }
 
-        // Add the new head to the front of the snake
-        player.position.unshift(newHead);
+    // Add the new head to the front of the snake
+    player.position.unshift(newHead);
 
-        // Check if the snake has eaten the food
-        if (player.position[0].x === rooms[roomCode].gameState.food.x && player.position[0].y === rooms[roomCode].gameState.food.y) {
-            // Increase the player's score
-            player.score++;
+    // Check if the snake has eaten the food
+    if (player.position[0].x === rooms[roomCode].gameState.food.x && player.position[0].y === rooms[roomCode].gameState.food.y) {
+        // Increase the player's score
+        player.score++;
 
-            // Generate new food
-            let newFood;
-            do {
-                // Choose a random position on the game board
-                newFood = {
-                    x: Math.floor(Math.random() * (gameBoardWidth / unitSize)) * unitSize,
-                    y: Math.floor(Math.random() * (gameBoardHeight / unitSize)) * unitSize
-                };
-                console.log(`newFood: ${JSON.stringify(newFood)}`); // Log the new food position
-            } while (isFoodOnSnake(roomCode, newFood)); // Repeat until the new food position is not on any player's snake
+        // Generate new food
+        let newFood;
+        do {
+            // Choose a random position on the game board
+            newFood = {
+                x: Math.floor(Math.random() * (gameBoardWidth / unitSize)) * unitSize,
+                y: Math.floor(Math.random() * (gameBoardHeight / unitSize)) * unitSize
+            };
+            console.log(`newFood: ${JSON.stringify(newFood)}`); // Log the new food position
+        } while (isFoodOnSnake(roomCode, newFood)); // Repeat until the new food position is not on any player's snake
 
-            // Update the food position in the game state
-            rooms[roomCode].gameState.food = newFood;
-        } else {
-            // Remove the last segment of the snake
-            player.position.pop();
-        }
+        // Update the food position in the game state
+        rooms[roomCode].gameState.food = newFood;
+    } else {
+        // Remove the last segment of the snake
+        player.position.pop();
     }
 }
+
 
 // Helper function to check if a given position is on any player's snake
 function isFoodOnSnake(roomCode, food) {
