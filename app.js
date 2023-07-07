@@ -125,7 +125,8 @@ io.on('connection', (socket) => {
         // Initialize the game state for the room
         rooms[roomCode].gameState = {
             food: { x: 0, y: 0 },
-            players: {}
+            players: {},
+            powerUps: []
         };
 
         // Initialize the game state for each player
@@ -142,6 +143,9 @@ io.on('connection', (socket) => {
 
         // Start the game loop for the room
         startGameLoop(roomCode);
+
+        // Start the power-up loop for the room
+        startPowerUpLoop(roomCode);
 
         // Emit a 'start game' event to all clients in the room
         io.to(roomCode).emit('start game', { roomCode });
@@ -213,10 +217,17 @@ function startGameLoop(roomCode) {
     }
 }
 
-
-
 function updateGameState(roomCode, playerId) {
     const player = rooms[roomCode].gameState.players[playerId];
+
+    // Check if the player is stunned
+    if (player.isStunned) {
+        // Don't update the game state for stunned players
+        return;
+    }
+
+    // Check for collision with power-ups
+    checkPowerUpCollision(roomCode, playerId);
 
     // Calculate the new head position based on the current direction
     let newHead;
@@ -236,19 +247,27 @@ function updateGameState(roomCode, playerId) {
     }
 
     // Check for collision with walls
-    if (newHead.x < 0 || newHead.x >= gameBoardWidth || newHead.y < 0 || newHead.y >= gameBoardHeight) {
-        // Handle collision with wall
-        // ...
+    if (newHead.x < 0) {
+        newHead.x = gameBoardWidth - unitSize;
+    } else if (newHead.x >= gameBoardWidth) {
+        newHead.x = 0;
+    } else if (newHead.y < 0) {
+        newHead.y = gameBoardHeight - unitSize;
+    } else if (newHead.y >= gameBoardHeight) {
+        newHead.y = 0;
     }
 
+
     // Check for collision with other snakes
-    for (const otherPlayerId in rooms[roomCode].gameState.players) {
-        if (otherPlayerId !== playerId) {
-            const otherPlayer = rooms[roomCode].gameState.players[otherPlayerId];
-            for (const segment of otherPlayer.position) {
-                if (newHead.x === segment.x && newHead.y === segment.y) {
-                    // Handle collision with other snake
-                    // ...
+    if (!player.isInvincible) {
+        for (const otherPlayerId in rooms[roomCode].gameState.players) {
+            if (otherPlayerId !== playerId) {
+                const otherPlayer = rooms[roomCode].gameState.players[otherPlayerId];
+                for (const segment of otherPlayer.position) {
+                    if (newHead.x === segment.x && newHead.y === segment.y) {
+                        // Handle collision with other snake
+                        // ...
+                    }
                 }
             }
         }
@@ -281,7 +300,6 @@ function updateGameState(roomCode, playerId) {
     }
 }
 
-
 // Helper function to check if a given position is on any player's snake
 function isFoodOnSnake(roomCode, food) {
     console.log("3");
@@ -296,7 +314,68 @@ function isFoodOnSnake(roomCode, food) {
     }
     return false;
 }
+// Generate power-ups
+function startPowerUpLoop(roomCode) {
+    setInterval(() => {
+        // Choose a random power-up type
+        const powerUpTypes = ['stun', 'doubleScore', 'ghost'];
+        const randomType = powerUpTypes[Math.floor(Math.random() * powerUpTypes.length)];
 
+        // Generate a new power-up at a random position
+        const newPowerUp = {
+            type: randomType,
+            x: Math.floor(Math.random() * (gameBoardWidth / unitSize)) * unitSize,
+            y: Math.floor(Math.random() * (gameBoardHeight / unitSize)) * unitSize
+        };
+
+        // Add the new power-up to the game state
+        rooms[roomCode].gameState.powerUps.push(newPowerUp);
+    }, 15000); // Generate a new power-up every 10 seconds
+}
+
+// Collision detection for power-ups
+function checkPowerUpCollision(roomCode, playerId) {
+    const player = rooms[roomCode].gameState.players[playerId];
+
+    // Check for collision with power-ups
+    for (const powerUp of rooms[roomCode].gameState.powerUps) {
+        if (player.position[0].x === powerUp.x && player.position[0].y === powerUp.y) {
+            // Handle collision with power-up
+            handlePowerUp(roomCode, playerId, powerUp);
+        }
+    }
+}
+
+// Handle power-up effects
+function handlePowerUp(roomCode, playerId, powerUp) {
+    switch (powerUp.type) {
+        case 'stun':
+            // Stun all other players for 3 seconds
+            for (const otherPlayerId in rooms[roomCode].gameState.players) {
+                if (otherPlayerId !== playerId) {
+                    rooms[roomCode].gameState.players[otherPlayerId].isStunned = true;
+                    setTimeout(() => {
+                        rooms[roomCode].gameState.players[otherPlayerId].isStunned = false;
+                    }, 3000);
+                }
+            }
+            break;
+        case 'doubleScore':
+            // Double the player's score
+            rooms[roomCode].gameState.players[playerId].score *= 2;
+            break;
+        case 'invincibility':
+            // Set a flag to indicate that the player's snake is invincible for 5 seconds
+            rooms[roomCode].gameState.players[playerId].isInvincible = true;
+            setTimeout(() => {
+                rooms[roomCode].gameState.players[playerId].isInvincible = false;
+            }, 6000);
+            break;
+    }
+
+    // Remove the collected power-up from the game state
+    rooms[roomCode].gameState.powerUps = rooms[roomCode].gameState.powerUps.filter((p) => p !== powerUp);
+}
 
 // Helper function to generate a unique room code
 function generateRoomCode() {
