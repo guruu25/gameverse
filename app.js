@@ -132,11 +132,16 @@ io.on('connection', (socket) => {
         // Initialize the game state for each player
         let i = 0;
         for (const playerId of rooms[roomCode].players) {
+            // Choose a random color for the player's snake
+            const colors = ['cyan', 'chartreuse', 'gold', 'magenta', 'paleturquoise', 'burlywood'];
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+
             rooms[roomCode].gameState.players[playerId] = {
-                // Initialize the position, direction, and score for each player
+                // Initialize the position, direction, score, and color for each player
                 position: [{ x: i * unitSize, y: 0 }],
                 direction: 'right',
-                score: 0
+                score: 0,
+                color: randomColor
             };
             i += 3;
         }
@@ -195,20 +200,23 @@ function startGameLoop(roomCode) {
         // Update the game loop interval based on the player's isSpeedingUp flag
         const updateInterval = () => {
             const player = rooms[roomCode].gameState.players[playerId];
-            const newInterval = player.isSpeedingUp ? 10 : 100; // Use a shorter interval if the player's isSpeedingUp flag is true
+            if (player) {
+                const newInterval = player.isSpeedingUp ? 10 : 100; // Use a shorter interval if the player's isSpeedingUp flag is true
 
-            if (newInterval !== currentInterval) {
-                clearInterval(intervalId);
-                intervalId = setInterval(() => {
-                    // Update the game state for the specified player
-                    updateGameState(roomCode, playerId);
+                if (newInterval !== currentInterval) {
+                    clearInterval(intervalId);
+                    intervalId = setInterval(() => {
+                        // Update the game state for the specified player
+                        updateGameState(roomCode, playerId);
 
-                    // Broadcast the updated game state to all players in the room
-                    io.to(roomCode).emit('game state', rooms[roomCode].gameState);
-                }, newInterval);
-                currentInterval = newInterval;
+                        // Broadcast the updated game state to all players in the room
+                        io.to(roomCode).emit('game state', rooms[roomCode].gameState);
+                    }, newInterval);
+                    currentInterval = newInterval;
+                }
             }
         };
+
 
         updateInterval();
 
@@ -219,85 +227,99 @@ function startGameLoop(roomCode) {
 
 function updateGameState(roomCode, playerId) {
     const player = rooms[roomCode].gameState.players[playerId];
+    if (player) {
+        // Check if the player is stunned
+        if (player.isStunned) {
+            // Don't update the game state for stunned players
+            return;
+        }
 
-    // Check if the player is stunned
-    if (player.isStunned) {
-        // Don't update the game state for stunned players
-        return;
-    }
+        // Check for collision with power-ups
+        checkPowerUpCollision(roomCode, playerId);
 
-    // Check for collision with power-ups
-    checkPowerUpCollision(roomCode, playerId);
+        // Calculate the new head position based on the current direction
+        let newHead;
+        switch (player.direction) {
+            case 'left':
+                newHead = { x: player.position[0].x - unitSize, y: player.position[0].y };
+                break;
+            case 'up':
+                newHead = { x: player.position[0].x, y: player.position[0].y - unitSize };
+                break;
+            case 'right':
+                newHead = { x: player.position[0].x + unitSize, y: player.position[0].y };
+                break;
+            case 'down':
+                newHead = { x: player.position[0].x, y: player.position[0].y + unitSize };
+                break;
+        }
 
-    // Calculate the new head position based on the current direction
-    let newHead;
-    switch (player.direction) {
-        case 'left':
-            newHead = { x: player.position[0].x - unitSize, y: player.position[0].y };
-            break;
-        case 'up':
-            newHead = { x: player.position[0].x, y: player.position[0].y - unitSize };
-            break;
-        case 'right':
-            newHead = { x: player.position[0].x + unitSize, y: player.position[0].y };
-            break;
-        case 'down':
-            newHead = { x: player.position[0].x, y: player.position[0].y + unitSize };
-            break;
-    }
+        // Check for collision with walls
+        if (newHead.x < 0) {
+            newHead.x = gameBoardWidth - unitSize;
+        } else if (newHead.x >= gameBoardWidth) {
+            newHead.x = 0;
+        } else if (newHead.y < 0) {
+            newHead.y = gameBoardHeight - unitSize;
+        } else if (newHead.y >= gameBoardHeight) {
+            newHead.y = 0;
+        }
 
-    // Check for collision with walls
-    if (newHead.x < 0) {
-        newHead.x = gameBoardWidth - unitSize;
-    } else if (newHead.x >= gameBoardWidth) {
-        newHead.x = 0;
-    } else if (newHead.y < 0) {
-        newHead.y = gameBoardHeight - unitSize;
-    } else if (newHead.y >= gameBoardHeight) {
-        newHead.y = 0;
-    }
-
-
-    // Check for collision with other snakes
-    if (!player.isInvincible) {
-        for (const otherPlayerId in rooms[roomCode].gameState.players) {
-            if (otherPlayerId !== playerId) {
-                const otherPlayer = rooms[roomCode].gameState.players[otherPlayerId];
-                for (const segment of otherPlayer.position) {
-                    if (newHead.x === segment.x && newHead.y === segment.y) {
-                        // Handle collision with other snake
-                        // ...
+        // Check for collision with other snakes
+        if (!player.isInvincible) {
+            for (const otherPlayerId in rooms[roomCode].gameState.players) {
+                if (otherPlayerId !== playerId) {
+                    const otherPlayer = rooms[roomCode].gameState.players[otherPlayerId];
+                    for (const segment of otherPlayer.position) {
+                        if (newHead.x === segment.x && newHead.y === segment.y) {
+                            // Handle collision with other snake
+                            handleGameOver(roomCode, playerId);
+                            return;
+                        }
                     }
                 }
             }
         }
+
+        // Add the new head to the front of the snake
+        player.position.unshift(newHead);
+
+        // Check if the snake has eaten the food
+        if (player.position[0].x === rooms[roomCode].gameState.food.x && player.position[0].y === rooms[roomCode].gameState.food.y) {
+            // Increase the player's score
+            player.score++;
+
+            // Generate new food
+            let newFood;
+            do {
+                // Choose a random position on the game board
+                newFood = {
+                    x: Math.floor(Math.random() * (gameBoardWidth / unitSize)) * unitSize,
+                    y: Math.floor(Math.random() * (gameBoardHeight / unitSize)) * unitSize
+                };
+                console.log(`newFood: ${JSON.stringify(newFood)}`); // Log the new food position
+            } while (isFoodOnSnake(roomCode, newFood)); // Repeat until the new food position is not on any player's snake
+
+            // Update the food position in the game state
+            rooms[roomCode].gameState.food = newFood;
+        } else {
+            // Remove the last segment of the snake
+            player.position.pop();
+        }
     }
+}
 
-    // Add the new head to the front of the snake
-    player.position.unshift(newHead);
 
-    // Check if the snake has eaten the food
-    if (player.position[0].x === rooms[roomCode].gameState.food.x && player.position[0].y === rooms[roomCode].gameState.food.y) {
-        // Increase the player's score
-        player.score++;
+function handleGameOver(roomCode, playerId) {
+    // Remove the player from the room
+    rooms[roomCode].players = rooms[roomCode].players.filter((id) => id !== playerId);
 
-        // Generate new food
-        let newFood;
-        do {
-            // Choose a random position on the game board
-            newFood = {
-                x: Math.floor(Math.random() * (gameBoardWidth / unitSize)) * unitSize,
-                y: Math.floor(Math.random() * (gameBoardHeight / unitSize)) * unitSize
-            };
-            console.log(`newFood: ${JSON.stringify(newFood)}`); // Log the new food position
-        } while (isFoodOnSnake(roomCode, newFood)); // Repeat until the new food position is not on any player's snake
+    // Remove the player's state from the game state
+    delete rooms[roomCode].gameState.players[playerId];
 
-        // Update the food position in the game state
-        rooms[roomCode].gameState.food = newFood;
-    } else {
-        // Remove the last segment of the snake
-        player.position.pop();
-    }
+
+    // Emit a 'game over' event to the specified client
+    io.to(playerId).emit('game over');
 }
 
 // Helper function to check if a given position is on any player's snake
