@@ -88,24 +88,28 @@ startButton.addEventListener('click', () => {
 });
 
 
+let gameStarted = false;
 socket.on('start game', (data) => {
     console.log("in game.js start");
-    // Create an iframe element and set its src attribute to the URL of the snake.html page
-    const iframe = document.createElement('iframe');
-    iframe.src = 'snake.html';
+    if (!gameStarted) {
+        gameStarted = true;
+        // Create an iframe element and set its src attribute to the URL of the snake.html page
+        const iframe = document.createElement('iframe');
+        iframe.src = 'snake.html';
 
-    // Add CSS styles to the iframe element
-    iframe.style.width = '1500px';
-    iframe.style.height = '700px';
-    iframe.style.overflow = 'auto';
-    iframe.style.display = 'block';
-    iframe.style.border = 'none';
-    // Append the iframe element to the document body
-    document.body.appendChild(iframe);
-    iframe.onload = function () {
-        iframe.contentWindow.runSnakeGame(socket, roomCode);
+        // Add CSS styles to the iframe element
+        iframe.style.width = '1500px';
+        iframe.style.height = '700px';
+        iframe.style.overflow = 'auto';
+        iframe.style.display = 'block';
+        iframe.style.border = 'none';
+        // Append the iframe element to the document body
+        document.body.appendChild(iframe);
+        iframe.onload = function () {
+            iframe.contentWindow.runSnakeGame(socket, roomCode);
+        }
     }
-
 });
+
 
 
