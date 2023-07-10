@@ -112,59 +112,23 @@ function endGame() {
 
     // Function to handle user's final score and calculate credits
     const handleFinalScore = (score) => {
+      console.log('handling final score')
       const credits = calculateCredits(score)
       document.querySelector(
         '#credits'
       ).innerHTML = `Credits Earned: ${credits}`
-    }
 
-    // updateCreditsInDatabase(${credits})
-    // .then(() => {
-    //   // Redirect to index.html
-    //   window.location.href = "../pages/index.html";
-    // })
-    // .catch((error) => {
-    //   console.error("Failed to update credits in the database:", error);
-    //   alert("An error occurred while updating credits. Please try again.");
-    // });
+      let currentCredits = localStorage.getItem('credits')
 
-    // Call the handleFinalScore function with the final score
-    handleFinalScore(score)
-
-    // Update credit amount concurrently using an API call
-    // Update credit amount concurrently using an API call
-    const updateCreditAmount = async (score) => {
-      try {
-        const earnedCredit = calculateCredits(score)
-
-        // Make an API call to update the credit amount on the server
-        const response = await fetch('/update-credit', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({ credits: earnedCredit })
-        })
-
-        if (response.ok) {
-          // Update the credit amount on the page
-          const creditAmountElement = document.getElementById('creditAmount')
-          const currentCredit = parseInt(creditAmountElement.innerText)
-          const newCredit = currentCredit + earnedCredit
-          creditAmountElement.innerText = newCredit
-        } else {
-          console.log('Failed to update the credit amount on the server.')
-        }
-      } catch (error) {
-        console.log(
-          'An error occurred while updating the credit amount:',
-          error
-        )
+      if (currentCredits === null) {
+        localStorage.setItem('credits', credits)
+      } else {
+        localStorage.setItem('credits', parseInt(currentCredits) + credits)
       }
     }
 
-    // Call the updateCreditAmount function with the final score
-    updateCreditAmount(score)
+    // Call the handleFinalScore function with the final score
+    handleFinalScore(score)
   }, 2000)
 
   createParticles({
