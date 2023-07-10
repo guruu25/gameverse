@@ -13,7 +13,7 @@ const app = express();
 const http = require('http').Server(app);
 const io = require('socket.io')(http, {
     cors: {
-        origin: "http://localhost:3000",
+        origin: "https://gameverse-xila.onrender.com",
         methods: ["GET", "POST"]
     }
 });
