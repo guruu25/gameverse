@@ -24,16 +24,16 @@ router.use(bodyParser.json());
 
 //getting all highscore to be displayed with userid as input
 
-router.get("/Allhighscore/:userid", async (req, res) =>{
+router.get("/Allhighscore/:userid", async (req, res) => {
   const { userid } = req.params;
 
   try {
     const result = await records.getAllHighscore(userid);
     console.log(result);
     if (result) {
-      res.status(200).json({result:result, success: true, message: 'Highscore displayed successfully' });
+      res.status(200).json({ result: result, success: true, message: 'Highscore displayed successfully' });
     } else {
-      res.status(400).json({success: false, message: 'Highscore or user does not exist' });
+      res.status(400).json({ success: false, message: 'Highscore or user does not exist' });
     }
   } catch (error) {
     res.status(500).json({ message: 'Internal server error' });
@@ -49,12 +49,12 @@ router.get("/getHighscore/:userid/:gameid", async (req, res) => {
 
     const result = await records.getHighscore(userid, gameid);
 
-    if (result!= null ||result != undefined) {
+    if (result != null || result != undefined) {
       console.log("Highscore retrieved successfully. User ID:", userid, "Game ID:", gameid);
-      res.status(200).json({ success: true , highscore: result , message: 'Highscore displayed successfully' });
+      res.status(200).json({ success: true, highscore: result, message: 'Highscore displayed successfully' });
     } else {
       console.log("Failed to retrieve highscore. User ID:", userid, "Game ID:", gameid);
-      res.status(400).json({success: false, message: 'Highscore or user does not exist' });
+      res.status(400).json({ success: false, message: 'Highscore or user does not exist' });
     }
   } catch (error) {
     console.error('Error:', error);
@@ -74,10 +74,10 @@ router.put("/reset/:userid/:gameid", async (req, res) => {
 
     if (result) {
       console.log("Highscore reset successfully. User ID:", userid, "Game ID:", gameid);
-      res.status(200).json({success: true, highscore: 0 , message: 'Highscore reset successfully' });
+      res.status(200).json({ success: true, highscore: 0, message: 'Highscore reset successfully' });
     } else {
       console.log("Failed to reset highscore. User ID:", userid, "Game ID:", gameid);
-      res.status(400).json({success: false, message: 'User does not exist' });
+      res.status(400).json({ success: false, message: 'User does not exist' });
     }
   } catch (error) {
     console.error('Error:', error);
@@ -119,16 +119,16 @@ router.post('/createNewScore', async (req, res) => {
 
 // new endpoint leader board 
 
-router.get("/leaderboard/:gameid", async (req, res) =>{//in prog
+router.get("/leaderboard/:gameid", async (req, res) => {//in prog
   const { gameid } = req.params;
 
   try {
     const result = await records.getLeaderboard(gameid);
 
     if (result) {
-      res.status(200).json({result:result, success: true, message: 'Leaderboard displayed successfully' });
+      res.status(200).json({ result: result, success: true, message: 'Leaderboard displayed successfully' });
     } else {
-      res.status(400).json({success: false, message: 'Game does not exist' });
+      res.status(400).json({ success: false, message: 'Game does not exist' });
     }
   } catch (error) {
     res.status(500).json({ message: 'Internal server error' });
@@ -136,21 +136,36 @@ router.get("/leaderboard/:gameid", async (req, res) =>{//in prog
 });
 
 // when user delete their account 
-router.delete("/delete", async (req, res) =>{//working
+router.delete("/delete", async (req, res) => {//working
   const { userid } = req.body;
 
   try {
     const result = await records.deleteHighscores(userid);
     if (result) {
-      res.status(200).json({success: true, message: 'Highscore deleted successfully' });
+      res.status(200).json({ success: true, message: 'Highscore deleted successfully' });
     } else {
-      res.status(400).json({success: false, message: 'User does not exist' });
+      res.status(400).json({ success: false, message: 'User does not exist' });
     }
   } catch (error) {
     res.status(500).json({ message: 'Internal server error' });
   }
 });
 
+
+//retrieve game history based on gameid and userid
+router.get("/getAllHighscore/:userid/:gameid/:date", async (req, res) => {
+  const userid = req.params.userid;
+  const gameid = req.params.gameid;
+  const date = req.params.date;
+
+  records.getAllHighscore(userid, gameid, date)
+    .then(function (list) {
+      res.json({ data: list });
+    })
+    .catch(function (error) {
+      next(error);
+    });
+});
 module.exports = router;
 
 
