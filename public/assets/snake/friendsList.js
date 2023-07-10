@@ -374,7 +374,7 @@ function displayChatList(modulesBody, chats, selectedUser = null) {
         inputContainer.classList.add("input-container");
 
         // Load the chat history with the selected user
-        const socket = io('http://localhost:4000');
+        const socket = io('https://gameverse-xila.onrender.com');
         loadChatHistory(selectedUser.userid);
         function loadChatHistory(userid) {
             // Remove any existing event listener for incoming messages
