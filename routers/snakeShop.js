@@ -10,9 +10,9 @@ const router = express.Router();
 //3 handle the request
 router.post("/", function (req, res, next) {
 
-    const { score } = req.body;
+    const { score, userid } = req.body;
 
-    insertsScore(score)
+    insertsScore(score, userid)
         .then(function (list) {
             return res.json({ data: list });
         })

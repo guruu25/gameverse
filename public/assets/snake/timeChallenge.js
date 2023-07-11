@@ -241,6 +241,7 @@ function insertsScore(score) {
         },
         body: JSON.stringify({
             score: score,
+            userId: userId
         })
     })
         .then((response) => response.json())
