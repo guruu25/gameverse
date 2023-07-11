@@ -14,7 +14,8 @@ const snakeBorder = "black";
 const foodColor = "red";
 const unitSize = 25;
 
-
+// Add a new variable to keep track of whether the spacebar is pressed
+var spacePressed = false;
 var run = false;
 var xVelocity = unitSize;
 var yVelocity = 0;
@@ -43,6 +44,9 @@ function gameStart() {
 
 function nextTick() {
     if (run) {
+        // Set a shorter timeout if the spacebar is pressed
+        const timeout = spacePressed ? 25 : 100;
+
         setTimeout(function () {
             clearBoard();
             drawFood();
@@ -50,11 +54,25 @@ function nextTick() {
             drawSnake();
             checkGameOver();
             nextTick();
-        }, 100);
+        }, timeout);
     } else {
         displayGameOver();
     }
 }
+
+// Add an event listener for keydown events to detect when the spacebar is pressed
+window.addEventListener("keydown", event => {
+    if (event.code === "Space") {
+        spacePressed = true;
+    }
+});
+
+// Add an event listener for keyup events to detect when the spacebar is released
+window.addEventListener("keyup", event => {
+    if (event.code === "Space") {
+        spacePressed = false;
+    }
+});
 function clearBoard() {
     display.fillStyle = boardBackground;
     display.fillRect(0, 0, gameBoardWidth, gameBoardHeight);
@@ -80,7 +98,6 @@ function createFood() {
 }
 
 
-
 function drawFood() {
     display.fillStyle = foodColor;
     display.fillRect(foodXGlobal, foodYGlobal, unitSize, unitSize);
@@ -88,12 +105,22 @@ function drawFood() {
 
 function moveSnake() {
     const head = { x: snake[0].x + xVelocity, y: snake[0].y + yVelocity };
-    // check for collision with walls
-    if (head.x < 0 || head.x >= gameBoardWidth || head.y < 0 || head.y >= gameBoardHeight) {
-        run = false;
-        return;
+
+    // Wrap the snake around if it goes off the edge of the board
+    if (head.x < 0) {
+        head.x = gameBoardWidth - unitSize;
+    } else if (head.x >= gameBoardWidth) {
+        head.x = 0;
     }
+
+    if (head.y < 0) {
+        head.y = gameBoardHeight - unitSize;
+    } else if (head.y >= gameBoardHeight) {
+        head.y = 0;
+    }
+
     snake.unshift(head);
+
     //if food is eaten
     if (snake[0].x == foodXGlobal && snake[0].y == foodYGlobal) {
         score += 1;
@@ -103,6 +130,7 @@ function moveSnake() {
         snake.pop();
     }
 }
+
 function drawSnake() {
     display.fillStyle = snakeColor;
     display.strokeStyle = snakeBorder;
