@@ -38,7 +38,7 @@
       <div class="menu">
         <button
           class="button play"
-          onclick="window.location.href = 'snake.html'"
+          onclick="window.location.href = 'gameModes.html'"
         >
           New Game
         </button>
@@ -56,9 +56,13 @@
         </button>
       </div>
       <div id="history">
-        <h2>Game History</h2>
+        <div id="history-header">
+          <h4>Game History</h4>
+          <input type="date" id="date-input" />
+          <button id="fetch-button">Show</button>
+        </div>
         <ul id="game-history-list">
-          <!-- List of sent requests -->
+          <!-- List of game history -->
         </ul>
       </div>
 
