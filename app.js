@@ -7,6 +7,7 @@ const recordsRouter = require('./routers/records');
 const scoresRouter = require('./routers/scores');
 const settingsRouter = require('./routers/settings');
 const chatRouter = require('./routers/chat');
+const snakeShopRounter = require('./routers/snakeShop')
 
 const app = express();
 //socket-io
@@ -426,7 +427,7 @@ app.use(express.static('public'));
 app.use('/api/friends', friendsRouter);
 app.use('/api/user', friendsRouter);
 app.use('/api/messages', chatRouter);
-
+app.use('/api/snakeShop', snakeShopRounter);
 
 
 
