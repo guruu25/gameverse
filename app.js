@@ -7,6 +7,7 @@ const recordsRouter = require('./routers/records');
 const scoresRouter = require('./routers/scores');
 const settingsRouter = require('./routers/settings');
 const chatRouter = require('./routers/chat');
+const snakeShopRounter = require('./routers/snakeShop')
 
 const app = express();
 //socket-io
@@ -125,23 +126,32 @@ io.on('connection', (socket) => {
         // Initialize the game state for the room
         rooms[roomCode].gameState = {
             food: { x: 0, y: 0 },
-            players: {}
+            players: {},
+            powerUps: []
         };
 
         // Initialize the game state for each player
         let i = 0;
         for (const playerId of rooms[roomCode].players) {
+            // Choose a random color for the player's snake
+            const colors = ['cyan', 'chartreuse', 'gold', 'magenta', 'paleturquoise', 'burlywood'];
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+
             rooms[roomCode].gameState.players[playerId] = {
-                // Initialize the position, direction, and score for each player
+                // Initialize the position, direction, score, and color for each player
                 position: [{ x: i * unitSize, y: 0 }],
                 direction: 'right',
-                score: 0
+                score: 0,
+                color: randomColor
             };
             i += 3;
         }
 
         // Start the game loop for the room
         startGameLoop(roomCode);
+
+        // Start the power-up loop for the room
+        startPowerUpLoop(roomCode);
 
         // Emit a 'start game' event to all clients in the room
         io.to(roomCode).emit('start game', { roomCode });
@@ -157,6 +167,24 @@ io.on('connection', (socket) => {
         rooms[roomCode].gameState.players[socket.id].direction = newDirection;
     });
 
+    // Handle 'speed up' events
+    socket.on('speed up', (data) => {
+        const roomCode = data.roomCode;
+        const playerId = data.playerId;
+
+        // Set a flag to indicate that the player's snake should move faster
+        rooms[roomCode].gameState.players[playerId].isSpeedingUp = true;
+    });
+
+    // Handle 'slow down' events
+    socket.on('slow down', (data) => {
+        const roomCode = data.roomCode;
+        const playerId = data.playerId;
+
+        // Clear the flag to indicate that the player's snake should move at normal speed
+        rooms[roomCode].gameState.players[playerId].isSpeedingUp = false;
+    });
+
 });
 
 // codes for multiplayer snake game
@@ -165,21 +193,50 @@ const gameBoardHeight = 600;
 const unitSize = 25;
 
 function startGameLoop(roomCode) {
-    console.log("1");
-    setInterval(() => {
-        // Update the game state for the room
-        updateGameState(roomCode);
+    // Start a separate game loop for each player
+    for (const playerId in rooms[roomCode].gameState.players) {
+        let intervalId;
+        let currentInterval;
 
-        // Broadcast the updated game state to all players in the room
-        io.to(roomCode).emit('game state', rooms[roomCode].gameState);
-    }, 1000 / 10); // 10 updates per second
+        // Update the game loop interval based on the player's isSpeedingUp flag
+        const updateInterval = () => {
+            const player = rooms[roomCode].gameState.players[playerId];
+            if (player) {
+                const newInterval = player.isSpeedingUp ? 10 : 100; // Use a shorter interval if the player's isSpeedingUp flag is true
+
+                if (newInterval !== currentInterval) {
+                    clearInterval(intervalId);
+                    intervalId = setInterval(() => {
+                        // Update the game state for the specified player
+                        updateGameState(roomCode, playerId);
+
+                        // Broadcast the updated game state to all players in the room
+                        io.to(roomCode).emit('game state', rooms[roomCode].gameState);
+                    }, newInterval);
+                    currentInterval = newInterval;
+                }
+            }
+        };
+
+
+        updateInterval();
+
+        // Periodically check for changes to the player's isSpeedingUp flag
+        setInterval(updateInterval, 100);
+    }
 }
 
-function updateGameState(roomCode) {
+function updateGameState(roomCode, playerId) {
+    const player = rooms[roomCode].gameState.players[playerId];
+    if (player) {
+        // Check if the player is stunned
+        if (player.isStunned) {
+            // Don't update the game state for stunned players
+            return;
+        }
 
-    // Update the position of each player's snake based on their current direction
-    for (const playerId in rooms[roomCode].gameState.players) {
-        const player = rooms[roomCode].gameState.players[playerId];
+        // Check for collision with power-ups
+        checkPowerUpCollision(roomCode, playerId);
 
         // Calculate the new head position based on the current direction
         let newHead;
@@ -198,21 +255,28 @@ function updateGameState(roomCode) {
                 break;
         }
 
-
         // Check for collision with walls
-        if (newHead.x < 0 || newHead.x >= gameBoardWidth || newHead.y < 0 || newHead.y >= gameBoardHeight) {
-            // Handle collision with wall
-            // ...
+        if (newHead.x < 0) {
+            newHead.x = gameBoardWidth - unitSize;
+        } else if (newHead.x >= gameBoardWidth) {
+            newHead.x = 0;
+        } else if (newHead.y < 0) {
+            newHead.y = gameBoardHeight - unitSize;
+        } else if (newHead.y >= gameBoardHeight) {
+            newHead.y = 0;
         }
 
         // Check for collision with other snakes
-        for (const otherPlayerId in rooms[roomCode].gameState.players) {
-            if (otherPlayerId !== playerId) {
-                const otherPlayer = rooms[roomCode].gameState.players[otherPlayerId];
-                for (const segment of otherPlayer.position) {
-                    if (newHead.x === segment.x && newHead.y === segment.y) {
-                        // Handle collision with other snake
-                        // ...
+        if (!player.isInvincible) {
+            for (const otherPlayerId in rooms[roomCode].gameState.players) {
+                if (otherPlayerId !== playerId) {
+                    const otherPlayer = rooms[roomCode].gameState.players[otherPlayerId];
+                    for (const segment of otherPlayer.position) {
+                        if (newHead.x === segment.x && newHead.y === segment.y) {
+                            // Handle collision with other snake
+                            handleGameOver(roomCode, playerId);
+                            return;
+                        }
                     }
                 }
             }
@@ -246,6 +310,19 @@ function updateGameState(roomCode) {
     }
 }
 
+
+function handleGameOver(roomCode, playerId) {
+    // Remove the player from the room
+    rooms[roomCode].players = rooms[roomCode].players.filter((id) => id !== playerId);
+
+    // Remove the player's state from the game state
+    delete rooms[roomCode].gameState.players[playerId];
+
+
+    // Emit a 'game over' event to the specified client
+    io.to(playerId).emit('game over');
+}
+
 // Helper function to check if a given position is on any player's snake
 function isFoodOnSnake(roomCode, food) {
     console.log("3");
@@ -260,7 +337,68 @@ function isFoodOnSnake(roomCode, food) {
     }
     return false;
 }
+// Generate power-ups
+function startPowerUpLoop(roomCode) {
+    setInterval(() => {
+        // Choose a random power-up type
+        const powerUpTypes = ['stun', 'doubleScore', 'ghost'];
+        const randomType = powerUpTypes[Math.floor(Math.random() * powerUpTypes.length)];
 
+        // Generate a new power-up at a random position
+        const newPowerUp = {
+            type: randomType,
+            x: Math.floor(Math.random() * (gameBoardWidth / unitSize)) * unitSize,
+            y: Math.floor(Math.random() * (gameBoardHeight / unitSize)) * unitSize
+        };
+
+        // Add the new power-up to the game state
+        rooms[roomCode].gameState.powerUps.push(newPowerUp);
+    }, 15000); // Generate a new power-up every 10 seconds
+}
+
+// Collision detection for power-ups
+function checkPowerUpCollision(roomCode, playerId) {
+    const player = rooms[roomCode].gameState.players[playerId];
+
+    // Check for collision with power-ups
+    for (const powerUp of rooms[roomCode].gameState.powerUps) {
+        if (player.position[0].x === powerUp.x && player.position[0].y === powerUp.y) {
+            // Handle collision with power-up
+            handlePowerUp(roomCode, playerId, powerUp);
+        }
+    }
+}
+
+// Handle power-up effects
+function handlePowerUp(roomCode, playerId, powerUp) {
+    switch (powerUp.type) {
+        case 'stun':
+            // Stun all other players for 3 seconds
+            for (const otherPlayerId in rooms[roomCode].gameState.players) {
+                if (otherPlayerId !== playerId) {
+                    rooms[roomCode].gameState.players[otherPlayerId].isStunned = true;
+                    setTimeout(() => {
+                        rooms[roomCode].gameState.players[otherPlayerId].isStunned = false;
+                    }, 3000);
+                }
+            }
+            break;
+        case 'doubleScore':
+            // Double the player's score
+            rooms[roomCode].gameState.players[playerId].score *= 2;
+            break;
+        case 'invincibility':
+            // Set a flag to indicate that the player's snake is invincible for 5 seconds
+            rooms[roomCode].gameState.players[playerId].isInvincible = true;
+            setTimeout(() => {
+                rooms[roomCode].gameState.players[playerId].isInvincible = false;
+            }, 6000);
+            break;
+    }
+
+    // Remove the collected power-up from the game state
+    rooms[roomCode].gameState.powerUps = rooms[roomCode].gameState.powerUps.filter((p) => p !== powerUp);
+}
 
 // Helper function to generate a unique room code
 function generateRoomCode() {
@@ -289,7 +427,7 @@ app.use(express.static('public'));
 app.use('/api/friends', friendsRouter);
 app.use('/api/user', friendsRouter);
 app.use('/api/messages', chatRouter);
-
+app.use('/api/snakeShop', snakeShopRounter);
 
 
 

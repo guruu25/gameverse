@@ -84,7 +84,7 @@ module.exports.getHighscore = function (userid, gameid) {
       }
       console.log(highscores[0]);
       const highscore = highscores[0][0].highscore;
-      console.log("Retrieved highscore:", highscore); 
+      console.log("Retrieved highscore:", highscore);
       return highscore;
     });
 };
@@ -98,7 +98,7 @@ module.exports.resetHighscore = function (userid, gameid) {
       if (result.affectedRows === 0) {
         throw new NotFoundError(`User ${userid} not found`);
       }
-      
+
       console.log("Highscore reset for User ID:", userid, "Game ID:", gameid);
       return result;
     })
@@ -129,6 +129,18 @@ module.exports.getLeaderboard = function (gameid) {
     .then((result) => {
       if (result.length === 0) {
         throw new NotFoundError(`No records found for game ${gameid}`);
+      }
+      return result;
+    });
+};
+
+// Endpoint for retrieve game history based on gameid and userid
+module.exports.getAllHighscore = function (userid, gameid, date) {
+  return pool
+    .query("SELECT * FROM record WHERE userid = ? AND gameid = ? AND DATE(timestamp) = ?", [userid, gameid, date])
+    .then((result) => {
+      if (result.length === 0) {
+        throw new NotFoundError(`User ${userid} not found`);
       }
       return result;
     });

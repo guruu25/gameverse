@@ -2,16 +2,16 @@ function runSnakeGame(socket, roomCode) {
   console.log("RUn snake game")
   const board = document.querySelector("#board1");
   const display = board.getContext("2d");
-  const displayScore = document.querySelector("#score");
   const resetBtn = document.querySelector("#reset");
+  const scoreBox = document.querySelector("#scoreBox");
   const gameBoardWidth = board.width;
   const gameBoardHeight = board.height;
   const boardBackground = "white";
-  const snakeColor = "green";
   const snakeBorder = "black";
   const foodColor = "red";
   const unitSize = 25;
   let currentDirection;
+
   // Handle 'game state' events from the server
   socket.on('game state', (data) => {
     console.log("here 1");
@@ -24,9 +24,46 @@ function runSnakeGame(socket, roomCode) {
     // Render each player's snake
     drawSnakes(data);
 
+    // Render the power-ups
+    for (const powerUp of data.powerUps) {
+      drawPowerUp(powerUp);
+    }
+
+
+    // Update the score display
+    scoreBox.innerHTML = "";
+    let playerNumber = 1;
+    for (const playerId in data.players) {
+      const player = data.players[playerId];
+      const scoreElement = document.createElement("div");
+      scoreElement.textContent = `Player ${playerNumber}: ${player.score}`;
+      scoreElement.style.color = player.color;
+      scoreElement.style.marginRight = "20px"; // Add a margin to the right of the element
+      scoreBox.appendChild(scoreElement);
+      playerNumber++;
+    }
+
+
     currentDirection = data.players[socket.id].direction;
   });
 
+  socket.on('game over', () => {
+    displayGameOver();
+
+    socket.disconnect();
+
+    resetBtn.style.display = "block";
+
+    resetBtn.addEventListener("click", () => location.reload());
+
+  });
+
+  function displayGameOver() {
+    display.font = "50px MV Boli";
+    display.fillStyle = "black";
+    display.textAlign = "center";
+    display.fillText("GAME OVER!", gameBoardWidth / 2, gameBoardHeight / 2);
+  }
 
   function clearBoard() {
     display.fillStyle = boardBackground;
@@ -37,23 +74,37 @@ function runSnakeGame(socket, roomCode) {
     display.fillStyle = foodColor;
     display.fillRect(x, y, unitSize, unitSize);
   }
+
   function drawSnakes(gameState) {
     for (const playerId in gameState.players) {
       const player = gameState.players[playerId];
-      console.log(player.position); // Log the player's position to the console
-      drawSnake(player.position);
+      drawSnake(player.position, player.color);
     }
   }
 
-
-  function drawSnake(position) {
-    console.log("here 2");
-    display.fillStyle = snakeColor;
+  function drawSnake(position, color) {
+    display.fillStyle = color;
     display.strokeStyle = snakeBorder;
     position.forEach((snakePart) => {
       display.fillRect(snakePart.x, snakePart.y, unitSize, unitSize);
       display.strokeRect(snakePart.x, snakePart.y, unitSize, unitSize);
     });
+  }
+
+
+  function drawPowerUp(powerUp) {
+    switch (powerUp.type) {
+      case 'stun':
+        display.fillStyle = 'blue';
+        break;
+      case 'doubleScore':
+        display.fillStyle = 'yellow';
+        break;
+      case 'invincibility':
+        display.fillStyle = 'green';
+        break;
+    }
+    display.fillRect(powerUp.x, powerUp.y, unitSize, unitSize);
   }
 
 
@@ -94,5 +145,17 @@ function runSnakeGame(socket, roomCode) {
     }
   }
   document.addEventListener('keydown', changeDirection);
+
+  document.addEventListener('keydown', (event) => {
+    if (event.code === 'Space') {
+      socket.emit('speed up', { roomCode, playerId: socket.id });
+    }
+  });
+
+  document.addEventListener('keyup', (event) => {
+    if (event.code === 'Space') {
+      socket.emit('slow down', { roomCode, playerId: socket.id });
+    }
+  });
 
 }
