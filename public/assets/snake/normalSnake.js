@@ -31,7 +31,12 @@ window.addEventListener("keydown", changeDirection);
 //resetBtn.addEventListener("click", resetGame);
 
 
-Promise.all([gameStart(), retrieveHighscore()]);
+Promise.all([gameStart(), retrieveHighscore()])
+    .catch((error) => {
+        // handle errors
+        console.log(error);
+    });
+
 
 function gameStart() {
     run = true;
@@ -200,7 +205,12 @@ function displayGameOver() {
     display.fillText("GAME OVER!", gameBoardWidth / 2, gameBoardHeight / 2)
     run = false;
 
-    createScore(userId, gameId, score);
+    try {
+        createScore(userId, gameId, score);
+    } catch (error) {
+        console.log(error);
+        return;
+    }
 
 }
 
@@ -253,18 +263,14 @@ function createScore(userid, gameid, highscore) {
 }
 
 function retrieveHighscore() {
-    const storedUserId = localStorage.getItem("userid");
-    const storedGameId = localStorage.getItem("gameid");
-    const userid = parseInt(storedUserId);
-    const gameid = parseInt(storedGameId);
 
-    if (isNaN(userid) || isNaN(gameid)) {
+    if (isNaN(userId) || isNaN(gameId)) {
         alert("Please go back to main.html and try again");
         return;
     }
 
     // Construct the URL with query parameters
-    const url = `/api/highscore/getHighscore/${userid}/${gameid}`;
+    const url = `/api/highscore/getHighscore/${userId}/${gameId}`;
 
     // Send the GET request to the API
     fetch(url)
@@ -281,7 +287,7 @@ function retrieveHighscore() {
                 console.log(data.highscore);
                 highScoreElement.textContent = data.highscore;
             } else {
-                alert("Failed to retrieve score. Please try again.");
+                console.log("failed to retrieve score")
             }
         })
         .catch((error) => {
