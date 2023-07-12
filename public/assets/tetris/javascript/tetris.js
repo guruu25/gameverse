@@ -1,9 +1,15 @@
 // JavaScript code for the game
 
-
-
 // Constants for block colors
-const COLORS = ["cyan", "blue", "orange", "yellow", "lime", "purple", "red"];
+const COLORS = [
+  "cyan",
+  "blue",
+  "orange",
+  "yellow",
+  "lime",
+  "purple",
+  "red",
+];
 
 // Variables for game state
 let board = [];
@@ -11,6 +17,8 @@ let currentBlock = {};
 let intervalId;
 let score = 0;
 let shuffledShapes = [];
+const BLOCK_SIZE = 24.89; // Define the block size
+
 // Array of shapes
 let SHAPES = [
   [[1, 1, 1, 1]], // Straight Block
@@ -89,7 +97,6 @@ function increaseScore(linesCleared) {
 }
 
 // Function to draw the game board
-// Function to draw the game board
 function drawBoard() {
   const gameBoard = document.getElementById("game-board");
   if (gameBoard === null) {
@@ -103,8 +110,10 @@ function drawBoard() {
       if (cell) {
         const block = document.createElement("div");
         block.className = `block block-${COLORS[cell - 1]}`;
-        block.style.top = `${rowIndex * 20}px`;
-        block.style.left = `${colIndex * 20}px`;
+        block.style.top = `${rowIndex * BLOCK_SIZE}px`;
+        block.style.left = `${colIndex * BLOCK_SIZE}px`;
+        block.style.width = `${BLOCK_SIZE}px`; // Set the block width
+        block.style.height = `${BLOCK_SIZE}px`; // Set the block height
         gameBoard.appendChild(block);
       }
     });
@@ -115,8 +124,12 @@ function drawBoard() {
       if (cell) {
         const block = document.createElement("div");
         block.className = `block block-${currentBlock.color}`;
-        block.style.top = `${(rowIndex + currentBlock.row) * 20}px`;
-        block.style.left = `${(colIndex + currentBlock.col) * 20}px`;
+        block.style.top = `${(rowIndex + currentBlock.row) * BLOCK_SIZE
+          }px`;
+        block.style.left = `${(colIndex + currentBlock.col) * BLOCK_SIZE
+          }px`;
+        block.style.width = `${BLOCK_SIZE}px`; // Set the block width
+        block.style.height = `${BLOCK_SIZE}px`; // Set the block height
         gameBoard.appendChild(block);
       }
     });
@@ -136,8 +149,10 @@ function drawBoard() {
         const block = document.createElement("div");
         block.className = `block block-${COLORS[board[rowIndex][colIndex] - 1]
           }`;
-        block.style.top = `${rowIndex * 20}px`;
-        block.style.left = `${colIndex * 20}px`;
+        block.style.top = `${rowIndex * BLOCK_SIZE}px`;
+        block.style.left = `${colIndex * BLOCK_SIZE}px`;
+        block.style.width = `${BLOCK_SIZE}px`; // Set the block width
+        block.style.height = `${BLOCK_SIZE}px`; // Set the block height
         block.style.opacity = "0.5";
         gameBoard.appendChild(block);
       }
@@ -286,6 +301,7 @@ function startGame() {
 
 // Function to handle keydown events
 function handleKeyDown(event) {
+  event.preventDefault();
   switch (event.key) {
     case "ArrowLeft":
       moveLeft();
@@ -299,7 +315,7 @@ function handleKeyDown(event) {
     case "ArrowUp":
       rotateBlock();
       break;
-    case "z":
+    case " ":
       hardDrop();
       break;
   }
@@ -324,7 +340,7 @@ function endGame() {
     body: JSON.stringify({
       userid: storedUserId,
       gameid: storedGameId,
-      score:highscore,
+      score: highscore,
     }),
   })
     .then((response) => {
@@ -354,6 +370,7 @@ function endGame() {
       console.log("Error status:", error.status);
       console.log("Error message:", error.message);
     });
+    localStorage.setItem("gameEnd", "1")
   retrieveHighscore();
   score = 0;
 }
@@ -361,12 +378,14 @@ function endGame() {
 // Wait for the DOM to fully load
 document.addEventListener("DOMContentLoaded", function () {
   // Access the start button and add event listener
+
   retrieveHighscore();
   var startButton = document.getElementById("start-button");
   startButton.addEventListener("click", function () {
     clearInterval(intervalId);
     startGame();
   });
+
   var resetButton = document.getElementById("reset-button");
   resetButton.addEventListener("click", function () {
     resetHighscore();
@@ -376,14 +395,25 @@ document.addEventListener("DOMContentLoaded", function () {
 function retrieveHighscore() {
   const storedUserId = localStorage.getItem("userid");
   const storedGameId = localStorage.getItem("gameid");
+
+  const storedGameEnd = localStorage.getItem("gameEnd");
   const userid = parseInt(storedUserId);
   const gameid = parseInt(storedGameId);
 
-  if (isNaN(userid)) {
-    alert("To save your Score user has to log in");
+  const gameEnd = parseInt(storedGameEnd);
+
+  if (isNaN(userid) && !isNaN(gameEnd)) {
+    alert("To Update your HighScore user has to log in");
+    localStorage.removeItem("gameEnd");
+    
+    return;
+  } else if (isNaN(userid) && isNaN(gameEnd)) {
+    alert("To Retrive your Score user has to log in");
+
     return;
   }
-  if (isNaN(userid)) {
+
+  if (isNaN(gameid)) {
     alert("Please go back to the home page ");
     return;
   }
@@ -399,10 +429,7 @@ function retrieveHighscore() {
       return response.json();
     })
     .then((data) => {
-
       if (data.success) {
-
-
         // Update the high score element in the HTML
 
         const highscoreValueElement =
@@ -420,8 +447,6 @@ function retrieveHighscore() {
     });
 }
 
-
-
 function resetHighscore() {
   const storedUserId = localStorage.getItem("userid");
   const storedGameId = localStorage.getItem("gameid");
@@ -429,7 +454,6 @@ function resetHighscore() {
   const gameid = parseInt(storedGameId);
 
   if (isNaN(userid) || isNaN(gameid)) {
-    
     return;
   }
 
@@ -448,9 +472,9 @@ function resetHighscore() {
     .then((data) => {
       console.log(data);
       if (data != null && data != undefined) {
-        
         // Update the high score element in the HTML
-        const highscoreValueElement = document.getElementById("highscore-value");
+        const highscoreValueElement =
+          document.getElementById("highscore-value");
 
         highscoreValueElement.textContent = data.highscore;
       } else {
@@ -464,7 +488,3 @@ function resetHighscore() {
       console.log("Error message:", error.message);
     });
 }
-
-
-
-
