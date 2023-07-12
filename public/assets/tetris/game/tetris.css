@@ -16,7 +16,7 @@ body::before {
     margin: 0px;
     width: 100%;
     height: 100%;
-    background-image: url("img/tetris_backGround.png");
+    background-image: url("../img/tetris_backGround.png");
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -65,7 +65,7 @@ h1 {
 }
 
 .buttons {
-    margin-top: 290px;
+    margin-top: 270px;
     display: flex;
     flex-direction: column;
 }
