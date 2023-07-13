@@ -385,6 +385,11 @@ document.addEventListener("DOMContentLoaded", function () {
     clearInterval(intervalId);
     startGame();
   });
+  var startButton1 = document.getElementById("start-button1");
+  startButton1.addEventListener("click", function () {
+    clearInterval(intervalId);
+    startGame();
+  });
 
   var resetButton = document.getElementById("reset-button");
   resetButton.addEventListener("click", function () {
