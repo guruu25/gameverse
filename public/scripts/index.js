@@ -8,7 +8,7 @@ function selectGame(gameid) {
     } else if (gameid == 3) {
         window.location.href = '/assets/space-invaders/index.html';
     } else if (gameid == 4) {
-        window.location.href = '/assets/tetris/tetrisHomePage.html';
+        window.location.href = '/assets/tetris/homepage/tetrisHomePage.html';
     } else if (gameid == 5) {
         window.location.href = '/assets/planet-defense/homepage.html';
     }else if (gameid == 6) {
