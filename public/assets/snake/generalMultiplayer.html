@@ -28,38 +28,65 @@
     <link rel="stylesheet" href="./css/style.css" />
   </head>
   <body style="margin: 0px">
-    <h1>Multiplayer Snake Game</h1>
-    <h2>Create or Join a Room</h2>
-    <form id="create-room-form">
-      <label for="room-type">Room Type:</label>
-      <select id="room-type" name="room-type">
-        <option value="public">Public</option>
-        <option value="private">Private</option></select
-      ><br /><br />
-      <input type="submit" value="Create Room" />
-    </form>
-    <br /><br />
-    <form id="join-room-form">
-      <label for="room-code">Room Code:</label>
-      <input type="text" id="room-code" name="room-code" /><br /><br />
-      <input type="submit" value="Join Room" />
-    </form>
-    <br /><br />
-    <button id="play-button">Play</button>
+    <h1 id="title">Multiplayer Snake Game</h1>
+    <div class="box" style="justify-content: none" id="box">
+      <!-- Create Room Page -->
+      <div id="roomForm">
+        <form id="create-room-form">
+          <label style="color: aliceblue" for="room-type">Room Type:</label>
+          <select id="room-type" name="room-type">
+            <option value="public">Public</option>
+            <option value="private">Private</option>
+          </select>
+          <div class="submit-button" style="--clr: #39ff14">
+            <input type="submit" value="Create Room" />
+            <span></span>
+            <i></i>
+          </div>
+        </form>
+        <br /><br /><br />
+        <form id="join-room-form">
+          <label class="room-code" style="color: aliceblue" for="room-code"
+            >Room Code:</label
+          >
+          <input type="text" id="room-code" name="room-code" />
+          <div class="submit-button" style="--clr: #ff44cc">
+            <input type="submit" value="Join Room" />
+            <span></span>
+            <i></i>
+          </div>
+        </form>
+        <br /><br /><br />
+        <button id="play-button" style="--clr: #0ff0fc">
+          <span>Join random room</span><i></i>
+        </button>
+      </div>
 
-    <!-- Waiting lobby -->
-    <div id="waiting-lobby" style="display: none">
-      <h2>Waiting Lobby</h2>
-      <br />
-      <!-- Add a start button here -->
-      <button id="start-button" style="display: none">Start Game</button
-      ><br /><br />
+      <!-- Waiting lobby -->
+      <div id="waiting-lobby" style="display: none">
+        <h1
+          style="
+            color: aliceblue;
+            padding: 20px;
+            font-family: 'Tektur', cursive;
+          "
+        >
+          Waiting Lobby
+        </h1>
+        <p class="room-code" style="color: aliceblue">
+          Room Code:
+          <span
+            style="font-family: 'VT323', monospace"
+            id="lobby-room-code"
+          ></span>
+        </p>
 
-      <button id="get-public-rooms-button">Get Public Rooms</button>
-      <ul id="public-room-list"></ul>
-
-      <p>Room Code: <span id="lobby-room-code"></span></p>
-      <ul id="player-list"></ul>
+        <ul style="color: aliceblue" id="player-list"></ul>
+        <div class="button-group">
+          <button id="leave-room-button">Leave Room</button>
+          <button id="start-button" style="display: none">Start Game</button>
+        </div>
+      </div>
     </div>
 
     <!-- Add your socket.io and game logic scripts here -->
