@@ -112,8 +112,6 @@ io.on('connection', (socket) => {
         }
     });
 
-
-
     // Handle 'play' events
     socket.on('play', () => {
         console.log("Handling play")
@@ -152,7 +150,7 @@ io.on('connection', (socket) => {
             food: { x: 0, y: 0 },
             players: {},
             powerUps: [],
-            timeRemaining: 1 * 60 // 20 minutes in seconds
+            timeRemaining: 0.3 * 60 // 20 minutes in seconds
         };
 
         // Start the countdown timer
@@ -251,6 +249,13 @@ function startGameLoop(roomCode) {
                 if (newInterval !== currentInterval) {
                     clearInterval(intervalId);
                     intervalId = setInterval(() => {
+                        // Check if the game is over
+                        if (rooms[roomCode].gameState.gameOver) {
+                            // Stop the game loop if the game is over
+                            clearInterval(intervalId);
+                            return;
+                        }
+
                         // Update the game state for the specified player
                         updateGameState(roomCode, playerId);
 
@@ -262,7 +267,6 @@ function startGameLoop(roomCode) {
             }
         };
 
-
         updateInterval();
 
         // Periodically check for changes to the player's isSpeedingUp flag
@@ -271,6 +275,13 @@ function startGameLoop(roomCode) {
 }
 
 function updateGameState(roomCode, playerId) {
+
+    if (rooms[roomCode].gameState.gameOver) {
+        // Don't update the game state if the game is over
+        return;
+    }
+
+
     const player = rooms[roomCode].gameState.players[playerId];
     if (player) {
         // Check if the player is stunned
@@ -374,6 +385,38 @@ function checkForWinner(roomCode) {
         // Emit a 'game won' event to the last remaining player
         io.to(rooms[roomCode].players[0]).emit('game won');
     }
+}
+
+function endGame(roomCode) {
+
+    // Set the gameOver flag in the room's game state
+    rooms[roomCode].gameState.gameOver = true;
+
+    // Stop the game loop
+    clearInterval(rooms[roomCode].gameLoopIntervalId);
+
+    // Emit a 'times up' event to all clients in the room
+    io.to(roomCode).emit('times up');
+
+    // Prepare the leaderboard data
+    const leaderboardData = {
+        players: []
+    };
+    let playerNumber = 1;
+    for (const playerId in rooms[roomCode].gameState.players) {
+        const player = rooms[roomCode].gameState.players[playerId];
+        leaderboardData.players.push({
+            name: `Player ${playerNumber}`,
+            score: player.score
+        });
+        playerNumber++;
+    }
+    console.log("leaderboard ", leaderboardData)
+    // Sort the players by score in descending order
+    leaderboardData.players.sort((a, b) => b.score - a.score);
+
+    // Emit a 'leaderboard' event to all clients in the room
+    io.to(roomCode).emit('leaderboard', leaderboardData);
 }
 
 // Helper function to check if a given position is on any player's snake
