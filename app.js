@@ -151,8 +151,28 @@ io.on('connection', (socket) => {
         rooms[roomCode].gameState = {
             food: { x: 0, y: 0 },
             players: {},
-            powerUps: []
+            powerUps: [],
+            timeRemaining: 1 * 60 // 20 minutes in seconds
         };
+
+        // Start the countdown timer
+        const timerId = setInterval(() => {
+            // Decrement the remaining time
+            rooms[roomCode].gameState.timeRemaining--;
+
+            // Broadcast the updated time remaining to all clients in the room
+            io.to(roomCode).emit('time remaining', { timeRemaining: rooms[roomCode].gameState.timeRemaining });
+
+            // Check if the time has run out
+            if (rooms[roomCode].gameState.timeRemaining === 0) {
+                // Stop the countdown timer
+                clearInterval(timerId);
+
+                // End the game
+                endGame(roomCode);
+            }
+        }, 1000); // Update the timer every second
+
 
         // Initialize the game state for each player
         let i = 0;
@@ -334,7 +354,6 @@ function updateGameState(roomCode, playerId) {
     }
 }
 
-
 function handleGameOver(roomCode, playerId) {
     // Remove the player from the room
     rooms[roomCode].players = rooms[roomCode].players.filter((id) => id !== playerId);
@@ -342,9 +361,19 @@ function handleGameOver(roomCode, playerId) {
     // Remove the player's state from the game state
     delete rooms[roomCode].gameState.players[playerId];
 
-
     // Emit a 'game over' event to the specified client
-    io.to(playerId).emit('game over');
+    io.to(playerId).emit('game over', true);
+
+    checkForWinner(roomCode)
+}
+
+function checkForWinner(roomCode) {
+    // Check if there is only one player left in the room
+    if (rooms[roomCode].players.length === 1) {
+        console.log(`Emitting game won event to player ${rooms[roomCode].players[0]}`);
+        // Emit a 'game won' event to the last remaining player
+        io.to(rooms[roomCode].players[0]).emit('game won');
+    }
 }
 
 // Helper function to check if a given position is on any player's snake
