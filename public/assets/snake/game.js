@@ -7,6 +7,15 @@ const playButton = document.querySelector('#play-button');
 playButton.addEventListener('click', () => {
     // Emit a 'play' event to the server
     socket.emit('play');
+
+    // Hide the create/join room forms and play button
+    roomPage.style.display = 'none';
+    joinRoomForm.style.display = 'none';
+    playButton.style.display = 'none';
+
+    // Show the waiting lobby
+    const waitingLobby = document.querySelector('#waiting-lobby');
+    waitingLobby.style.display = 'block'
 });
 
 // Create room form
@@ -39,10 +48,15 @@ joinRoomForm.addEventListener('submit', (event) => {
     // Get the entered room code
     const roomCode = joinRoomForm.querySelector('#room-code').value;
 
+    if (!roomCode) {
+        return;
+    }
+
     // Emit a 'join room' event to the server
     socket.emit('join room', { roomCode });
 
     // Hide the create/join room forms and play button
+    title.style.display = 'none';
     roomPage.style.display = 'none';
     joinRoomForm.style.display = 'none';
     playButton.style.display = 'none';
@@ -85,33 +99,28 @@ socket.on('room joined', (data) => {
     roomCode = data.roomCode;
 });
 
-socket.on('player left', (playerId) => {
-    // Find the index of the player in the data.players array
-    const playerIndex = data.players.indexOf(playerId);
-
-    // Remove the player from the data.players array
-    if (playerIndex !== -1) {
-        data.players.splice(playerIndex, 1);
-    }
-
-    // Update the player list display
-    updatePlayerList();
-});
-
-
-function updatePlayerList() {
+// Handle 'update player list' events from the server
+socket.on('update player list', (data) => {
+    // Update the player list in the waiting lobby
     const playerList = document.querySelector('#player-list');
     playerList.innerHTML = '';
     for (let i = 0; i < data.players.length; i++) {
         const playerItem = document.createElement('li');
-        playerItem.textContent = `${data.players[i].name} - ${data.players[i].score}`;
-        if (data.players[i].id === socket.id) { // Check if the current player is the user
+        playerItem.textContent = `Player ${i + 1}`;
+        if (data.players[i] === socket.id) { // Check if the current player is the user
             playerItem.classList.add('user'); // Add the .user class to the li element
         }
         playerList.appendChild(playerItem);
     }
-}
 
+    // Show or hide the start button based on whether or not the client is now the host of the room and whether or not there are enough players to start the game
+    const startButton = document.querySelector('#start-button');
+    if (socket.id === data.isHost && data.players.length > 1) { // Check if the socket.id of the client is equal to the isHost property received from the server and if there are more than one players in the room
+        startButton.style.display = 'block';
+    } else {
+        startButton.style.display = 'none';
+    }
+});
 
 
 // for start game
@@ -125,7 +134,7 @@ const leaveRoomButton = document.querySelector('#leave-room-button');
 leaveRoomButton.addEventListener('click', () => {
     // Emit a 'leave room' event to the server
     socket.emit('leave room');
-
+    title.style.display = 'block';
     // Hide the waiting lobby
     const waitingLobby = document.querySelector('#waiting-lobby');
     waitingLobby.style.display = 'none';

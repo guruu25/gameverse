@@ -61,7 +61,6 @@ io.on('connection', (socket) => {
         }
     });
 
-
     // Handle 'join room' events
     socket.on('join room', (data) => {
         console.log("handling join room")
@@ -86,6 +85,31 @@ io.on('connection', (socket) => {
             players: rooms[roomCode].players,
             isHost: rooms[roomCode].host // Pass the host property of the room data instead of checking if the current client is the host
         });
+    });
+
+    // When a user leaves a room
+    socket.on('leave room', () => {
+        // Find the room the user is currently in
+        const roomCode = Object.keys(rooms).find(code => rooms[code].players.includes(socket.id));
+        const room = rooms[roomCode];
+        if (room) {
+            // Remove the user from the room's player list
+            room.players = room.players.filter(player => player !== socket.id);
+
+            // Check if the user leaving is the host
+            if (socket.id === room.host) {
+                // Assign a new host from among the remaining players
+                if (room.players.length > 0) {
+                    room.host = room.players[0];
+                } else {
+                    // If there are no remaining players, delete the room
+                    delete rooms[roomCode];
+                }
+            }
+
+            // Update the player list and host for all remaining players in the room
+            io.to(roomCode).emit('update player list', { players: room.players, isHost: room.host });
+        }
     });
 
 
@@ -437,7 +461,7 @@ app.use('/api/snakeShop', snakeShopRounter);
 app.use('/api/highscore', recordsRouter);
 app.use('/api/records', scoresRouter);
 
- 
+
 
 app.use('/api/update', usersRouter);
 // POST /api/register
