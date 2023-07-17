@@ -47,22 +47,65 @@ function runSnakeGame(socket, roomCode) {
     currentDirection = data.players[socket.id].direction;
   });
 
-  socket.on('game over', () => {
-    displayGameOver();
-
-    socket.disconnect();
-
-    resetBtn.style.display = "block";
-
-    resetBtn.addEventListener("click", () => location.reload());
-
+  socket.on('game over', (isGameOverForPlayer) => {
+    if (isGameOverForPlayer) {
+      displayGameOver();
+      socket.disconnect();
+      resetBtn.style.display = "block";
+      resetBtn.addEventListener("click", () => location.reload());
+    }
   });
+
+  socket.on('time remaining', (data) => {
+    const minutes = Math.floor(data.timeRemaining / 60);
+    const seconds = data.timeRemaining % 60;
+    document.querySelector('#time').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+  });
+
+  // Client-side code
+  socket.on('game won', () => {
+    console.log('Received game won event');
+    displayWinner();
+  });
+
+  socket.on('times up', () => {
+    displayTimesUp();
+
+    // Handle 'leaderboard' events from the server
+    socket.on('leaderboard', (data) => {
+
+      console.log('Received leaderboard event with data:', data);
+      // Add a delay before displaying the leaderboard
+      setTimeout(() => {
+        displayLeaderboard();
+      }, 3000); // 3 seconds delay
+    });
+  });
+
+  // Client-side code
+  function displayWinner() {
+    socket.disconnect();
+    console.log('Displaying winner');
+    display.font = "50px MV Boli";
+    display.fillStyle = "black";
+    display.textAlign = "center";
+    display.fillText("You are the winner!", gameBoardWidth / 2, gameBoardHeight / 2);
+  }
 
   function displayGameOver() {
     display.font = "50px MV Boli";
     display.fillStyle = "black";
     display.textAlign = "center";
     display.fillText("GAME OVER!", gameBoardWidth / 2, gameBoardHeight / 2);
+  }
+
+  function displayTimesUp() {
+    socket.disconnect();
+    console.log('Displaying times up');
+    display.font = "50px MV Boli";
+    display.fillStyle = "black";
+    display.textAlign = "center";
+    display.fillText("Times Up!", gameBoardWidth / 2, gameBoardHeight / 2);
   }
 
   function clearBoard() {
