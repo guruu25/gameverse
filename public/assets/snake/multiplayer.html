@@ -97,64 +97,6 @@
           <button id="start-button" style="display: none">Start Game</button>
         </div>
       </div>
-
-      <div id="friends-list">
-        x
-        <div class="friends-navbar">
-          <ul>
-            <li id="friends-tab" class="active">
-              <i class="fas fa-users"></i>
-            </li>
-            <li id="search-tab"><i class="fas fa-search"></i></li>
-            <li id="sent-requests-tab"><i class="fas fa-paper-plane"></i></li>
-            <li id="received-requests-tab"><i class="fas fa-envelope"></i></li>
-            <li id="chat-tab"><i class="fas fa-comment-alt"></i></li>
-          </ul>
-        </div>
-
-        <div class="friends-content">
-          <div class="friends-tab active">
-            <h2 style="color: aliceblue">Friends</h2>
-            <ul id="friends-requests-list">
-              <!-- List of sent requests -->
-            </ul>
-          </div>
-          <div class="search-tab">
-            <div class="search-container">
-              <h2 style="color: aliceblue">Search Friend</h2>
-              <input
-                type="text"
-                id="search-input"
-                placeholder="Enter username"
-                style="width: 80%; margin-bottom: 5px"
-              />
-              <button id="search-button">🔍</button>
-            </div>
-            <div id="search-results"></div>
-          </div>
-          <div class="sent-requests-tab">
-            <h2 style="color: aliceblue">Sent Requests</h2>
-            <ul id="sent-requests-list">
-              <!-- List of sent requests -->
-            </ul>
-          </div>
-          <div class="received-requests-tab">
-            <h2 style="color: aliceblue">Received Requests</h2>
-            <ul id="received-requests-list">
-              <!-- List of received requests -->
-            </ul>
-          </div>
-          <div class="chat-tab">
-            <h2 style="color: aliceblue">Chat</h2>
-            <ul id="chat-list">
-              <!-- List of chatlist -->
-            </ul>
-          </div>
-        </div>
-        <script src="homepage.js"></script>
-        <script src="friendsList.js"></script>
-      </div>
-
       <!-- Add your socket.io and game logic scripts here -->
       <script src="https://cdn.socket.io/4.4.1/socket.io.min.js"></script>
       <script src="game.js"></script>
