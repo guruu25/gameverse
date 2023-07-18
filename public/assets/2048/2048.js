@@ -56,7 +56,9 @@ function updateTile(tile, num) {
   }
 }
 
-document.addEventListener("keyup", (e) => {
+document.addEventListener("keydown", (e) => {
+  e.preventDefault(); // Prevent default behavior (scrolling)
+
   if (e.code == "ArrowLeft") {
     slideLeft();
     spawnTile();
@@ -73,6 +75,7 @@ document.addEventListener("keyup", (e) => {
   updateScore();
   gameover();
 });
+
 
 function filterZero(row) {
   return row.filter((num) => num != 0); //create new array of all nums != 0
@@ -271,6 +274,9 @@ function gameover() {
     clearInterval(timer);
     timer = null;
 
+    // Save the highscore
+    saveHighscore(score);
+
     // Show the game over popup
     showGameOverPopup();
   }
@@ -301,10 +307,73 @@ function resetGame() {
 }
 
 function goToHomepage() {
-  // Redirect to the homepage
-  window.location.href = "../../main.html";
   alert("Redirecting to the homepage...");
-}
-  function goToSettings() {
-    window.location.href = "settings.html";
+  if (localStorage.getItem("userid")) {
+    // Redirect to the logged-in user's homepage
+    window.location.href = "../../pages/index.html";
+  } else {
+    // Redirect to the default homepage for users who are not logged in
+    window.location.href = "../../main.html";
   }
+}
+
+  function goToSettings() {
+    window.location.href = "../../pages/settings.html";
+  }
+
+  //logout
+  function logout() {
+    // Clear the userid from local storage or perform any other logout actions
+    localStorage.removeItem("userid");
+
+    // Redirect to the login page or any other desired location
+    window.location.href = "../../pages/login.html";
+  }
+
+
+  // Function to handle the "View Leaderboard" button click
+function viewLeaderboard() {
+  // Add your logic here to display the leaderboard
+  console.log("View Leaderboard button clicked");
+}
+
+// Function to handle the "Personal Scores" button click
+function viewPersonalScores() {
+  // Add your logic here to display the personal scores
+  console.log("Personal Scores button clicked");
+}
+
+// Add event listeners to the buttons
+document.getElementById("view-leaderboard-btn").addEventListener("click", viewLeaderboard);
+document.getElementById("personal-scores-btn").addEventListener("click", viewPersonalScores);
+
+
+//save highscore
+function saveHighscore(score, duration, gameid) {
+  const userid = localStorage.getItem("userid");
+
+  // Make a POST request to the server to insert a new highscore for the user
+  fetch("/api/highscore/insert", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      userid: userid,
+      gameid: gameid,
+      score: score,
+      duration: duration,
+    }),
+  })
+    .then((response) => response.json())
+    .then((data) => {
+      if (data.success) {
+        console.log("Highscore saved successfully.");
+      } else {
+        console.error("Failed to save highscore:", data.message);
+      }
+    })
+    .catch((error) => {
+      console.error("Error saving highscore:", error);
+    });
+}

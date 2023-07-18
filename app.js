@@ -518,11 +518,18 @@ http.listen(4000, () => {
 });
 
 app.use(express.json()); // to process JSON in request body
-app.use(express.static('public'));
+app.use(express.static("public"));
 
 app.use('/api/friends', friendsRouter);
 app.use('/api/user', friendsRouter);
 app.use('/api/messages', chatRouter);
+
+
+//linking to records
+//choi loon said that this is just a route to the router when using the router it would add things like /:userid/:gamerid making this the link
+
+app.use("/api/highscore", recordsRouter);
+
 app.use('/api/snakeShop', snakeShopRounter);
 
 
@@ -537,18 +544,19 @@ app.use('/api/records', scoresRouter);
 
 app.use('/api/update', usersRouter);
 // POST /api/register
-app.use('/api/register', usersRouter); // for registering
-app.use('/', usersRouter); // for delete
-app.use('/api/login', usersRouter); // for login
+app.use("/api/register", usersRouter); // for registering
+app.use("/", usersRouter); // for delete
+app.use("/api/login", usersRouter); // for login
 
-app.use('/api/register', usersRouter);
-app.use('/api/delete', usersRouter);
-app.use('/api/login', usersRouter);
-app.use('/api/profile', usersRouter);
-app.use('/api/update', usersRouter);
+app.use("/api/register", usersRouter);
+app.use("/api/delete", usersRouter);
+app.use("/api/login", usersRouter);
+app.use("/api/profile", usersRouter);
+app.use("/api/update", usersRouter);
 
+app.use("/api/users", usersRouter);
 
-app.use('/api/users', usersRouter);
+app.use("/api/settings", settingsRouter);
 
 
 app.use('/api/settings', settingsRouter)
@@ -559,16 +567,19 @@ app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, '/public/main.html'));
 });
 
-
 app.use((req, res, next) =>
-    next(createHttpError(404, `Resource ${req.method} ${req.originalUrl} Not Found`))
+  next(
+    createHttpError(404, `Resource ${req.method} ${req.originalUrl} Not Found`)
+  )
 );
 
 // Error handler
 // eslint-disable-next-line no-unused-vars
 app.use(function (err, req, res, next) {
-    console.log(err)
-    return res.status(err.status || 500).json({ error: err.message || 'Unknown Server Error!' });
+  console.log(err);
+  return res
+    .status(err.status || 500)
+    .json({ error: err.message || "Unknown Server Error!" });
 });
 
 module.exports = app;
