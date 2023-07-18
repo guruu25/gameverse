@@ -225,7 +225,13 @@ function displayGameOver() {
     display.fillText("GAME OVER!", gameBoardWidth / 2, gameBoardHeight / 2)
     run = false;
 
-    insertsScore(score);
+    try {
+        insertsScore(score);
+    }
+    catch (error) {
+        console.log(error);
+        return;
+    }
 }
 
 
@@ -241,6 +247,7 @@ function insertsScore(score) {
         },
         body: JSON.stringify({
             score: score,
+            userId: userId
         })
     })
         .then((response) => response.json())
