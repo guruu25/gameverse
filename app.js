@@ -158,6 +158,7 @@ app.use('/api/messages', chatRouter);
 app.use("/api/highscore", recordsRouter);
 
 
+
 //linking to records 
 //choi loon said that this is just a route to the router when using the router it would add things like /:userid/:gamerid making this the link 
 
