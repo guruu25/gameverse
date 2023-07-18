@@ -1,13 +1,16 @@
-const express = require('express');
+const express = require("express");
+const createHttpError = require("http-errors");
 const router = express.Router();
-const recordsModel = require('../models/2048records');
+const gamerecords = require("../models/2048records.js");
+const bodyParser = require("body-parser");
+router.use(bodyParser.json());
 
 // Endpoint to insert a new highscore for a user
 router.post('/insert', (req, res) => {
   const { userid, gameid, score, duration } = req.body;
 
   recordsModel
-    .createNewScore(userid, gameid, score, duration)
+    gamerecords.createNewScore(userid, gameid, score, duration) // Corrected function name
     .then((result) => {
       res.json(result);
     })
@@ -21,7 +24,7 @@ router.get('/highscore/:userid/:gameid', (req, res) => {
   const { userid, gameid } = req.params;
 
   recordsModel
-    .getHighscore(userid, gameid)
+    gamerecords.getHighscore(userid, gameid)
     .then((highscore) => {
       res.json({ highscore });
     })
@@ -35,7 +38,7 @@ router.get('/highscores/:userid', (req, res) => {
   const { userid } = req.params;
 
   recordsModel
-    .getAllHighscores(userid)
+    gamerecords.getAllHighscores(userid) // Corrected function name
     .then((highscores) => {
       res.json(highscores);
     })
@@ -49,7 +52,7 @@ router.post('/reset/:userid', (req, res) => {
   const { userid } = req.params;
 
   recordsModel
-    .resetHighscores(userid)
+    gamerecords.resetHighscores(userid) // Corrected function name
     .then((result) => {
       res.json(result);
     })
@@ -63,7 +66,7 @@ router.get('/leaderboard/:gameid', (req, res) => {
   const { gameid } = req.params;
 
   recordsModel
-    .getLeaderboard(gameid)
+    gamerecords.getLeaderboard(gameid)
     .then((leaderboard) => {
       res.json(leaderboard);
     })

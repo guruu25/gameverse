@@ -31,10 +31,10 @@ function displayLeaderboard() {
 
 function displayPersonalScore() {
   // Get the user ID from storage
-  const userId = localStorage.getItem("userid");
+  const userid = localStorage.getItem("userid");
 
   // Make the API request to retrieve the personal score
-  fetch(`/api/2048records/personal-score/${userId}`)
+  fetch(`/api/2048records/personal-score/${userid}`)
     .then((response) => response.json())
     .then((personalScore) => {
       const personalScoreContainer = document.getElementById("personalScore");
@@ -51,10 +51,10 @@ function displayPersonalScore() {
 
 function deletePersonalScore() {
   // Get the user ID from storage
-  const userId = localStorage.getItem("userid");
+  const userid = localStorage.getItem("userid");
 
   // Make the API request to delete the personal score
-  fetch(`/api/2048records/delete-score/${userId}`, {
+  fetch(`/api/2048records/delete-score/${userid}`, {
     method: "DELETE",
   })
     .then((response) => response.json())

@@ -274,6 +274,9 @@ function gameover() {
     clearInterval(timer);
     timer = null;
 
+    // Save the highscore
+    saveHighscore(score);
+
     // Show the game over popup
     showGameOverPopup();
   }
@@ -343,3 +346,34 @@ function viewPersonalScores() {
 // Add event listeners to the buttons
 document.getElementById("view-leaderboard-btn").addEventListener("click", viewLeaderboard);
 document.getElementById("personal-scores-btn").addEventListener("click", viewPersonalScores);
+
+
+//save highscore
+function saveHighscore(score, duration, gameid) {
+  const userid = localStorage.getItem("userid");
+
+  // Make a POST request to the server to insert a new highscore for the user
+  fetch("/api/highscore/insert", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      userid: userid,
+      gameid: gameid,
+      score: score,
+      duration: duration,
+    }),
+  })
+    .then((response) => response.json())
+    .then((data) => {
+      if (data.success) {
+        console.log("Highscore saved successfully.");
+      } else {
+        console.error("Failed to save highscore:", data.message);
+      }
+    })
+    .catch((error) => {
+      console.error("Error saving highscore:", error);
+    });
+}
