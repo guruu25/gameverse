@@ -13,3 +13,7 @@ td.mine {
     background-color: red;
     color: white;
 }
+
+td.flagged {
+    background-color: yellow;
+}

@@ -295,9 +295,6 @@
     background-color: #0069d9;
 }
 
-
-
-
 .request-lists {
     display: flex;
     flex-direction: column;
@@ -461,4 +458,379 @@ table {
     padding: 8px;
     align-self: flex-start;
     background-color: #085804;
+}
+
+
+#create-room-form {
+    display: flex;
+    align-items: center;
+}
+
+#create-room-form label {
+    margin-right: 10px;
+}
+
+#create-room-form select {
+    margin-right: 20px;
+}
+
+
+
+#player-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+select {
+    display: block;
+    position: relative;
+    cursor: pointer;
+    padding: 8px;
+    background: #ff6a00;
+    color: #ffffff;
+    font-weight: bold;
+    text-transform: uppercase;
+    border: none;
+    outline: none;
+    appearance: none;
+    border-radius: 8px;
+}
+
+select:hover {
+    background: #eea811;
+}
+
+select option {
+    padding: 12px;
+    background: #413a3a;
+}
+
+label[for="room-type"] {
+    font-family: 'VT323', monospace;
+    font-size: 30px;
+}
+
+.room-code {
+    font-family: 'VT323', monospace;
+    font-size: 30px;
+}
+
+.submit-button {
+    position: relative;
+    display: inline-block;
+}
+
+.submit-button input[type="submit"] {
+    background: #292323;
+    color: #fff;
+    text-decoration: none;
+    text-transform: uppercase;
+    border: none;
+    letter-spacing: 0.1rem;
+    font-size: 1rem;
+    padding: 10px;
+    transition: 0.2s;
+    border: 1px solid darkgray;
+
+}
+
+.submit-button:hover input[type="submit"] {
+    letter-spacing: 0.2rem;
+    padding: 12px;
+    border: 2px solid var(--clr);
+}
+
+.submit-button::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    background: #272822;
+}
+
+.submit-button span {
+    position: absolute;
+    inset: 0;
+}
+
+.submit-button i {
+    position: absolute;
+    inset: 0;
+}
+
+.submit-button i::before {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 2px;
+    left: 80%;
+    top: -2px;
+    border: 2px solid var(--clr);
+    background: #272822;
+    transition: .2s;
+}
+
+.submit-button:hover i::before {
+    border: 2px solid var(--clr);
+    width: 15px;
+    left: 20%;
+    animation: move .3s infinite;
+}
+
+.submit-button i::after {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 2px;
+    left: 20%;
+    bottom: -2px;
+    border: 2px solid var(--clr);
+    background: #272822;
+    transition: .2s;
+}
+
+.submit-button:hover i::after {
+    width: 15px;
+    left: 80%;
+    animation: move .3s infinite;
+}
+
+.submit-button input[type="submit"] {
+    position: relative;
+    z-index: 1;
+}
+
+.submit-button:hover input[type="submit"] {
+    color: #fff;
+}
+
+.submit-button .line {
+    position: absolute;
+    width: 10px;
+    height: 2px;
+    border: 2px solid var(--clr);
+    background: #272822;
+    transition: .2s;
+}
+
+.submit-button .line-top {
+    left: 80%;
+    top: -2px;
+}
+
+.submit-button:hover .line-top {
+    width: 15px;
+    left: 20%;
+}
+
+.submit-button .line-bottom {
+    left: 20%;
+    bottom: -2px;
+}
+
+.submit-button:hover .line-bottom {
+    width: 15px;
+    left: 80%;
+}
+
+#play-button {
+    position: relative;
+    background: #444;
+    color: #fff;
+    text-decoration: none;
+    text-transform: uppercase;
+    border: none;
+    letter-spacing: 0.1rem;
+    font-size: 1rem;
+    padding: 1rem 3rem;
+    transition: 0.2s;
+}
+
+#play-button:hover {
+    letter-spacing: 0.2rem;
+    padding: 1.1rem 3.1rem;
+    background: var(--clr);
+}
+
+#play-button::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    background: #272822;
+}
+
+#play-button span {
+    position: relative;
+}
+
+#play-button i {
+    position: absolute;
+    inset: 0;
+}
+
+#play-button i::before {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 2px;
+    left: 80%;
+    top: -2px;
+    border: 2px solid var(--clr);
+    background: #272822;
+    transition: .2s;
+}
+
+#play-button:hover i::before {
+    width: 15px;
+    left: 20%;
+    animation: move .3s infinite;
+}
+
+#play-button i::after {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 2px;
+    left: 20%;
+    bottom: -2px;
+    border: 2px solid var(--clr);
+    background: #272822;
+    transition: .2s;
+}
+
+#play-button:hover i::after {
+    width: 15px;
+    left: 80%;
+    animation: move .3s infinite;
+}
+
+input[type="text"] {
+    width: 110px;
+    background-color: transparent;
+    border: none;
+    border-bottom: 1px solid #fff;
+    color: #fff;
+    padding: 15px;
+    transition: all 0.2s ease-in-out;
+    font-family: 'VT323', monospace;
+    font-size: 25px;
+}
+
+input[type="text"]:focus {
+    outline: none;
+    border-bottom-color: rgb(21, 24, 222);
+}
+
+#title {
+    background-color: #212529;
+    margin: 0px;
+    color: white;
+    padding-top: 30px;
+    text-align: center;
+}
+
+@keyframes glow {
+    0% {
+        text-shadow: 0 0 10px #4CAF50, 0 0 20px #4CAF50, 0 0 30px #4CAF50, 0 0 40px #4CAF50, 0 0 70px #4CAF50, 0 0 80px #4CAF50, 0 0 100px #4CAF50, 0 0 150px #4CAF50;
+    }
+
+    100% {
+        text-shadow: none;
+    }
+}
+
+.player-list li.user {
+    animation: glow ease-in-out infinite alternate;
+    animation-duration: 1s;
+    color: bisque;
+    font-weight: bold;
+}
+
+.player-list {
+    list-style: none;
+    padding: 0;
+    display: flex;
+}
+
+.player-list li {
+    padding: 10px;
+    border-right: 1px solid #ccc;
+}
+
+.player-list li:last-child {
+    border-right: none;
+}
+
+.button-group {
+    display: flex;
+    padding-top: 30px;
+}
+
+.button-group button {
+    border: none;
+    color: white;
+    padding: 7px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 16px;
+    margin: 4px 2px;
+    margin-right: 100px;
+    cursor: pointer;
+}
+
+#leave-room-button {
+    background-color: #c11003;
+
+}
+
+#start-button {
+    background-color: #127816;
+}
+
+.button-group button:hover {
+    animation-name: grow;
+    animation-duration: 1s;
+    animation-iteration-count: infinite;
+}
+
+@keyframes grow {
+    from {
+        transform: scale(1);
+    }
+
+    to {
+        transform: scale(1.1);
+    }
+}
+
+#leave-room-button, #start-button {
+    display: inline-block;
+    transition: all 0.5s ease;
+}
+
+#leave-room-button:hover, #start-button:hover {
+    animation: nudge 0.7s ease-in-out;
+}
+
+@keyframes nudge {
+    0% {
+        transform: translateX(0)
+    }
+
+    30% {
+        transform: translateX(-5px)
+    }
+
+    50% {
+        transform: translateX(5px)
+    }
+
+    70% {
+        transform: translateX(-2px)
+    }
+
+    100% {
+        transform: translateX(0)
+    }
 }

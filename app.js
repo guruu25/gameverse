@@ -61,7 +61,6 @@ io.on('connection', (socket) => {
         }
     });
 
-
     // Handle 'join room' events
     socket.on('join room', (data) => {
         console.log("handling join room")
@@ -88,7 +87,30 @@ io.on('connection', (socket) => {
         });
     });
 
+    // When a user leaves a room
+    socket.on('leave room', () => {
+        // Find the room the user is currently in
+        const roomCode = Object.keys(rooms).find(code => rooms[code].players.includes(socket.id));
+        const room = rooms[roomCode];
+        if (room) {
+            // Remove the user from the room's player list
+            room.players = room.players.filter(player => player !== socket.id);
 
+            // Check if the user leaving is the host
+            if (socket.id === room.host) {
+                // Assign a new host from among the remaining players
+                if (room.players.length > 0) {
+                    room.host = room.players[0];
+                } else {
+                    // If there are no remaining players, delete the room
+                    delete rooms[roomCode];
+                }
+            }
+
+            // Update the player list and host for all remaining players in the room
+            io.to(roomCode).emit('update player list', { players: room.players, isHost: room.host });
+        }
+    });
 
     // Handle 'play' events
     socket.on('play', () => {
@@ -127,8 +149,28 @@ io.on('connection', (socket) => {
         rooms[roomCode].gameState = {
             food: { x: 0, y: 0 },
             players: {},
-            powerUps: []
+            powerUps: [],
+            timeRemaining: 0.3 * 60 // 20 minutes in seconds
         };
+
+        // Start the countdown timer
+        const timerId = setInterval(() => {
+            // Decrement the remaining time
+            rooms[roomCode].gameState.timeRemaining--;
+
+            // Broadcast the updated time remaining to all clients in the room
+            io.to(roomCode).emit('time remaining', { timeRemaining: rooms[roomCode].gameState.timeRemaining });
+
+            // Check if the time has run out
+            if (rooms[roomCode].gameState.timeRemaining === 0) {
+                // Stop the countdown timer
+                clearInterval(timerId);
+
+                // End the game
+                endGame(roomCode);
+            }
+        }, 1000); // Update the timer every second
+
 
         // Initialize the game state for each player
         let i = 0;
@@ -207,6 +249,13 @@ function startGameLoop(roomCode) {
                 if (newInterval !== currentInterval) {
                     clearInterval(intervalId);
                     intervalId = setInterval(() => {
+                        // Check if the game is over
+                        if (rooms[roomCode].gameState.gameOver) {
+                            // Stop the game loop if the game is over
+                            clearInterval(intervalId);
+                            return;
+                        }
+
                         // Update the game state for the specified player
                         updateGameState(roomCode, playerId);
 
@@ -218,7 +267,6 @@ function startGameLoop(roomCode) {
             }
         };
 
-
         updateInterval();
 
         // Periodically check for changes to the player's isSpeedingUp flag
@@ -227,6 +275,13 @@ function startGameLoop(roomCode) {
 }
 
 function updateGameState(roomCode, playerId) {
+
+    if (rooms[roomCode].gameState.gameOver) {
+        // Don't update the game state if the game is over
+        return;
+    }
+
+
     const player = rooms[roomCode].gameState.players[playerId];
     if (player) {
         // Check if the player is stunned
@@ -310,7 +365,6 @@ function updateGameState(roomCode, playerId) {
     }
 }
 
-
 function handleGameOver(roomCode, playerId) {
     // Remove the player from the room
     rooms[roomCode].players = rooms[roomCode].players.filter((id) => id !== playerId);
@@ -318,9 +372,51 @@ function handleGameOver(roomCode, playerId) {
     // Remove the player's state from the game state
     delete rooms[roomCode].gameState.players[playerId];
 
-
     // Emit a 'game over' event to the specified client
-    io.to(playerId).emit('game over');
+    io.to(playerId).emit('game over', true);
+
+    checkForWinner(roomCode)
+}
+
+function checkForWinner(roomCode) {
+    // Check if there is only one player left in the room
+    if (rooms[roomCode].players.length === 1) {
+        console.log(`Emitting game won event to player ${rooms[roomCode].players[0]}`);
+        // Emit a 'game won' event to the last remaining player
+        io.to(rooms[roomCode].players[0]).emit('game won');
+    }
+}
+
+function endGame(roomCode) {
+
+    // Set the gameOver flag in the room's game state
+    rooms[roomCode].gameState.gameOver = true;
+
+    // Stop the game loop
+    clearInterval(rooms[roomCode].gameLoopIntervalId);
+
+    // Emit a 'times up' event to all clients in the room
+    io.to(roomCode).emit('times up');
+
+    // Prepare the leaderboard data
+    const leaderboardData = {
+        players: []
+    };
+    let playerNumber = 1;
+    for (const playerId in rooms[roomCode].gameState.players) {
+        const player = rooms[roomCode].gameState.players[playerId];
+        leaderboardData.players.push({
+            name: `Player ${playerNumber}`,
+            score: player.score
+        });
+        playerNumber++;
+    }
+    console.log("leaderboard ", leaderboardData)
+    // Sort the players by score in descending order
+    leaderboardData.players.sort((a, b) => b.score - a.score);
+
+    // Emit a 'leaderboard' event to all clients in the room
+    io.to(roomCode).emit('leaderboard', leaderboardData);
 }
 
 // Helper function to check if a given position is on any player's snake
@@ -422,11 +518,18 @@ http.listen(4000, () => {
 });
 
 app.use(express.json()); // to process JSON in request body
-app.use(express.static('public'));
+app.use(express.static("public"));
 
 app.use('/api/friends', friendsRouter);
 app.use('/api/user', friendsRouter);
 app.use('/api/messages', chatRouter);
+
+
+//linking to records
+//choi loon said that this is just a route to the router when using the router it would add things like /:userid/:gamerid making this the link
+
+app.use("/api/highscore", recordsRouter);
+
 app.use('/api/snakeShop', snakeShopRounter);
 
 
@@ -441,18 +544,19 @@ app.use('/api/records', scoresRouter);
 
 app.use('/api/update', usersRouter);
 // POST /api/register
-app.use('/api/register', usersRouter); // for registering
-app.use('/', usersRouter); // for delete
-app.use('/api/login', usersRouter); // for login
+app.use("/api/register", usersRouter); // for registering
+app.use("/", usersRouter); // for delete
+app.use("/api/login", usersRouter); // for login
 
-app.use('/api/register', usersRouter);
-app.use('/api/delete', usersRouter);
-app.use('/api/login', usersRouter);
-app.use('/api/profile', usersRouter);
-app.use('/api/update', usersRouter);
+app.use("/api/register", usersRouter);
+app.use("/api/delete", usersRouter);
+app.use("/api/login", usersRouter);
+app.use("/api/profile", usersRouter);
+app.use("/api/update", usersRouter);
 
+app.use("/api/users", usersRouter);
 
-app.use('/api/users', usersRouter);
+app.use("/api/settings", settingsRouter);
 
 
 app.use('/api/settings', settingsRouter)
@@ -463,16 +567,19 @@ app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, '/public/main.html'));
 });
 
-
 app.use((req, res, next) =>
-    next(createHttpError(404, `Resource ${req.method} ${req.originalUrl} Not Found`))
+  next(
+    createHttpError(404, `Resource ${req.method} ${req.originalUrl} Not Found`)
+  )
 );
 
 // Error handler
 // eslint-disable-next-line no-unused-vars
 app.use(function (err, req, res, next) {
-    console.log(err)
-    return res.status(err.status || 500).json({ error: err.message || 'Unknown Server Error!' });
+  console.log(err);
+  return res
+    .status(err.status || 500)
+    .json({ error: err.message || "Unknown Server Error!" });
 });
 
 module.exports = app;
