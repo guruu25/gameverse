@@ -6,37 +6,44 @@ const {
   deleteUserInfo,
   addNewUser,
   getUserInfoByUserId,
-  getItemInfo
+  getItemInfo,
 } = require("../models/users");
 const bodyParser = require("body-parser");
 const router = express.Router();
 
 router.use(bodyParser.json());
 
-router.post("/api/profile", function(req, res) {
+router.post("/api/profile", function (req, res) {
   var userid = req.body.userid;
 
   getUserInfoByUserId(userid)
     .then((user) => {
-      res.json({ success: true, username: user.username, email: user.email, password: user.password })
+      res.json({
+        success: true,
+        username: user.username,
+        email: user.email,
+        password: user.password,
+        image: user.image,
+        credits: user.credits,
+        elo: user.elo,
+      });
     })
     .catch((error) => {
-      res.json({ success: false })
-    })
-})
+      res.json({ success: false });
+    });
+});
 
 // POST /api/login endpoint
 router.post("/api/login", function (req, res) {
-
   const { username, password } = req.body;
 
   // Validate the user's credentials against the database
   getUserInfo(username)
     .then((user) => {
       if (user.password === password) {
-        console.log("Valid user. Logging in.")
+        console.log("Valid user. Logging in.");
         // Credentials are valid
-        res.json({ success: true, userid: user.userid});
+        res.json({ success: true, userid: user.userid });
       } else {
         // Invalid credentials
         res.json({ success: false });
@@ -100,8 +107,6 @@ router.put("/api/update", function (req, res) {
     });
 });
 
-
-
 function isValidEmail(email) {
   // Regular expression pattern for email validation
   // Returns true if email is valid
@@ -118,7 +123,7 @@ function isValidPassword(password) {
 
 // POST /api/users endpoint
 router.post("/api/register", function (req, res) {
-  const username = req.body.username; 
+  const username = req.body.username;
   const password = req.body.password;
   const email = req.body.email;
   console.log(req.body);
@@ -126,15 +131,14 @@ router.post("/api/register", function (req, res) {
   // Check for undefined or null values
   if (
     typeof username === undefined ||
-      username === null ||
+    username === null ||
     typeof password === undefined ||
-      password === null ||
+    password === null ||
     typeof email === undefined ||
-      email === null
+    email === null
   ) {
     res.status(400).json({ error_msg: "Missing data" });
   } else {
-    
     // validates the user input, ensuring data integrity and security, before proceeding with user registration
     if (!isValidEmail(email)) {
       res.status(400).json({ error_msg: "Invalid email format" });
@@ -174,7 +178,21 @@ router.delete("/api/delete", function (req, res) {
     });
 });
 
+router.post("/api/gameOver", function (req, res) {
+  var userid = req.body.userid;
 
+  getUserStuffByUserId(userid)
+    .then((user) => {
+      res.json({
+        success: true,
+        username: user.username,
+        image: user.image,
+        eloScore: user.elo,
+      });
+    })
+    .catch((error) => {
+      res.json({ success: false });
+    });
+});
 
 module.exports = router;
-

@@ -523,3 +523,4 @@ function createScore(userid, gameid, highscore) {
             console.log("Error message:", error.message);
         });
 }
+
