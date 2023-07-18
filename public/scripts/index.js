@@ -12,7 +12,7 @@ function selectGame(gameid) {
     } else if (gameid == 5) {
         window.location.href = '/assets/planet-defense/homepage.html';
     }else if (gameid == 6) {
-        window.location.href = '/assets/blackjack/index.html';
+        window.location.href = '/assets/blackjack/home.html';
     }else if (gameid == 7) {
         window.location.href = '/assets/chess/home.html';
     }

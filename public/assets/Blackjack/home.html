@@ -3,48 +3,68 @@
 <head>
   <title>Blackjack Homepage</title>
   <style>
-    body {
-      margin: 0;
-      padding: 20px;
-      font-family: Arial, sans-serif;
-      background-color: #282c34;
-      color: #fff;
-    }
+  body {
+    margin: 0;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+    background-image: url('./images/background.jpg'); /* Replace 'background.jpg' with your image path */
+    background-size: cover;
+    background-position: center;
+    color: #fff;
+  }
 
-    h1 {
-      padding-top: 20px;
-      text-align: center;
-      color: #f5d442;
-    }
+  h1 {
+    padding-top: 20px;
+    text-align: center;
+    color: #f5d442;
+  }
 
-    .container {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 80vh;
-    }
+  .container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 80vh;
+  }
 
-    .game-link {
-      text-decoration: none;
-      padding: 12px 20px;
-      border: 2px solid #f5d442;
-      border-radius: 4px;
-      font-size: 20px;
-      color: #f5d442;
-      background-color: #282c34;
-      transition: background-color 0.3s, color 0.3s;
-    }
+  .game-link {
+    text-decoration: none;
+    padding: 12px 20px;
+    border: 2px solid #f5d442;
+    border-radius: 4px;
+    font-size: 20px;
+    color: #f5d442;
+    background-color: #282c34;
+    transition: background-color 0.3s, color 0.3s;
+  }
 
-    .game-link:hover {
-      background-color: #f5d442;
-      color: #282c34;
-    }
+  .game-link:hover {
+    background-color: #f5d442;
+    color: #282c34;
+  }
 
-    #high-score {
-      text-align: center;
-      margin-top: 20px;
-      color: #999;
-    }
+  #high-score {
+    text-align: center;
+    margin-top: 10px;
+    padding: 5px;
+    color: #f5d442;
+    background-color: #000;
+    font-size: 16px;
+    border-radius: 10px;
+    width: 120px;
+    margin: 0 auto;
+    border: 2px solid #f5d442;
+  }
+
+  #blackjackLeaderBoardContainer {
+    margin-top: 40px;
+    text-align: center;
+    background-color: #f5d442;
+  }
+
+  #blackjackLeaderBoardContainer p {
+    margin-bottom: 10px;
+  }
+
   </style>
 </head>
 <body>
@@ -53,33 +73,9 @@
     <h3>High Score</h3>
     <p id="score">0</p>
   </div>
-    <div class="container">
-    <ul class="friends-list">
-      <li class="friend">
-        <img src="friend1.jpg" alt="Friend 1">
-        <div>
-          <p class="friend-name">Friend 1</p>
-          <p class="friend-status">Online</p>
-        </div>
-      </li>
-      <li class="friend">
-        <img src="friend2.jpg" alt="Friend 2">
-        <div>
-          <p class="friend-name">Friend 2</p>
-          <p class="friend-status">Offline</p>
-        </div>
-      </li>
-      <li class="friend">
-        <img src="friend3.jpg" alt="Friend 3">
-        <div>
-          <p class="friend-name">Friend 3</p>
-          <p class="friend-status">Online</p>
-        </div>
-      </li>
-    </ul>
-  </div>
   <div class="container">
     <a href="./index.html" class="game-link">Play</a>
   </div>
+  <div id="blackjackLeaderBoardContainer"></div>
 </body>
 </html>
