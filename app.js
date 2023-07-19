@@ -12,12 +12,7 @@ const snakeShopRounter = require('./routers/snakeShop')
 const app = express();
 //socket-io
 const http = require('http').Server(app);
-const io = require('socket.io')(http, {
-    cors: {
-        origin: "http://localhost:3000",
-        methods: ["GET", "POST"]
-    }
-});
+const io = require('socket.io')(http);
 
 // Room data
 const rooms = {};
@@ -27,6 +22,7 @@ io.on('connection', (socket) => {
 
     // Handle chat message events
     socket.on('chat message', (msg) => {
+        console.log("emitting")
         // Broadcast the received message to all connected clients
         io.emit('chat message', msg);
     });
@@ -513,9 +509,6 @@ function getPublicRooms() {
         .map(([roomCode, roomData]) => ({ roomCode, players: roomData.players }));
 }
 
-http.listen(4000, () => {
-    console.log('listening on *:4000');
-});
 
 app.use(express.json()); // to process JSON in request body
 app.use(express.static("public"));
@@ -582,4 +575,4 @@ app.use(function (err, req, res, next) {
     .json({ error: err.message || "Unknown Server Error!" });
 });
 
-module.exports = app;
+module.exports = http;
