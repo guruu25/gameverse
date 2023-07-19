@@ -146,7 +146,7 @@ io.on('connection', (socket) => {
             food: { x: 0, y: 0 },
             players: {},
             powerUps: [],
-            timeRemaining: 0.3 * 60 // 20 minutes in seconds
+            timeRemaining: 10 * 60 // 10 minutes in seconds
         };
 
         // Start the countdown timer
@@ -561,18 +561,18 @@ app.get('/', (req, res) => {
 });
 
 app.use((req, res, next) =>
-  next(
-    createHttpError(404, `Resource ${req.method} ${req.originalUrl} Not Found`)
-  )
+    next(
+        createHttpError(404, `Resource ${req.method} ${req.originalUrl} Not Found`)
+    )
 );
 
 // Error handler
 // eslint-disable-next-line no-unused-vars
 app.use(function (err, req, res, next) {
-  console.log(err);
-  return res
-    .status(err.status || 500)
-    .json({ error: err.message || "Unknown Server Error!" });
+    console.log(err);
+    return res
+        .status(err.status || 500)
+        .json({ error: err.message || "Unknown Server Error!" });
 });
 
 module.exports = http;
