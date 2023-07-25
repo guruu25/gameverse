@@ -5,9 +5,9 @@ document.addEventListener("DOMContentLoaded", function () {
     startButton.addEventListener("click", function () {
         window.location.href = "../game/tetris.html"
     });
-    var challengeButton = document.getElementById("Challenge-button");
+    var challengeButton = document.getElementById("Variants-button");
     challengeButton.addEventListener("click", function () {
-        window.location.href = "../challenge/tetrisChallenge.html"
+        window.location.href = "../variants/tetrisVariants.html"
     });
     var settingsButton = document.getElementById("Settings-button");
     settingsButton.addEventListener("click", function () {
