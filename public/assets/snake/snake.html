@@ -16,6 +16,12 @@
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css"
     />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Roboto:wght@100&family=Tektur&family=VT323&display=swap"
+      rel="stylesheet"
+    />
     <!-- Javascripts   Bootstrap -->
     <script
       src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"
@@ -32,7 +38,9 @@
         <div id="high-score">
           High Score : <span id="highest-score">0</span>
         </div>
-        <button id="reset" onclick="resetGame()" class="resetBtn">Reset</button>
+      </div>
+      <div id="time-remaining">
+        Time Remaining: <span id="time">10:00</span>
       </div>
       <div class="canvas-container">
         <canvas

@@ -1,59 +1,209 @@
 <!DOCTYPE html>
 <html>
-<head>
-  <title>Chess Game</title>
-  <style>
-    body {
-      margin: 0;
-      padding: 20px;
-      font-family: Arial, sans-serif;
-      background-color: #f0f0f0;
-    }
+  <head>
+    <title>Chess Homepage</title>
+    <script src="./home.js"></script>
+    <style>
+      /* Existing styles */
 
-    h1 {
-      padding-top: 20px;
-      text-align: center;
-      color: #006699;
-    }
+      body {
+        margin: 0;
+        padding: 20px;
+        font-family: Arial, sans-serif;
+        background-image: url("./img/photo-1640954244104-2429acf756b8.jpg"); /* Replace 'background.jpg' with your image path */
+        background-size: cover;
+        background-position: center;
+        color: #fff;
+      }
 
-    .container {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 80vh;
-    }
+      h1 {
+        text-align: center;
+        color: #ffffff;
+      }
 
-    .game-link {
-      text-decoration: none;
-      padding: 12px 20px;
-      border: 2px solid #006699;
-      border-radius: 4px;
-      font-size: 20px;
-      color: #006699;
-      background-color: #fff;
-      transition: background-color 0.3s, color 0.3s;
-    }
+      .button-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding-top: 200px;
+      }
 
-    .game-link:hover {
-      background-color: #006699;
-      color: #fff;
-    }
+      .button-container1 {
+        text-align: center;
+        margin-top: 10px;
+      }
 
-    #high-score {
-      text-align: center;
-      margin-top: 20px;
-      color: #999;
-    }
-  </style>
-</head>
-<body>
-  <h1>Chess Game</h1>
-  <div id="high-score">
-    <h3>High Score</h3>
-    <p id="score">0</p>
-  </div>
-  <div class="container">
-    <a href="./index.html" class="game-link">Play Chess</a>
-  </div>
-</body>
+      .button {
+        padding: 10px 20px;
+        font-size: 16px;
+        background-color: #ffffff;
+        color: #000;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        transition: background-color 0.3s ease;
+      }
+
+      .button:hover {
+        background-color: #e5e5e5;
+      }
+
+      .overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.8); /* Semi-transparent background */
+        display: none; /* Hidden by default */
+        align-items: center;
+        justify-content: center;
+        z-index: 9999; /* Ensure the overlay appears on top of other elements */
+      }
+
+      .login-form {
+        background-color: #36393f;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        max-width: 300px;
+        width: 100%;
+        color: #fff;
+      }
+
+      .login-form h2 {
+        margin-top: 0;
+        color: #fff;
+      }
+
+      .login-form label {
+        color: #fff;
+      }
+
+      .login-form input[type="text"],
+      .login-form input[type="password"] {
+        width: 100%;
+        padding: 5px;
+        margin: 8px 0;
+        background-color: #202225;
+        border: 1px solid #36393f;
+        color: #fff;
+        border-radius: 4px;
+      }
+
+      .login-form button[type="submit"] {
+        width: 100%;
+        padding: 10px;
+        margin-top: 10px;
+        background-color: #7289da;
+        color: #fff;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+      }
+
+      .login-form button[type="submit"]:hover {
+        background-color: #677bc4;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Chess</h1>
+
+    <div class="button-container">
+      <a href="./chess.html" class="button">Practice</a>
+    </div>
+    <div class="button-container1">
+      <a href="#" class="button" id="secondUserLogin">Second User Login</a>
+    </div>
+    <div class="button-container1">
+      <a href="#" class="button" id="colorButton">Color</a>
+    </div>
+    <div id="chessLeaderBoardContainer"></div>
+
+    <!-- Overlay 1 -->
+    <div class="overlay" id="loginOverlay">
+      <div class="login-form">
+        <h2>Login</h2>
+        <form>
+          <label for="username">Username:</label>
+          <input type="text" id="username" name="username" required />
+
+          <label for="password">Password:</label>
+          <input type="password" id="password" name="password" required />
+
+          <button type="submit">Log In</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- choice overlay  -->
+    <div class="overlay" id="choiceOverlay">
+      <div class="overlay-content">
+        <h2>Choose Color</h2>
+        <div class="color-header">
+          <span>User 1</span>
+          <span>User 2</span>
+        </div>
+        <div class="color-option">
+          <label for="chooseBlackUser1">
+            <input type="radio" name="colorUser1" id="chooseBlackUser1" />
+            Black
+          </label>
+          <label for="chooseBlackUser2">
+            <input type="radio" name="colorUser2" id="chooseBlackUser2" />
+            Black
+          </label>
+        </div>
+        <div class="color-option">
+          <label for="chooseWhiteUser1">
+            <input type="radio" name="colorUser1" id="chooseWhiteUser1" />
+            White
+          </label>
+          <label for="chooseWhiteUser2">
+            <input type="radio" name="colorUser2" id="chooseWhiteUser2" />
+            White
+          </label>
+        </div>
+        <button class="button" id="confirmChoices">Confirm</button>
+      </div>
+    </div>
+
+    <script>
+      // Overlay 1 for secondary user to login
+      document
+        .getElementById("secondUserLogin")
+        .addEventListener("click", function (event) {
+          event.preventDefault(); // Prevent default link behavior
+          document.getElementById("loginOverlay").style.display = "flex"; // Show the login overlay
+        });
+
+      document
+        .getElementById("colorButton")
+        .addEventListener("click", function (event) {
+          event.preventDefault();
+          document.getElementById("choiceOverlay").style.display = "flex";
+        });
+
+      // Validation for color selection overlay
+      document.getElementById("confirmChoices").addEventListener("click", function () {
+        const blackUser1 = document.getElementById("chooseBlackUser1").checked;
+        const blackUser2 = document.getElementById("chooseBlackUser2").checked;
+        const whiteUser1 = document.getElementById("chooseWhiteUser1").checked;
+        const whiteUser2 = document.getElementById("chooseWhiteUser2").checked;
+
+        if ((blackUser1 || whiteUser1) && (blackUser2 || whiteUser2)) {
+          // Both users have selected a color
+          // Perform the desired action here
+          console.log("Color choices confirmed");
+        } else {
+          // At least one user hasn't selected a color
+          alert("Please select a color for both users.");
+        }
+      });
+    </script>
+  </body>
 </html>
