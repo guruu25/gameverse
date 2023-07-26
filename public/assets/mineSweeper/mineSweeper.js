@@ -50,7 +50,10 @@ document.addEventListener('DOMContentLoaded', function () {
           }
           // Ignore right-click on a mine
           else if (event.button === 2) {
-              return;
+            cell.element.classList.add('flagged');
+
+            
+            
           }
       } else {
           // Check if the cell is already revealed

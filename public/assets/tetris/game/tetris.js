@@ -284,7 +284,7 @@ function createHeldBlock(block, container) {
 function holdBlock() {
 
 
-  if (heldBlock === null) {
+  if (heldBlock === undefined || heldBlock === null) {
     // If no block is currently held, store the currentBlock and create a new one
     heldBlock = {
       shape: currentBlock.shape,
@@ -293,13 +293,17 @@ function holdBlock() {
       col: Math.floor((10 - currentBlock.shape[0].length) / 2),
     }
 
-    console.log("Held block:", heldBlock);
-    console.log("Current block:", currentBlock);
-    createBlock();
-  } else {
-    // If a block is already held, swap it with the currentBlock
 
-    const temp = heldBlock;
+    createBlock();
+  } else if (heldBlock !== null && heldBlock !== undefined) {
+    // If a block is already held, swap it with the currentBlock
+    console.log("Held block before change:", heldBlock);
+    let temp = {
+      shape: heldBlock.shape,
+      color: heldBlock.color,
+      row: 0,
+      col: Math.floor((10 - heldBlock.shape[0].length) / 2),
+    };
     heldBlock = {
       shape: currentBlock.shape,
       color: currentBlock.color,
@@ -312,8 +316,8 @@ function holdBlock() {
       row: 0,
       col: Math.floor((10 - temp.shape[0].length) / 2),
     }
-    console.log("Held block:", heldBlock);
-    console.log("Current block:", currentBlock);
+    console.log("Held block after change:", heldBlock);
+
 
     currentGhostBlock = {
       shape: currentBlock.shape,
@@ -382,6 +386,7 @@ function drawCurrentBlock() {
 
 
 function drawCurrentGhostBlock() {
+
   const gameBoard = document.getElementById("game-board");
   if (gameBoard === null) {
     return;
@@ -410,6 +415,7 @@ function drawCurrentGhostBlock() {
       }
     }
   }
+  currentGhostBlock.row = currentBlock.row;
   while (!checkGhostCollision()) {
     currentGhostBlock.row++;
 
