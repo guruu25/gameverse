@@ -13,6 +13,11 @@ let shuffledShapes2 = [];
 let isPaused = false;
 const BLOCK_SIZE = 24.89; // Define the block size
 let heldBlock;
+let blockSpeedIntervalId;
+let BlockSpeed = 500;
+
+let lineScores;
+
 
 // Array of colors for each block
 const COLORS = [
@@ -345,7 +350,7 @@ function updateScoreboard() {
 
 // Function to increase the score
 function increaseScore(linesCleared) {
-  const lineScores = [0, 40, 100, 300, 1200];
+  
   score += lineScores[linesCleared];
   updateScoreboard();
 }
@@ -692,12 +697,23 @@ function startGame() {
     }
   }, 0);
 
-  // Set interval for moveDown() to be called half as fast (1000 milliseconds)
+
+  blockSpeedIntervalId = setInterval(() => {
+    if (!isPaused) {
+      BlockSpeed -= 10;
+      for(let i = 1; i < lineScores.length; i++){
+        lineScores[i] += 10;
+      }
+      
+
+    }
+  }, 10000);
+
   moveIntervalId = setInterval(() => {
     if (!isPaused) {
       moveDown();
     }
-  }, 500);
+  }, BlockSpeed);
 
   document.addEventListener("keydown", handleKeyDown);
 }
@@ -707,35 +723,53 @@ document.addEventListener("DOMContentLoaded", function () {
   // Access the start button and add event listener
 
   retrieveHighscore();
-  var startButton = document.getElementById("start-button");
-  startButton.addEventListener("click", function () {
+
+  var easyButton = document.getElementById("easy-button");
+  easyButton.addEventListener("click", function () {
     clearInterval(drawIntervalId);
     clearInterval(moveIntervalId);
+    clearInterval(blockSpeedIntervalId);
+    BlockSpeed = 800;
+    lineScores = [0, 100, 300, 500, 800];
     startGame();
   });
-  var startButton1 = document.getElementById("start-button1");
-  startButton1.addEventListener("click", function () {
+  var mediumButton = document.getElementById("medium-button");
+  mediumButton.addEventListener("click", function () {
     clearInterval(drawIntervalId);
     clearInterval(moveIntervalId);
+    clearInterval(blockSpeedIntervalId);
+    BlockSpeed = 500;
+    lineScores = [0, 150, 450, 750, 1200];
     startGame();
   });
+
+  var hardButton = document.getElementById("hard-button");
+  hardButton.addEventListener("click", function () {
+    clearInterval(drawIntervalId);
+    clearInterval(moveIntervalId);
+    clearInterval(blockSpeedIntervalId);
+    BlockSpeed = 350;
+    lineScores = [0, 200, 600, 1000, 1600]; 
+    startGame();
+  });
+
 
   var pauseButton = document.getElementById("pause-button");
   pauseButton.addEventListener("click", function () {
     pauseGame();
   });
 
-  // var resetButton = document.getElementById("reset-button");
-  // resetButton.addEventListener("click", function () {
-  //   resetHighscore();
-  // });
+  var resetButton = document.getElementById("reset-button");
+  resetButton.addEventListener("click", function () {
+    location.reload();
+  });
 });
 
 // Function to end the game and reload the page
 function endGame() {
   clearInterval(drawIntervalId);
   clearInterval(moveIntervalId);
-
+  clearInterval(blockSpeedIntervalId);
   alert("Game Over!");
   createNewScore();
   localStorage.setItem("gameEnd", "1");
