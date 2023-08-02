@@ -1,23 +1,70 @@
 const gameId = +localStorage.getItem('gameid');
 const userId = +localStorage.getItem('userid');
 
-function displayGameHistory(modulesBody, highscore) {
+function displayGameHistory(modulesBody, result) {
     // Clear any existing content
     modulesBody.innerHTML = "";
 
-    // Create a new list item element
-    const listItem = document.createElement("li");
+    // Create a table
+    const table = document.createElement("table");
+    table.style.borderCollapse = "collapse";
+    table.style.width = "100%";
+    modulesBody.appendChild(table);
 
-    // Create a paragraph element for the score
-    const scoreParagraph = document.createElement("p");
-    scoreParagraph.textContent = `Score 1: ${highscore}`;
+    // Create a table row for each game history item
+    result[0].forEach((item, index) => {
+        const tr = document.createElement("tr");
+        table.appendChild(tr);
 
-    // Append the score paragraph to the list item
-    listItem.appendChild(scoreParagraph);
+        // Create a cell for the game number
+        const gameCell = document.createElement("td");
+        gameCell.textContent = `Game ${index + 1}`;
+        gameCell.style.textAlign = "left";
+        gameCell.style.padding = "8px";
+        tr.appendChild(gameCell);
 
-    // Append the list item to the game history list
-    modulesBody.appendChild(listItem);
+        // Create a cell for the score
+        const scoreCell = document.createElement("td");
+        scoreCell.textContent = "Score: " + item.score;
+        scoreCell.style.textAlign = "left";
+        scoreCell.style.padding = "8px";
+        tr.appendChild(scoreCell);
+
+        // Extract the timestamp
+        const timestamp = item.timestamp;
+
+        // Replace the space with a 'T' to make it ISO 8601 compliant
+        const isoTimestamp = timestamp.replace(' ', 'T');
+
+        // Create a Date object from the timestamp
+        const date = new Date(isoTimestamp);
+
+        // Set the timezoneOffset variable to the difference between your local timezone and the database server's timezone in hours
+        const timezoneOffset = 8;
+
+        // Add the timezone offset to the Date object
+        date.setHours(date.getHours() + timezoneOffset);
+
+        // Extract the individual components of the time
+        const hours = date.getHours();
+        const minutes = date.getMinutes();
+        const seconds = date.getSeconds();
+
+        // Format the time as a string in 24-hour format
+        const time = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+        // Create a cell for the time
+        const timeCell = document.createElement("td");
+        timeCell.textContent = time;
+        timeCell.style.textAlign = "left";
+        timeCell.style.padding = "8px";
+        tr.appendChild(timeCell);
+
+    });
 }
+
+
+
 function displayFriendList(modulesBody, friendsRequests) {
     const friendsList = document.getElementById("friends-requests-list");
 
@@ -313,7 +360,6 @@ function searchResult(modulesBody, searchResult) {
     // Append the table to the modules body
     modulesBody.appendChild(table);
 }
-
 function displayChatList(modulesBody, chats, selectedUser = null) {
     console.log(" to userId: " + modulesBody.userid);
     const chatList = document.getElementById("chat-list");
@@ -577,20 +623,39 @@ window.addEventListener("DOMContentLoaded", () => {
     /* ------------------------------------------------------------------- */
     //  Game history
     const gameHistory = document.getElementById("game-history-list");
-    function fetchGameHistory() {
-        fetch(`/api/highscore/${userId}/${gameId}`)
+    const dateInput = document.getElementById("date-input");
+    const fetchButton = document.getElementById("fetch-button");
+
+    function fetchGameHistory(date) {
+        fetch(`/api/highscore/getAllHighscore/${userId}/${gameId}/${date}`)
             .then((response) => response.json())
             .then((body) => {
                 if (body.error) {
                     return alert(body.error);
                 }
-
-                return displayGameHistory(gameHistory, body.highscore);
+                console.log("data: ");
+                return displayGameHistory(gameHistory, body.data);
             })
             .catch((error) => {
                 console.error("Error fetching data:", error);
             });
     }
+
+    fetchButton.addEventListener("click", () => {
+        const date = dateInput.value;
+        fetchGameHistory(date);
+    });
+
+    // Set the value of the date input to the current date
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = (today.getMonth() + 1).toString().padStart(2, "0");
+    const day = today.getDate().toString().padStart(2, "0");
+    dateInput.value = `${year}-${month}-${day}`;
+
+
+
+
     /* -------------------------------------------------------------------------------- */
 
     //  Received request tab
@@ -693,7 +758,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
     /* ----------------------------------------------------------------------------- */
 
-    Promise.all([fetchGameHistory(), handleFriendsRequestsTabClick()]);
+    Promise.all([fetchGameHistory(dateInput.value), handleFriendsRequestsTabClick()]);
 
 
     if (friendsRequestsTab) {

@@ -1,0 +1,19 @@
+td {
+    width: 30px;
+    height: 30px;
+    text-align: center;
+    border: 1px solid black;
+}
+
+td.clicked {
+    background-color: lightgray;
+}
+
+td.mine {
+    background-color: red;
+    color: white;
+}
+
+td.flagged {
+    background-color: yellow;
+}
