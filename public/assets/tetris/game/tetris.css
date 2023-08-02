@@ -181,12 +181,33 @@ h1 {
     background-color: rgb(6, 220, 0);
 }
 
-#start-button1 {
-    justify-self: center;
-    align-self: center;
+#Start-Board{
+    width: 250px;
+    position: absolute;
+    top: 184px;
+
+    display: block;
+
+}
+
+#easy-button,#medium-button,#hard-button {
+
     color: #ffffff;
 
+    
+}
+
+#easy-button{
+    margin-top: 0px;
     background-color: rgb(6, 220, 0);
+}
+
+#medium-button{
+    background-color: rgb(255, 255, 0);
+}
+
+#hard-button{
+    background-color: rgb(255, 0, 0);
 }
 
 #reset-button {
@@ -194,7 +215,7 @@ h1 {
 }
 
 #pause-button {
-    background-color: rgb(255, 0, 0);
+    background-color: rgb(102, 102, 102);
 }
 
 /* From Xavier */
