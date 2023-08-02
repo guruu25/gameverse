@@ -17,6 +17,6 @@ function selectGame(gameid) {
         window.location.href = '/assets/chess/home.html';
     }
     else if (gameid == 8) {
-        window.location.href = '/assets/mineSweeper/mineSweeper.html';
+        window.location.href = '/assets/mineSweeper/homePage/MsHomePage.html';
     }
 }
