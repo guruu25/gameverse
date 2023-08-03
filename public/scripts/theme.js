@@ -19,8 +19,5 @@ document.addEventListener("DOMContentLoaded", function () {
     // Calling applyTheme() when the page loads to apply the selected theme
     applyTheme(selectedTheme);
   
-    // Additional functionality specific to the other page
-  
-    // ...
   });
   

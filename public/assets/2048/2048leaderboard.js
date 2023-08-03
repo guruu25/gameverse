@@ -83,3 +83,6 @@ function goToGame() {
   // Replace this with the actual URL of your 2048 game page
   window.location.href = "2048.html";
 }
+function goToSettingsPage() {
+  window.location.href = "../../pages/settings.html";
+}
