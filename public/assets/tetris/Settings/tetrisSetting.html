@@ -14,6 +14,64 @@
 <body class="theme-dark">
     <h1 class="title">Tetris Game</h1>
 
+    <div>
+        <div class="container">
+
+            <div class="left">
+                <div>
+                    How To Play:
+                </div>
+                <div>
+                    <ul>
+                        <li>Use the arrow keys to move the blocks left, right, and down.</li>
+                        <li>Use the up arrow key to rotate the blocks.</li>
+                        <li>Use the space bar to drop the blocks.</li>
+                        <li>Use the "c" key to Hold the blocks.</li>
+                        <li>Press the "x" key to pause the game.</li>
+                        
+                    </ul>
+                </div>
+            </div>
+            <div class="right">
+                <div>
+                    Settings
+                </div>
+                <div>
+                    <form id="keyConfigForm" autocomplete="off">
+                        <div id="firstPart">
+                            <label for="rotateInput">Rotate</label>
+                            <input type="text" name="rotate" id="rotateInput">
+                        
+                            <label for="leftInput">Left</label>
+                            <input type="text" name="left" id="leftInput">
+                        
+                            <label for="rightInput">Right</label>
+                            <input type="text" name="right" id="rightInput">
+                        
+                            <label for="downInput">Down</label>
+                            <input type="text" name="down" id="downInput">
+                        
+                        </div>
+                        <div id="SecoundPart">
+                            <label for="dropInput">Drop</label>
+                            <input type="text" name="drop" id="dropInput">
+                        
+                            <label for="holdInput">Hold</label>
+                            <input type="text" name="hold" id="holdInput">
+                        
+                            <label for="pauseInput">Pause</label>
+                            <input type="text" name="pause" id="pauseInput">
+                        </div>
+    
+                    
+                        <input type="submit" value="Save" id="Save-button" class="btn btn-primary">
+                    </form>
+    
+                </div>
+            </div>
+            
+        </div>
+    </div>
 
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"

@@ -658,9 +658,15 @@ function handleKeyDown(event) {
       case "c":
         holdBlock();
         break;
-      case "S":
-        startGame();
+      case "r":
+        location.reload();
         break;
+      case "Escape":
+        endGame() 
+        break;
+        
+
+
     }
     drawBoard();
   } else {
