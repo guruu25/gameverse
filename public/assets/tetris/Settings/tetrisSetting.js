@@ -1,36 +1,22 @@
 defaultSettings = {
-    rotate: "Up Arrow",
-    left: "Left Arrow",
-    right: "Right Arrow",
-    down: "Down Arrow",
+    rotate: "ArrowUp",
+    left: "ArrowLeft",
+    right: "ArrowRight",
+    down: "ArrowDown",
     drop: "Space Bar",
     hold: "c",
     pause: "x",
+    reset: "r",
 };
 
-function setUpDefaultSettings() {
-    const rotateKey = document.getElementById("rotateInput");
-    rotateKey.value = defaultSettings.rotate;
-    const leftKey = document.getElementById("leftInput");
-    leftKey.textContent = defaultSettings.left;
-    const rightKey = document.getElementById("rightInput");
-    rightKey.textContent = defaultSettings.right;
-    const downKey = document.getElementById("downInput");
-    downKey.textContent = defaultSettings.down;
-    const dropKey = document.getElementById("dropInput");
-    dropKey.textContent = defaultSettings.drop;
-    const holdKey = document.getElementById("holdInput");
-    holdKey.textContent = defaultSettings.hold;
-    const pauseKey = document.getElementById("pauseInput");
-    pauseKey.textContent = defaultSettings.pause;
-}
+
 
 
 
 
 
 document.addEventListener("DOMContentLoaded", function () {
-    setUpDefaultSettings();
+
 
     retrieveSettings();
 
@@ -47,6 +33,8 @@ document.addEventListener("DOMContentLoaded", function () {
     const holdKey = document.getElementById("holdInput");
 
     const pauseKey = document.getElementById("pauseInput");
+
+    const resetKey = document.getElementById("restartInput");
 
     rotateKey.addEventListener("keydown", function (event) {
         // Prevent the default behavior of the pressed key (e.g., scrolling for arrow keys)
@@ -129,29 +117,78 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 
+    resetKey.addEventListener("keydown", function (event) {
+        event.preventDefault();
+        const key = event.key;
+        const fieldName = mapKeyToFieldName(key);
+
+        if (fieldName) {
+            const inputField = resetKey
+            inputField.value = fieldName;
+        }
+    });
+
+
     var saveButton = document.getElementById("Save-button");
     saveButton.addEventListener("click", function () {
         event.preventDefault();
         createNewSetting();
     });
 
+    var resetButton = document.getElementById("Reset-button");
+    resetButton.addEventListener("click", function () {
+        event.preventDefault();
+        resetSettings();
+    });
 
 
-    // Function to map keys to field names
-    function mapKeyToFieldName(key) {
-        switch (key) {
-            case " ": // Space bar
-                return "Space Bar";
-            default:
-                return key; // Return key if the key doesn't need to be mapped
-        }
-    }
+
+
 
 
 
 
 });
+// Function to map keys to field names
+function mapKeyToFieldName(key) {
+    switch (key) {
+        case " ": // Space bar
+            return "Space Bar";
 
+        default:
+            return key; // Return key if the key doesn't need to be mapped
+    }
+}
+
+function resetSettings() { 
+    
+    const rotateKey = document.getElementById("rotateInput");
+
+    const leftKey = document.getElementById("leftInput");
+
+    const rightKey = document.getElementById("rightInput");
+
+    const downKey = document.getElementById("downInput");
+
+    const dropKey = document.getElementById("dropInput");
+
+    const holdKey = document.getElementById("holdInput");
+
+    const pauseKey = document.getElementById("pauseInput");
+
+    const resetKey = document.getElementById("restartInput");
+
+    rotateKey.value = defaultSettings.rotate;
+    leftKey.value = defaultSettings.left;
+    rightKey.value = defaultSettings.right;
+    downKey.value = defaultSettings.down;
+    dropKey.value = defaultSettings.drop;
+    holdKey.value = defaultSettings.hold;
+    pauseKey.value = defaultSettings.pause;
+    resetKey.value = defaultSettings.reset;
+    
+
+}
 
 
 
@@ -169,7 +206,7 @@ function createNewSetting() {
     const dropKey = document.getElementById("dropInput").value;
     const holdKey = document.getElementById("holdInput").value;
     const pauseKey = document.getElementById("pauseInput").value;
-
+    const resetKey = document.getElementById("restartInput").value;
 
     // Send the highscore, user ID, and game ID to the API
     fetch("/api/tetrisSettings/settingsCreate", {
@@ -186,6 +223,7 @@ function createNewSetting() {
             drop: dropKey,
             hold: holdKey,
             pause: pauseKey,
+            reset: resetKey,
 
         }),
     })
@@ -201,7 +239,7 @@ function createNewSetting() {
         .then((data) => {
             console.log(data);
             if (data.success) {
-                alert("Tetris Settings insterted successfully.");
+                alert("Tetris Settings Saved successfully.");
             } else {
                 alert("Failed to save Tetris Settings. Please try again.");
                 console.error("Error:", data);
@@ -253,6 +291,8 @@ function retrieveSettings() {
                 holdKey.value = settings.holdKey;
                 const pauseKey = document.getElementById("pauseInput");
                 pauseKey.value = settings.pauseKey;
+                const resetKey = document.getElementById("restartInput");
+                resetKey.value = settings.resetKey;
                 alert("Retrieved Tetris Settings.");
             } else {
                 alert("Failed to retrieve Tetris Settings. Please try again.");
@@ -261,7 +301,7 @@ function retrieveSettings() {
                 const leftKey = document.getElementById("leftInput");
                 leftKey.value = defaultSettings.left;
                 const rightKey = document.getElementById("rightInput");
-                rightKey.value =  defaultSettings.right;
+                rightKey.value = defaultSettings.right;
                 const downKey = document.getElementById("downInput");
                 downKey.value = defaultSettings.down;
                 const dropKey = document.getElementById("dropInput");
@@ -270,6 +310,8 @@ function retrieveSettings() {
                 holdKey.value = defaultSettings.hold;
                 const pauseKey = document.getElementById("pauseInput");
                 pauseKey.value = defaultSettings.pause;
+                const resetKey = document.getElementById("restartInput");
+                resetKey.value = defaultSettings.reset;
             }
         })
         .catch((error) => {
@@ -282,7 +324,7 @@ function retrieveSettings() {
             const leftKey = document.getElementById("leftInput");
             leftKey.value = defaultSettings.left;
             const rightKey = document.getElementById("rightInput");
-            rightKey.value =  defaultSettings.right;
+            rightKey.value = defaultSettings.right;
             const downKey = document.getElementById("downInput");
             downKey.value = defaultSettings.down;
             const dropKey = document.getElementById("dropInput");
@@ -291,55 +333,7 @@ function retrieveSettings() {
             holdKey.value = defaultSettings.hold;
             const pauseKey = document.getElementById("pauseInput");
             pauseKey.value = defaultSettings.pause;
-        });
-}
-
-function updateSettings() {
-    const storedUserId = localStorage.getItem("userid");
-
-    const userid = parseInt(storedUserId);
-
-    if (isNaN(userid)) {
-        return;
-    }
-
-    // Construct the URL with query parameters
-    const url = `/api/tetrisSettings/settingsUpdate/${userid}`;
-
-    // Send the PUT request to the API
-    fetch(url, {
-        method: "PUT",
-        headers: {
-            "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-
-            rotate: rotateKey,
-            left: leftKey,
-            right: rightKey,
-            down: downKey,
-            drop: dropKey,
-            hold: holdKey,
-            pause: pauseKey,
-        }),
-    })
-        .then((response) => {
-            // Check the URL of the response
-            console.log("Connected to:", response.url);
-            return response.json();
-        })
-        .then((data) => {
-            console.log(data);
-            if (data.success) {
-                alert("Updated Settings Successfully.");
-            } else {
-                alert("Failed to Update Settings. Please try again.");
-            }
-        })
-        .catch((error) => {
-            console.error("Error:", error);
-            // Log additional information about the error
-            console.log("Error status:", error.status);
-            console.log("Error message:", error.message);
+            const resetKey = document.getElementById("restartInput");
+            resetKey.value = defaultSettings.reset;
         });
 }

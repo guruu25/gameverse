@@ -30,10 +30,10 @@ router.get("/settingsRetrive/:userid", async (req, res) => {
 
 // POST: Create new Tetris settings for a user
 router.post('/settingsCreate', async (req, res) => {
-    const { userid, rotate, left, right, down, drop, hold, pause } = req.body;
+    const { userid, rotate, left, right, down, drop, hold, pause,reset } = req.body;
 
     try {
-        const result = await tSettings.insertUpdateSettings(userid, rotate, left, right, down, drop, hold, pause);
+        const result = await tSettings.insertUpdateSettings(userid, rotate, left, right, down, drop, hold, pause,reset);
         console.log(result[0].affectedRows);
         if (result[0].affectedRows > 0) {
             res.status(201).json({ success: true, message: 'Tetris settings created successfully' });
@@ -46,21 +46,6 @@ router.post('/settingsCreate', async (req, res) => {
     }
 });
 
-// DELETE: Delete Tetris settings for a user
-router.delete("/settingsDelete/:userid", async (req, res) => {
-    const { userid } = req.params;
 
-    try {
-        const result = await tSettings.deleteSettings(userid);
-        if (result.affectedRows > 0) {
-            res.status(200).json({ success: true, message: 'Tetris settings deleted successfully' });
-        } else {
-            res.status(404).json({ success: false, message: 'Tetris settings not found' });
-        }
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ success: false, message: 'Internal server error' });
-    }
-});
 
 module.exports = router;
