@@ -8,6 +8,8 @@ const scoresRouter = require('./routers/scores');
 const settingsRouter = require('./routers/settings');
 const chatRouter = require('./routers/chat');
 const snakeShopRounter = require('./routers/snakeShop')
+const creditRouter = require('./routers/credit');
+const eloRouter = require('./routers/elo');
 
 const app = express();
 //socket-io
@@ -554,7 +556,8 @@ app.use("/api/settings", settingsRouter);
 
 app.use('/api/settings', settingsRouter)
 
-
+app.use('/api', creditRouter)
+app.use('/api', eloRouter)
 
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, '/public/main.html'));
