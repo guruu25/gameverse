@@ -61,6 +61,7 @@ module.exports.resetHighscores = function (userid) {
 };
 
 module.exports.getLeaderboard = function (gameid) {
+  const gameid = 2;
   return pool
     .query(
       "SELECT userid, MAX(score) AS highscore FROM record WHERE gameid = ? GROUP BY userid ORDER BY highscore DESC LIMIT 5",

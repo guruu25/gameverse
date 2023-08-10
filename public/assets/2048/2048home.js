@@ -1,3 +1,14 @@
+//Function to navigate to homepage
+function goToHomePage() {
+  const isLoggedIn = !!localStorage.getItem("userid");
+
+  if (isLoggedIn) {
+    window.location.href = "../../pages/index.html";
+  } else {
+    window.location.href = "../../main.html";
+  }
+}
+
 // Function to navigate to the game page
 function goToGamePage() {
   window.location.href = "2048.html";
@@ -8,10 +19,6 @@ function goToLeaderboardPage() {
   window.location.href = "2048leaderboard.html";
 }
 
-// Function to navigate back to the index.html (homepage)
-function goToHomePage() {
-  window.location.href = "index.html";
-}
 
 // Function to navigate to the settings page
 function goToSettingsPage() {
@@ -51,8 +58,8 @@ function checkLoginStatus() {
   const welcomeMessage = document.getElementById("welcomeMessage");
 
   if (isLoggedIn) {
-    const username = localStorage.getItem("username"); // Use "userName" instead of "username"
-    welcomeMessage.textContent = `Welcome to 2048 ${username}!`;
+    const username = localStorage.getItem("userid"); // Use "userName" instead of "username"
+    welcomeMessage.textContent = `Welcome to 2048 User ${username}!`;
     logoutButton.style.display = "block";
     loginButton.style.display = "none";
   } else {

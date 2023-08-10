@@ -32,10 +32,10 @@ router.get('/highscore/:userid/:gameid', (req, res) => {
 });
 
 // Endpoint to get all highscores for a specific user
-router.get('/highscores/:userid', (req, res) => {
-  const { userid } = req.params;
+router.get('/highscores/:userid/:gameid', (req, res) => {
+  const { userid, gameid } = req.params;
 
-  gamerecords.getAllHighscores(userid) // Corrected function name
+  gamerecords.getAllHighscores(userid, gameid) // Update the function to accept both parameters
     .then((highscores) => {
       res.json(highscores);
     })
@@ -43,6 +43,7 @@ router.get('/highscores/:userid', (req, res) => {
       res.status(500).json({ success: false, message: error.message });
     });
 });
+
 
 // Endpoint to reset highscores for a specific user
 router.post('/reset/:userid', (req, res) => {

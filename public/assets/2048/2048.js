@@ -335,23 +335,20 @@ function goToHomepage() {
 function viewLeaderboard() {
   // Add your logic here to display the leaderboard
   console.log("View Leaderboard button clicked");
+  window.location.href="2048leaderboard.html";
 }
 
-// Function to handle the "Personal Scores" button click
-function viewPersonalScores() {
-  // Add your logic here to display the personal scores
-  console.log("Personal Scores button clicked");
-}
+// // Function to handle the "Personal Scores" button click
+// function viewPersonalScores() {
+//   // Add your logic here to display the personal scores
+//   console.log("Personal Scores button clicked");
+// }
 
-// Add event listeners to the buttons
-document.getElementById("view-leaderboard-btn").addEventListener("click", viewLeaderboard);
-document.getElementById("personal-scores-btn").addEventListener("click", viewPersonalScores);
 
 
 //save highscore
 function saveHighscore(score, duration, gameid) {
   const userid = localStorage.getItem("userid");
-
   // Make a POST request to the server to insert a new highscore for the user
   fetch("/api/highscore/insert", {
     method: "POST",

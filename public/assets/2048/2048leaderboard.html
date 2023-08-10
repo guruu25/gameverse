@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>2048 - Leaderboard</title>
   <link rel="stylesheet" href="2048leaderboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> <!-- Include Chart.js library -->
   <script src="2048leaderboard.js"></script>
   <script src="../../scripts/theme.js"></script>
 </head>
@@ -14,7 +15,10 @@
 
     <div class="leaderboard-container">
       <h2>Leaderboard</h2>
-      <div id="leaderboard"></div>
+      <!-- Add a canvas element for the chart -->
+      <div id="leaderboard">
+        <canvas id="leaderboardChart"></canvas>
+      </div>
     </div>
 
     <div class="personal-score-container">

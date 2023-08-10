@@ -1,76 +1,119 @@
 document.addEventListener("DOMContentLoaded", function () {
-  // Perform the display leaderboard operation
-  displayLeaderboard();
+  const loggedInUserId = getLoggedInUserId();
+  const gameId = localStorage.getItem("gameid"); // Retrieve gameid from local storage
 
-  // Perform the display personal score operation
-  displayPersonalScore();
+  const displayLeaderboardButton = document.getElementById("displayLeaderboardButton");
+  const displayRecordsButton = document.getElementById("displayRecordsButton");
+  const deleteRecordButton = document.getElementById("deleteRecordButton");
 
-  // Add event listener to the delete score button
-  const deleteScoreButton = document.getElementById("deleteScore");
-  deleteScoreButton.addEventListener("click", deletePersonalScore);
+  if (displayLeaderboardButton) {
+    displayLeaderboardButton.addEventListener("click", () => {
+      displayLeaderboard(gameId, loggedInUserId); // Pass both gameid and userid
+    });
+  }
+
+  if (displayRecordsButton) {
+    displayRecordsButton.addEventListener("click", () => {
+      displayRecords(loggedInUserId, gameId); // Pass both gameid and userid
+    });
+  }
+
+  if (deleteRecordButton) {
+    deleteRecordButton.addEventListener("click", () => {
+      deleteRecord(loggedInUserId);
+    });
+  }
 });
 
-function displayLeaderboard() {
-  // Make the API request to retrieve the leaderboard records
-  fetch("/api/2048records/leaderboard")
-    .then((response) => response.json())
-    .then((leaderboard) => {
-      const leaderboardContainer = document.getElementById("leaderboard");
-      leaderboardContainer.innerHTML = ""; // Clear the existing content
 
-      leaderboard.forEach((entry, index) => {
-        const leaderboardElement = document.createElement("p");
-        leaderboardElement.textContent = `${index + 1}. User ID: ${entry.userid}, Highscore: ${entry.highscore}`;
-        leaderboardContainer.appendChild(leaderboardElement);
-      });
-    })
-    .catch((error) => {
-      console.error("Error fetching leaderboard:", error);
-    });
-}
 
-function displayPersonalScore() {
-  // Get the user ID from storage
-  const userid = localStorage.getItem("userid");
-
-  // Make the API request to retrieve the personal score
-  fetch(`/api/2048records/personal-score/${userid}`)
-    .then((response) => response.json())
-    .then((personalScore) => {
-      const personalScoreContainer = document.getElementById("personalScore");
-      personalScoreContainer.innerHTML = ""; // Clear the existing content
-
-      const personalScoreElement = document.createElement("p");
-      personalScoreElement.textContent = `User ID: ${personalScore.userid}, Highscore: ${personalScore.highscore}`;
-      personalScoreContainer.appendChild(personalScoreElement);
-    })
-    .catch((error) => {
-      console.error("Error fetching personal score:", error);
-    });
-}
-
-function deletePersonalScore() {
-  // Get the user ID from storage
-  const userid = localStorage.getItem("userid");
-
-  // Make the API request to delete the personal score
-  fetch(`/api/2048records/delete-score/${userid}`, {
-    method: "DELETE",
-  })
-    .then((response) => response.json())
-    .then((data) => {
+function displayLeaderboard(gameid, userId) {
+  const url = `/api/highscore/leaderboard/${gameid}`;
+  fetch(url)
+    .then(response => response.json())
+    .then(data => {
+      console.log(data);
       if (data.success) {
-        alert("Score deleted successfully.");
-        // Refresh the personal score display
-        displayPersonalScore();
+        alert("Leaderboard retrieved successfully.");
+        const leaderboardArr = data.result[0];
+        const leaderboardContainer = document.getElementById("leaderboardContainer");
+        leaderboardContainer.innerHTML = ""; // Clear the existing content
+
+        for (let leaderboard of leaderboardArr) {
+          const leaderboardElement = document.createElement("p");
+          leaderboardElement.textContent = `User ID: ${leaderboard.userid}, Highscore: ${leaderboard.highscore}`;
+          leaderboardContainer.appendChild(leaderboardElement);
+        }
       } else {
-        alert("Failed to delete score. Please try again.");
-        console.error("Error:", data);
+        handleApiError(data);
       }
     })
-    .catch((error) => {
-      console.error("Error deleting score:", error);
-    });
+    .catch(handleFetchError);
+}
+
+function displayRecords(userId, gameId) {
+  const url = `/api/highscore/Allhighscore/${userId}/${gameId}`;
+  fetch(url)
+    .then(response => response.json())
+    .then(data => {
+      console.log(data);
+      if (data.success) {
+        alert("Userid, gameid and highscore retrieved successfully.");
+        const records = data.result[0];
+        const recordContainer = document.getElementById("recordContainer");
+        recordContainer.innerHTML = ""; // Clear the existing content
+
+        for (let record of records) {
+          const recordElement = document.createElement("p");
+          recordElement.textContent = `User ID: ${record.userid}, Game ID: ${record.gameid}, Highscore: ${record.highscore}, Score: ${record.score}`;
+          recordContainer.appendChild(recordElement);
+        }
+      } else {
+        handleApiError(data);
+      }
+    })
+    .catch(handleFetchError);
+}
+
+function deleteRecord(userId) {
+  const url = "/api/highscore/delete";
+  fetch(url, {
+      method: "DELETE",
+      headers: {
+          "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+          userid: userId
+      }),
+  })
+    .then(response => response.json())
+    .then(data => {
+      console.log(data);
+      if (data.success) {
+        alert("Score Deleted successfully.");
+      } else {
+        handleApiError(data);
+      }
+    })
+    .catch(handleFetchError);
+}
+
+function getLoggedInUserId() {
+  return localStorage.getItem("userid");
+}
+
+function handleApiError(data) {
+  alert("An error occurred. Please try again.");
+  console.error("Error:", data);
+  console.log("Error status:", data.status);
+  console.log("Error message:", data.message);
+}
+
+function handleFetchError(error) {
+  alert("An error occurred. Please try again.");
+  console.error("Error:", error);
+  console.log("Error status:", error.status);
+  console.log("Error message:", error.message);
 }
 
 
