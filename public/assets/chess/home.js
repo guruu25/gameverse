@@ -77,6 +77,7 @@ function displayLeaderboard(gameid) {
           if (data.success) {
             // console.log(data);
             storeToLocalStorage("secondary_User", data.userid);
+            storeToLocalStorage("blackUsername", username);
             alert("secondary user successfully logged in");
             window.location.href = "../chess/chess.html"; // Redirect to index.html
           } else {

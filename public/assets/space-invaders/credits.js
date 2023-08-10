@@ -28,6 +28,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   const retrieveCredits = () => {
+    console.log('attempting to retrieve credits')
     return new Promise((resolve, reject) => {
       fetch('/api/retrieveCredits', {
         method: 'POST',
@@ -42,6 +43,7 @@ document.addEventListener('DOMContentLoaded', function () {
             creditAmount.textContent = data.credits // Update the credit amount element with the retrieved credits
             resolve() // Resolve the promise
           } else {
+            console.log('Failed to retrieve credits')
             reject('Failed to retrieve credits') // Reject the promise with an error message
           }
         })
@@ -51,10 +53,10 @@ document.addEventListener('DOMContentLoaded', function () {
     })
   }
 
-  const homeButton = document.getElementById('homeButton')
-  homeButton.addEventListener('click', function () {
+  const backButton = document.getElementById('backButton')
+  backButton.addEventListener('click', function () {
     // Run both functions concurrently when the "Back" button is clicked
-    Promise.all([insertCredits(), retrieveCredits()]).catch((error) =>
+    Promise.all([retrieveCredits(), insertCredits()]).catch((error) =>
       console.error('Error:', error)
     )
   })

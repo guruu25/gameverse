@@ -18,6 +18,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const password = passwordInput.value;
 
     // Send request to validate credentials
+    // Send request to validate credentials
     fetch("/api/login", {
       method: "POST",
       headers: {
@@ -28,8 +29,8 @@ document.addEventListener("DOMContentLoaded", function () {
       .then((response) => response.json())
       .then((data) => {
         if (data.success) {
-          // console.log(data);
-          storeToLocalStorage("userid", data.userid)
+          storeToLocalStorage("userid", data.userid);
+          storeToLocalStorage("whiteUsername", username); // Use 'username' variable here
           window.location.href = "../pages/index.html"; // Redirect to index.html
         } else {
           alert("Username and password not found. Please try again.");
