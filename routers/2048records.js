@@ -9,8 +9,7 @@ router.use(bodyParser.json());
 router.post('/insert', (req, res) => {
   const { userid, gameid, score, duration } = req.body;
 
-  recordsModel
-    gamerecords.createNewScore(userid, gameid, score, duration) // Corrected function name
+  gamerecords.createNewScore(userid, gameid, score, duration) // Corrected function name
     .then((result) => {
       res.json(result);
     })
@@ -23,8 +22,7 @@ router.post('/insert', (req, res) => {
 router.get('/highscore/:userid/:gameid', (req, res) => {
   const { userid, gameid } = req.params;
 
-  recordsModel
-    gamerecords.getHighscore(userid, gameid)
+  gamerecords.getHighscore(userid, gameid)
     .then((highscore) => {
       res.json({ highscore });
     })
@@ -34,11 +32,10 @@ router.get('/highscore/:userid/:gameid', (req, res) => {
 });
 
 // Endpoint to get all highscores for a specific user
-router.get('/highscores/:userid', (req, res) => {
-  const { userid } = req.params;
+router.get('/highscores/:userid/:gameid', (req, res) => {
+  const { userid, gameid } = req.params;
 
-  recordsModel
-    gamerecords.getAllHighscores(userid) // Corrected function name
+  gamerecords.getAllHighscores(userid, gameid) // Update the function to accept both parameters
     .then((highscores) => {
       res.json(highscores);
     })
@@ -47,12 +44,12 @@ router.get('/highscores/:userid', (req, res) => {
     });
 });
 
+
 // Endpoint to reset highscores for a specific user
 router.post('/reset/:userid', (req, res) => {
   const { userid } = req.params;
 
-  recordsModel
-    gamerecords.resetHighscores(userid) // Corrected function name
+  gamerecords.resetHighscores(userid) // Corrected function name
     .then((result) => {
       res.json(result);
     })
@@ -65,8 +62,7 @@ router.post('/reset/:userid', (req, res) => {
 router.get('/leaderboard/:gameid', (req, res) => {
   const { gameid } = req.params;
 
-  recordsModel
-    gamerecords.getLeaderboard(gameid)
+  gamerecords.getLeaderboard(gameid)
     .then((leaderboard) => {
       res.json(leaderboard);
     })

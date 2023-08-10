@@ -9,13 +9,14 @@
 </head>
 <body class="theme-light">
   <div class="container">
-    <h1>Welcome to 2048!</h1>
+    <h1 id="welcomeMessage">Welcome to 2048!</h1>
     <div class="button-container">
-      <button onclick="location.href='../../pages/index.html'" class="button">Main Page</button>
-      <button onclick="location.href='2048.html'" class="button">Play Game</button>
-      <button onclick="location.href='2048leaderboard.html'" class="button">Leaderboard</button>
-      <button onclick="location.href='../../pages/settings.html'" class="button">Settings</button>
-      <button onclick="logout()" class="button">Logout</button>
+      <button onclick="goToHomePage()" class="button">Main Page</button>
+      <button onclick="goToGamePage()" class="button">Play Game</button>
+      <button onclick="goToLeaderboardPage()" class="button">Leaderboard</button>
+      <button onclick="goToSettingsPage()" class="button">Settings</button>
+      <button onclick="showLogoutConfirmation()" class="button" id="logoutButton">Logout</button>
+      <button onclick="goToLoginPage()" class="button" id="loginButton">Login</button>
     </div>
   </div>
 

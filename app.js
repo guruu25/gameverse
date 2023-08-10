@@ -554,9 +554,9 @@ app.use("/api/update", usersRouter);
 app.use("/api/users", usersRouter);
 
 app.use("/api/settings", settingsRouter);
+app.use("/api/2048records", recordsRouter)
 
 
-app.use('/api/settings', settingsRouter)
 
 app.use('/api', creditRouter)
 app.use('/api', eloRouter)
