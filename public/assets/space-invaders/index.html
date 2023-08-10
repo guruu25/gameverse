@@ -56,7 +56,7 @@
       <h1 style="color: white">Space Invaders</h1>
 
       <div class="credit-container">
-        <span id="creditAmount">0</span> Credits
+        <span id="creditAmount" name="Credits">0</span> Credits
       </div>
 
       <!-- button -->
@@ -194,13 +194,5 @@
   <script src="./js/classes/Grid.js"></script>
   <script src="./js/classes/Bomb.js"></script>
   <script src="./index.js"></script>
-  <script>
-    currentCredit = localStorage.getItem('credits')
-
-    if (currentCredit === null) {
-      currentCredit = 0
-    }
-
-    document.getElementById('creditAmount').innerHTML = updatedCredits
-  </script>
+  <script src="./credits.js"></script>
 </div>

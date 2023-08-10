@@ -8,16 +8,14 @@ const scoresRouter = require('./routers/scores');
 const settingsRouter = require('./routers/settings');
 const chatRouter = require('./routers/chat');
 const snakeShopRounter = require('./routers/snakeShop')
+const creditRouter = require('./routers/credit');
+const eloRouter = require('./routers/elo');
+const tetrisSettingsRouter = require('./routers/tetrisSettings');
 
 const app = express();
 //socket-io
 const http = require('http').Server(app);
-const io = require('socket.io')(http, {
-    cors: {
-        origin: "http://localhost:3000",
-        methods: ["GET", "POST"]
-    }
-});
+const io = require('socket.io')(http);
 
 // Room data
 const rooms = {};
@@ -27,6 +25,7 @@ io.on('connection', (socket) => {
 
     // Handle chat message events
     socket.on('chat message', (msg) => {
+        console.log("emitting")
         // Broadcast the received message to all connected clients
         io.emit('chat message', msg);
     });
@@ -150,7 +149,7 @@ io.on('connection', (socket) => {
             food: { x: 0, y: 0 },
             players: {},
             powerUps: [],
-            timeRemaining: 0.3 * 60 // 20 minutes in seconds
+            timeRemaining: 10 * 60 // 10 minutes in seconds
         };
 
         // Start the countdown timer
@@ -513,9 +512,6 @@ function getPublicRooms() {
         .map(([roomCode, roomData]) => ({ roomCode, players: roomData.players }));
 }
 
-http.listen(4000, () => {
-    console.log('listening on *:4000');
-});
 
 app.use(express.json()); // to process JSON in request body
 app.use(express.static("public"));
@@ -525,10 +521,7 @@ app.use('/api/user', friendsRouter);
 app.use('/api/messages', chatRouter);
 
 
-//linking to records
-//choi loon said that this is just a route to the router when using the router it would add things like /:userid/:gamerid making this the link
 
-app.use("/api/highscore", recordsRouter);
 
 app.use('/api/snakeShop', snakeShopRounter);
 
@@ -538,6 +531,10 @@ app.use('/api/snakeShop', snakeShopRounter);
 //choi loon said that this is just a route to the router when using the router it would add things like /:userid/:gamerid making this the link 
 
 app.use('/api/highscore', recordsRouter);
+
+app.use('/api/tetrisSettings',tetrisSettingsRouter );
+
+
 app.use('/api/records', scoresRouter);
 
 
@@ -561,25 +558,26 @@ app.use("/api/2048records", recordsRouter)
 
 
 
-
+app.use('/api', creditRouter)
+app.use('/api', eloRouter)
 
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, '/public/main.html'));
 });
 
 app.use((req, res, next) =>
-  next(
-    createHttpError(404, `Resource ${req.method} ${req.originalUrl} Not Found`)
-  )
+    next(
+        createHttpError(404, `Resource ${req.method} ${req.originalUrl} Not Found`)
+    )
 );
 
 // Error handler
 // eslint-disable-next-line no-unused-vars
 app.use(function (err, req, res, next) {
-  console.log(err);
-  return res
-    .status(err.status || 500)
-    .json({ error: err.message || "Unknown Server Error!" });
+    console.log(err);
+    return res
+        .status(err.status || 500)
+        .json({ error: err.message || "Unknown Server Error!" });
 });
 
-module.exports = app;
+module.exports = http;

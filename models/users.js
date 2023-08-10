@@ -60,3 +60,15 @@ module.exports.addNewUser = function addNewUser(username, password, email) {
 
 };
 
+// gameOver function
+module.exports.getUserStuffByUserId = function getUserStuffByUserId(userid) {
+  return pool
+    .query("SELECT username, image, elo FROM user WHERE userid = ?", [userid])
+    .then((result) => {
+      const user = result[0][0];
+      if (!user) throw new NotFoundError(`User ${userid} not found`);
+      return user;
+    });
+};
+
+
