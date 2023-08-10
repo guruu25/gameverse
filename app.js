@@ -10,6 +10,7 @@ const chatRouter = require('./routers/chat');
 const snakeShopRounter = require('./routers/snakeShop')
 const creditRouter = require('./routers/credit');
 const eloRouter = require('./routers/elo');
+const tetrisSettingsRouter = require('./routers/tetrisSettings');
 
 const app = express();
 //socket-io
@@ -520,10 +521,7 @@ app.use('/api/user', friendsRouter);
 app.use('/api/messages', chatRouter);
 
 
-//linking to records
-//choi loon said that this is just a route to the router when using the router it would add things like /:userid/:gamerid making this the link
 
-app.use("/api/highscore", recordsRouter);
 
 app.use('/api/snakeShop', snakeShopRounter);
 
@@ -533,6 +531,10 @@ app.use('/api/snakeShop', snakeShopRounter);
 //choi loon said that this is just a route to the router when using the router it would add things like /:userid/:gamerid making this the link 
 
 app.use('/api/highscore', recordsRouter);
+
+app.use('/api/tetrisSettings',tetrisSettingsRouter );
+
+
 app.use('/api/records', scoresRouter);
 
 
