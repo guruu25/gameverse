@@ -9,21 +9,6 @@ body {
 }
 
 
-body::before {
-    content: "";
-    display: block;
-    position: absolute;
-
-    width: 100%;
-    height: 100%;
-    background-image: url('../img/tetris_backGround.png');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    opacity: 0.4; /* Adjust the opacity value as needed */
-    z-index: -1;
-    
-}
 
 
 
