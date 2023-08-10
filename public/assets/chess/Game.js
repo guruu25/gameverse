@@ -52,15 +52,21 @@ class Game {
 	}
 
 	changeTurn() {
-		if (this.turn == 'white') {
+		// Retrieve usernames from localStorage
+		const whiteUsername = localStorage.getItem('whiteUsername');
+		const blackUsername = localStorage.getItem('blackUsername');
+		console.log(whiteUsername);
+		console.log(blackUsername);
+	
+		if (this.turn === 'white') {
 			this.turn = 'black';
-			this.turnSign.innerHTML = "Black's Turn";
-		}
-		else{
+			this.turnSign.innerHTML = `${blackUsername}'s Turn`;
+		} else {
 			this.turn = 'white';
-			this.turnSign.innerHTML = "White's Turn";
+			this.turnSign.innerHTML = `${whiteUsername}'s Turn`;
 		}
 	}
+	
 
 	getPiecesByColor(color) {
 		return this.pieces.filter(obj => {
@@ -308,11 +314,124 @@ class Game {
 		if (cllickedSquare) cllickedSquare.classList.remove('clicked-square');
 	}
 
-	checkmate(color){
+	checkmate(color) {
 		const endScene = document.getElementById('endscene');
 		endScene.getElementsByClassName('winning-sign')[0].innerHTML = color + ' Wins';
 		endScene.classList.add('show');
-	}
+
+		if (color.toLowerCase() == 'white') {
+			var winner = localStorage.getItem('whiteUsername');
+			var loser = localStorage.getItem('blackUsername');
+
+			
+			// elo handling
+		const winnerEloChange = 10; // Elo change for the winner
+		const loserEloChange = -10; // Elo change for the loser
+
+		
+		// Update the winner's elo
+		fetch('/api/updateElo', {
+		  method: 'POST',
+		  headers: {
+			'Content-Type': 'application/json'
+		  },
+		  body: JSON.stringify({
+			username: winner,
+			eloChange: winnerEloChange
+		  })
+		})
+		  .then(response => response.json())
+		  .then(data => {
+			if (data.success) {
+			  console.log('Winner Elo updated successfully');
+			} else {
+			  console.error('Failed to update Winner Elo');
+			}
+		  })
+		  .catch(error => {
+			console.error('Error updating Winner Elo:', error);
+		  });
+	  
+		// Update the loser's elo
+		fetch('/api/updateElo', {
+		  method: 'POST',
+		  headers: {
+			'Content-Type': 'application/json'
+		  },
+		  body: JSON.stringify({
+			username: loser,
+			eloChange: loserEloChange
+		  })
+		})
+		  .then(response => response.json())
+		  .then(data => {
+			if (data.success) {
+			  console.log('Loser Elo updated successfully');
+			} else {
+			  console.error('Failed to update Loser Elo');
+			}
+		  })
+		  .catch(error => {
+			console.error('Error updating Loser Elo:', error);
+		  });
+
+		} else if (color.toLowerCase() == 'black') {
+			var winner = localStorage.getItem('blackUsername');
+			var loser = localStorage.getItem('whiteUsername');
+
+			// elo handling
+		const winnerEloChange = 10; // Elo change for the winner
+		const loserEloChange = -10; // Elo change for the loser
+
+		
+		// Update the winner's elo
+		fetch('/api/updateElo', {
+		  method: 'POST',
+		  headers: {
+			'Content-Type': 'application/json'
+		  },
+		  body: JSON.stringify({
+			username: winner,
+			eloChange: winnerEloChange
+		  })
+		})
+		  .then(response => response.json())
+		  .then(data => {
+			if (data.success) {
+			  console.log('Winner Elo updated successfully');
+			} else {
+			  console.error('Failed to update Winner Elo');
+			}
+		  })
+		  .catch(error => {
+			console.error('Error updating Winner Elo:', error);
+		  });
+	  
+		// Update the loser's elo
+		fetch('/api/updateElo', {
+		  method: 'POST',
+		  headers: {
+			'Content-Type': 'application/json'
+		  },
+		  body: JSON.stringify({
+			username: loser,
+			eloChange: loserEloChange
+		  })
+		})
+		  .then(response => response.json())
+		  .then(data => {
+			if (data.success) {
+			  console.log('Loser Elo updated successfully');
+			} else {
+			  console.error('Failed to update Loser Elo');
+			}
+		  })
+		  .catch(error => {
+			console.error('Error updating Loser Elo:', error);
+		  });
+		}
+	  }
+	  
 }
 
 const pieces = [

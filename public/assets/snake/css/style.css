@@ -98,6 +98,289 @@
     background-color: #212529;
 }
 
+.box2 {
+    display: flex;
+    flex-direction: column;
+    background-color: #212529;
+}
+
+.keyboard {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    flex-wrap: wrap;
+}
+
+.arrow-key,
+.space-key {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100px;
+    height: 100px;
+    background-color: #333;
+    color: #00e676;
+    border-radius: 12px;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.2);
+    font-family: 'Press Start 2P', cursive;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s, color 0.2s, background-color 0.2s;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    position: relative;
+    overflow: hidden;
+    border: 2px solid transparent;
+    margin: 6px;
+}
+
+.arrow-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.empty-cell {
+    width: 100px;
+    height: 100px;
+    margin: 6px;
+}
+
+.arrow-key:hover,
+.space-key:hover {
+    transform: translateY(-4px);
+    box-shadow: 0px 8px 12px rgba(0, 0, 0, 0.3);
+    background-color: #00e676;
+    color: #333;
+    border-color: #00e676;
+}
+
+.arrow-icon,
+.space-icon {
+    font-size: 32px;
+
+}
+
+.arrow-action,
+.space-action {
+    font-size: 15px;
+    margin-top: 6px;
+    font-family: 'VT323', monospace;
+}
+
+.arrow-key::before,
+.space-key::before {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg,
+            transparent,
+            rgba(0, 230, 118, 0.6),
+            transparent);
+    border-radius: 12px;
+    opacity: 0;
+    animation: neonPulsate 1.5s linear infinite;
+}
+
+@keyframes neonPulsate {
+
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 0;
+    }
+
+    50% {
+        transform: scale(1.2);
+        opacity: 0.4;
+    }
+}
+
+.game-mode {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #212529;
+    padding: 20px;
+    margin: 20px;
+    border-radius: 10px;
+    position: relative;
+    overflow: hidden;
+    font-family: 'VT323', monospace;
+}
+
+.game-mode-content {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.game-mode img {
+    max-width: 300px;
+    height: auto;
+    margin-right: 20px;
+    border-radius: 10px;
+}
+
+.text-content {
+    flex: 1;
+    margin-left: 20px;
+    color: white;
+}
+
+.text-content h3 {
+    font-size: 24px;
+    margin-bottom: 10px;
+}
+
+.text-content p {
+    font-size: 16px;
+}
+
+/* Neon Border Effect */
+.neon-border::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    right: -5px;
+    bottom: -5px;
+    border-radius: 15px;
+    background: linear-gradient(45deg, #00e676, #00e676, transparent, transparent, #00e676);
+    z-index: -1;
+    animation: neonGlow 1.5s linear infinite;
+}
+
+@keyframes neonGlow {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 0.6;
+    }
+
+    50% {
+        transform: scale(1.2);
+        opacity: 1;
+    }
+}
+
+.game-mode {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #212529;
+    padding: 20px;
+    margin: 20px;
+    border-radius: 10px;
+    position: relative;
+    overflow: hidden;
+    font-family: 'VT323', monospace;
+    transition: transform 0.3s;
+}
+
+.game-mode:hover {
+    transform: scale(1.02);
+}
+
+.game-mode-content {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.game-mode img {
+    max-width: 300px;
+    height: auto;
+    margin-right: 20px;
+    border-radius: 10px;
+    transition: filter 0.3s;
+}
+
+.game-mode:hover img {
+    filter: drop-shadow(0px 0px 10px #00e676);
+}
+
+.content {
+    padding: 10px;
+}
+
+.legend-items {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 70px;
+    padding: 20px;
+}
+
+.legend-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    color: aliceblue;
+    font-family: 'VT323', monospace;
+}
+
+.color-box {
+    width: 60px;
+    height: 60px;
+    margin-bottom: 10px;
+}
+
+.orange .color-box {
+    background-color: rgb(226, 128, 0);
+}
+
+.blue .color-box {
+    background-color: blue;
+}
+
+.yellow .color-box {
+    background-color: yellow;
+}
+
+.other-color .color-box {
+    background-color: cyan;
+    animation: colorTransition 4s infinite alternate;
+    /* Add color transition animation */
+}
+
+/* Define keyframes for color transition animation */
+@keyframes colorTransition {
+    0% {
+        background-color: cyan;
+    }
+
+    20% {
+        background-color: chartreuse;
+    }
+
+    40% {
+        background-color: gold;
+    }
+
+    60% {
+        background-color: magenta;
+    }
+
+    80% {
+        background-color: paleturquoise;
+    }
+
+    100% {
+        background-color: burlywood;
+    }
+}
+
+.legend-item-content {
+    margin-top: 10px;
+}
+
+
 .title {
     font-size: 3rem;
     margin-bottom: 3rem;

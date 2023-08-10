@@ -1,5 +1,14 @@
+const express = require("express");
+const createHttpError = require("http-errors");
+const { NotFoundError, DuplicateEntryError } = require("../errors");
+const {
+  updateUserCredits,
+  getUserCredits
+} = require("../models/credit.js");
+const router = express.Router();
+
 // POST /api/update-credits endpoint
-router.post("/api/updateCredits", function (req, res) {
+router.post("/insertCredits", function (req, res) {
   const { userid, credits } = req.body;
 
   // Update the user's credits in the database
@@ -15,12 +24,13 @@ router.post("/api/updateCredits", function (req, res) {
 });
 
 // POST /api/retrieve-credits endpoint
-router.post("/api/retrieveCredits", function (req, res) {
+router.post("/retrieveCredits", function (req, res) {
   const { userid } = req.body;
 
   // Retrieve the user's credits from the database
   getUserCredits(userid)
     .then((credits) => {
+      console.log(`Retrieved credits: {${credits}}`)
       res.json({ success: true, credits });
     })
     .catch((error) => {
@@ -28,3 +38,5 @@ router.post("/api/retrieveCredits", function (req, res) {
       res.status(500).json({ success: false, error: "Internal server error" });
     });
 });
+
+module.exports = router;
