@@ -1,10 +1,13 @@
-let boardSize ,numMines;
+let boardSize, numMines;
 
 const CLASS_CLICKED = 'clicked';
 const CLASS_FLAGGED = 'flagged';
 const CLASS_MINE = 'mine';
 let board = [];
 let gameBoard;
+let revealNonMinesCells = 0;
+let gameWon = false;
+let gameLost = false;
 
 function startGame() {
     createBoard();
@@ -49,6 +52,9 @@ function placeMines() {
 function revealCell(event, row, col) {
     const cell = board[row][col];
     if (cell.isRevealed) return;
+    if (gameLost || gameWon) {
+        return; // Ignore any further clicks if the game is already won or lost
+    }
 
     if (cell.isMine) {
         // Handle left-click on a mine (game over)
@@ -57,8 +63,9 @@ function revealCell(event, row, col) {
             alert('You lost! You clicked on a mine.');
             cell.isRevealed = true;
             revealMines();
+            gameLost = true;
         }
-        // Ignore right-click on a mine
+
         else if (event.button === 2) {
             if (!cell.isRevealed) {
                 if (cell.element.classList.contains(CLASS_FLAGGED)) {
@@ -83,6 +90,8 @@ function revealCell(event, row, col) {
                 return; // Ignore left-clicks on flagged cells
             }
 
+
+
             // Reveal the cell and update the content
             cell.isRevealed = true;
             cell.element.classList.add(CLASS_CLICKED);
@@ -95,6 +104,17 @@ function revealCell(event, row, col) {
                 for (const adjCell of adjacentCells) {
                     revealCell(event, adjCell.row, adjCell.col);
                 }
+            }
+            revealNonMinesCells++; // Increment the number of revealed non-mine cells
+
+            // Check if the game is won
+
+            if (revealNonMinesCells === (boardSize * boardSize) - numMines) {
+                gameWon = true;
+
+                revealMines();
+
+
             }
         }
         // Handle right-click
@@ -139,21 +159,36 @@ function getAdjacentCells(row, col) {
 
 function revealMines() {
     // Reveal all mines 
+
+
     for (let i = 0; i < boardSize; i++) {
         for (let j = 0; j < boardSize; j++) {
-            if (board[i][j].isMine) {
+            if (board[i][j].isMine || board[i][j].element.classList.contains(CLASS_FLAGGED)) {
+                board[i][j].element.classList.remove(CLASS_FLAGGED);
                 board[i][j].element.classList.add(CLASS_MINE);
                 board[i][j].isRevealed = true;
             }
         }
     }
+
+
+
+    if (gameLost) {
+        alert('You lost! You clicked on a mine.');
+    } else if (gameWon) {
+        alert('You won! You revealed all non-mine cells.');
+    }
 }
 
 document.addEventListener('DOMContentLoaded', function () {
     // Start the game
-    boardSize=localStorage.getItem("boardSize");
-    numMines = boardSize * boardSize / 10;
+    boardSize = localStorage.getItem("boardSize");
+    if (boardSize == null || boardSize == undefined) {
+        boardSize = 5;
+    }
 
+    numMines = boardSize * boardSize / 10;
+    numMines = Math.floor(numMines);
     startGame();
 
     // Add event listener for mousedown to handle left-click and right-click
@@ -166,3 +201,8 @@ document.addEventListener('DOMContentLoaded', function () {
         event.preventDefault();
     });
 });
+
+
+// Path: public\assets\mineSweeper\mineSweeper\mineSweeper.js
+// v1 completed user can now win and lose the game properly
+// v2 feature to add user should not be losing on the first click
