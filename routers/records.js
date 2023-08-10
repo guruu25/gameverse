@@ -24,11 +24,11 @@ router.use(bodyParser.json());
 
 //getting all highscore to be displayed with userid as input
 
-router.get("/Allhighscore/:userid", async (req, res) => {
-  const { userid } = req.params;
+router.get("/AllScore/:userid/:gameid", async (req, res) => {
+  const { userid,gameid } = req.params;
 
   try {
-    const result = await records.getAllHighscore(userid);
+    const result = await records.getAllScore(userid,gameid);
     console.log(result);
     if (result) {
       res.status(200).json({ result: result, success: true, message: 'Highscore displayed successfully' });
@@ -166,6 +166,44 @@ router.get("/getAllHighscore/:userid/:gameid/:date", async (req, res) => {
       next(error);
     });
 });
+
+
+
+router.get("/getGamesPlayedOverTime/:userid", async (req, res) => {//in prog
+  const { userid } = req.params;
+
+  try {
+    const result = await records.getGamesPlayedOverTime(userid);
+
+    if (result) {
+      res.status(200).json({ result: result, success: true, message: 'AvgScoreOverTime displayed successfully' });
+    } else {
+      res.status(400).json({ success: false, message: 'Game does not exist' });
+    }
+  } catch (error) {
+    res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
+router.get("/getGamesPopularity", async (req, res) => {//in prog
+
+  try {
+    const result = await records.getGamesPopularity();
+
+    if (result) {
+      res.status(200).json({ result: result, success: true, message: 'GamesPopularity displayed successfully' });
+    } else {
+      res.status(400).json({ success: false, message: 'Game does not exist' });
+    }
+  } catch (error) {
+    res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
+
+
+
+
 module.exports = router;
 
 

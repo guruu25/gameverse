@@ -60,11 +60,11 @@ module.exports.createNewScore = function (userid, gameid, score) {
 
 
 
-// Records Endpoint 2: Get all highscores of the user with their userid
-
-module.exports.getAllHighscore = function (userid) {
+// Records Endpoint 2: Get all scores of the user with their userid and gameid
+//changed from ca1
+module.exports.getAllScore = function (userid,gameid) {
   return pool
-    .query("SELECT userid , gameid , highscore, score FROM record WHERE userid = ?", [userid])
+    .query("SELECT score ,timestamp FROM record WHERE userid = ? AND gameid =? ORDER BY timestamp ASC;", [userid,gameid])
     .then((result) => {
       if (result.length === 0) {
         throw new NotFoundError(`User ${userid} not found`);
@@ -125,7 +125,7 @@ module.exports.deleteHighscores = function (userid) {
 
 module.exports.getLeaderboard = function (gameid) {
   return pool
-    .query("SELECT DISTINCT userid, MAX(highscore) AS highscore FROM record WHERE gameid = ? GROUP BY userid ORDER BY highscore DESC LIMIT 5", [gameid])
+    .query("SELECT DISTINCT u.username, MAX(r.highscore) AS highscore FROM record r INNER JOIN user u ON u.userid = r.userid WHERE r.gameid = ? GROUP BY r.userid ORDER BY highscore DESC LIMIT 5;", [gameid])
     .then((result) => {
       if (result.length === 0) {
         throw new NotFoundError(`No records found for game ${gameid}`);
@@ -146,3 +146,30 @@ module.exports.getAllHighscore = function (userid, gameid, date) {
     });
 };
 
+module.exports.getGamesPlayedOverTime  = function (userid ) {
+  return pool
+    .query("SELECT DATE(timestamp) AS date, SUM(games_played) AS total_games_played FROM ( SELECT u.username, r.gameid, DATE(timestamp) AS timestamp, COUNT(*) AS games_played FROM record r INNER JOIN user u ON u.userid = r.userid WHERE u.userid = ? GROUP BY u.username, r.gameid, DATE(timestamp) ) AS subquery GROUP BY DATE(timestamp) ORDER BY DATE(timestamp) ASC;", [userid])
+    .then((result) => {
+      if (result.length === 0) {
+        throw new NotFoundError(`No records found for user ${userid}`);
+      }
+      return result;
+    });
+};
+
+module.exports.getGamesPopularity = function () {
+  return pool
+    .query(`
+    SELECT r.gameid, COUNT(*) AS total_games_played
+    FROM record r
+    WHERE r.gameid > 0
+    GROUP BY r.gameid
+    ORDER BY total_games_played DESC;
+    `)
+    .then((result) => {
+      if (result.length === 0) {
+        throw new NotFoundError(`No game records found`);
+      }
+      return result;
+    });
+};
