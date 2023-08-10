@@ -119,9 +119,6 @@
     <div class="button-container1">
       <a href="#" class="button" id="secondUserLogin">Second User Login</a>
     </div>
-    <div class="button-container1">
-      <a href="#" class="button" id="colorButton">Color</a>
-    </div>
     <div id="chessLeaderBoardContainer"></div>
 
     <!-- Overlay 1 -->
@@ -140,38 +137,6 @@
       </div>
     </div>
 
-    <!-- choice overlay  -->
-    <div class="overlay" id="choiceOverlay">
-      <div class="overlay-content">
-        <h2>Choose Color</h2>
-        <div class="color-header">
-          <span>User 1</span>
-          <span>User 2</span>
-        </div>
-        <div class="color-option">
-          <label for="chooseBlackUser1">
-            <input type="radio" name="colorUser1" id="chooseBlackUser1" />
-            Black
-          </label>
-          <label for="chooseBlackUser2">
-            <input type="radio" name="colorUser2" id="chooseBlackUser2" />
-            Black
-          </label>
-        </div>
-        <div class="color-option">
-          <label for="chooseWhiteUser1">
-            <input type="radio" name="colorUser1" id="chooseWhiteUser1" />
-            White
-          </label>
-          <label for="chooseWhiteUser2">
-            <input type="radio" name="colorUser2" id="chooseWhiteUser2" />
-            White
-          </label>
-        </div>
-        <button class="button" id="confirmChoices">Confirm</button>
-      </div>
-    </div>
-
     <script>
       // Overlay 1 for secondary user to login
       document
@@ -180,30 +145,6 @@
           event.preventDefault(); // Prevent default link behavior
           document.getElementById("loginOverlay").style.display = "flex"; // Show the login overlay
         });
-
-      document
-        .getElementById("colorButton")
-        .addEventListener("click", function (event) {
-          event.preventDefault();
-          document.getElementById("choiceOverlay").style.display = "flex";
-        });
-
-      // Validation for color selection overlay
-      document.getElementById("confirmChoices").addEventListener("click", function () {
-        const blackUser1 = document.getElementById("chooseBlackUser1").checked;
-        const blackUser2 = document.getElementById("chooseBlackUser2").checked;
-        const whiteUser1 = document.getElementById("chooseWhiteUser1").checked;
-        const whiteUser2 = document.getElementById("chooseWhiteUser2").checked;
-
-        if ((blackUser1 || whiteUser1) && (blackUser2 || whiteUser2)) {
-          // Both users have selected a color
-          // Perform the desired action here
-          console.log("Color choices confirmed");
-        } else {
-          // At least one user hasn't selected a color
-          alert("Please select a color for both users.");
-        }
-      });
     </script>
   </body>
 </html>
