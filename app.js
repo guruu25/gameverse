@@ -149,7 +149,7 @@ io.on('connection', (socket) => {
             food: { x: 0, y: 0 },
             players: {},
             powerUps: [],
-            timeRemaining: 10 * 60 // 10 minutes in seconds
+            timeRemaining: 3 * 60 // 10 minutes in seconds
         };
 
         // Start the countdown timer
@@ -532,7 +532,7 @@ app.use('/api/snakeShop', snakeShopRounter);
 
 app.use('/api/highscore', recordsRouter);
 
-app.use('/api/tetrisSettings',tetrisSettingsRouter );
+app.use('/api/tetrisSettings', tetrisSettingsRouter);
 
 
 app.use('/api/records', scoresRouter);
