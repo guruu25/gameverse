@@ -201,3 +201,8 @@ document.addEventListener('DOMContentLoaded', function () {
         event.preventDefault();
     });
 });
+
+
+// Path: public\assets\mineSweeper\mineSweeper\mineSweeper.js
+// v1 completed user can now win and lose the game properly
+// v2 feature to add user should not be losing on the first click
