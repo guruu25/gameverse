@@ -10,6 +10,49 @@ let gameWon = false;
 let gameLost = false;
 let firstClick = false;
 let minesPlaced = 0;
+let timerInterval;
+let seconds = 0;
+let score = 0;
+let finalScore = 0;
+
+function calculateScore(seconds) {
+    // Define scoring parameters
+    boardSize = localStorage.getItem("boardSize");
+    if (boardSize == null || boardSize == undefined) {
+        boardSize = 5;
+    }
+
+    const maxScore = boardSize*20; // Maximum achievable score
+    const minSeconds = boardSize*5; // Minimum time (seconds) for maximum score
+    const maxSeconds = boardSize*100; // Maximum time (seconds) for minimum score
+
+    // Calculate normalized time between minSeconds and maxSeconds
+    const normalizedTime = Math.min(Math.max(seconds, minSeconds), maxSeconds);
+
+    // Calculate the score based on the normalized time
+    score = Math.round(
+        maxScore * (1 - (normalizedTime - minSeconds) / (maxSeconds - minSeconds))
+    );
+
+    return score;
+}
+
+function startTimer() {
+    
+    timerInterval = setInterval(() => {
+        seconds++;
+        updateTimerDisplay(seconds);
+    }, 1000); // Update every 1 second
+}
+
+function stopTimer() {
+    clearInterval(timerInterval);
+}
+
+function updateTimerDisplay(seconds) {
+    const timerElement = document.getElementById("timer");
+    timerElement.textContent = `Time: ${seconds}`;
+}
 
 function startGame() {
     createBoard();
@@ -57,11 +100,12 @@ function revealCell(event, row, col) {
     const cell = board[row][col];
     if (cell.isRevealed) return;
     if (gameLost || gameWon) {
+        
         return; // Ignore any further clicks if the game is already won or lost
     }
     if (firstClick == false) {
         firstClick = true;
-        
+        startTimer();
 
 
 
@@ -189,6 +233,7 @@ function revealCell(event, row, col) {
             }
         }
     }
+
 }
 
 function countAdjacentMines(row, col) {
@@ -223,7 +268,7 @@ function getAdjacentCells(row, col) {
 
 function revealMines() {
     // Reveal all mines
-
+    stopTimer(); // Stop the timer when the game ends
     for (let i = 0; i < boardSize; i++) {
         for (let j = 0; j < boardSize; j++) {
             if (
@@ -233,7 +278,7 @@ function revealMines() {
                 board[i][j].element.classList.remove(CLASS_FLAGGED);
                 board[i][j].element.classList.add(CLASS_MINE);
                 board[i][j].isRevealed = true;
-            }else if (board[i][j].isMine){
+            } else if (board[i][j].isMine) {
                 board[i][j].element.classList.add(CLASS_MINE);
                 board[i][j].isRevealed = true;
             }
@@ -241,17 +286,34 @@ function revealMines() {
     }
 
     if (gameLost) {
-        alert("You lost! You clicked on a mine.");
+        const lostAlert = document.createElement("div");
+        lostAlert.classList.add("alert", "alert-danger", "text-center");
+        lostAlert.textContent = "You lost! You clicked on a mine.";
+        document.body.appendChild(lostAlert);
     } else if (gameWon) {
-        alert("You won! You revealed all non-mine cells.");
+        const wonAlert = document.createElement("div");
+        wonAlert.classList.add("alert", "alert-success", "text-center");
+        wonAlert.textContent = "You won! You revealed all non-mine cells.";
+        document.body.appendChild(wonAlert);
+        finalScore = calculateScore(seconds);
+
+        // Display the final score to the user
+        console.log(`Your final score is: ${finalScore}`);
+        const highscoreValueElement =
+        document.getElementById("highscore-value");
+        highscoreValueElement.textContent = finalScore;
+        createNewScore();
+        retrieveHighscore();
+
     }
 }
 
 document.addEventListener("DOMContentLoaded", function () {
     // Start the game
     boardSize = localStorage.getItem("boardSize");
+    retrieveHighscore();
     if (boardSize == null || boardSize == undefined) {
-        boardSize = 10;
+        boardSize = 5;
     }
 
     numMines = (boardSize * boardSize) / 10;
@@ -266,8 +328,8 @@ document.addEventListener("DOMContentLoaded", function () {
             event.target.parentNode.rowIndex,
             event.target.cellIndex
         );
-        
-        
+
+
     });
 
     // Add event listener for contextmenu to prevent the default behavior
@@ -275,6 +337,96 @@ document.addEventListener("DOMContentLoaded", function () {
         event.preventDefault();
     });
 });
+
+
+
+function createNewScore() {
+    // Retrieve user ID and game ID from localStorage
+    const storedUserId = localStorage.getItem("userid");
+    const storedGameId = localStorage.getItem("gameid");
+    const highscore = finalScore; // Get the score from the game
+
+    // Send the highscore, user ID, and game ID to the API
+    fetch("/api/highscore/createNewScoreTime", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+            userid: storedUserId,
+            gameid: storedGameId,
+            score: highscore,
+            time: seconds,
+        }),
+    })
+        .then((response) => {
+            // Check the response status code
+            if (response.ok) {
+                console.log("Connected to:", response.url);
+                return response.json();
+            } else {
+                throw new Error(`Request failed with status ${response.status}`);
+            }
+        })
+        .then((data) => {
+            console.log(data);
+            if (data.success) {
+                alert("Score insterted successfully.");
+            } else {
+                alert("Failed to submit score. Please try again.");
+                console.error("Error:", data);
+                // Log additional information about the error
+                console.log("Error status:", data.status);
+                console.log("Error message:", data.message);
+            }
+        })
+        .catch((error) => {
+            console.error("Error:", error);
+            // Log additional information about the error
+            console.log("Error status:", error.status);
+            console.log("Error message:", error.message);
+        });
+}
+
+function retrieveHighscore() {
+    const storedUserId = localStorage.getItem("userid");
+    const storedGameId = localStorage.getItem("gameid");
+
+    
+    const userid = parseInt(storedUserId);
+    const gameid = parseInt(storedGameId);
+
+    
+
+
+    // Construct the URL with query parameters
+    const url = `/api/highscore/getHighscore/${userid}/${gameid}`;
+
+    // Send the GET request to the API
+    fetch(url)
+        .then((response) => {
+            // Check the URL of the response
+            console.log("Connected to:", response.url);
+            return response.json();
+        })
+        .then((data) => {
+            if (data.success) {
+                // Update the high score element in the HTML
+
+                const highscoreValueElement =
+                    document.getElementById("highscore-value");
+                highscoreValueElement.textContent = data.highscore;
+            } else {
+                alert("Failed to retrieve score. Please try again.");
+            }
+        })
+        .catch((error) => {
+            console.error("Error:", error);
+            // Log additional information about the error
+            console.log("Error status:", error.status);
+            console.log("Error message:", error.message);
+        });
+}
 
 
 

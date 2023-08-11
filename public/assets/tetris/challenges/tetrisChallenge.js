@@ -18,6 +18,29 @@ let BlockSpeed = 500;
 
 let lineScores;
 
+let defaultSettings = {
+  rotate: "ArrowUp",
+  left: "ArrowLeft",
+  right: "ArrowRight",
+  down: "ArrowDown",
+  drop: " ",
+  hold: "c",
+  pause: "x",
+  reset: "r"
+};
+
+let Settings = {
+  rotate: "",
+  left: "",
+  right: "",
+  down: "",
+  drop: "",
+  hold: "",
+  pause: "",
+  reset: ""
+
+};
+
 
 // Array of colors for each block
 const COLORS = [
@@ -350,7 +373,7 @@ function updateScoreboard() {
 
 // Function to increase the score
 function increaseScore(linesCleared) {
-  
+
   score += lineScores[linesCleared];
   updateScoreboard();
 }
@@ -637,35 +660,38 @@ function handleKeyDown(event) {
   event.preventDefault();
   if (!isPaused) {
     switch (event.key) {
-      case "ArrowLeft":
+      case Settings.left:
         moveLeft();
         break;
-      case "ArrowRight":
+      case Settings.right:
         moveRight();
         break;
-      case "ArrowDown":
+      case Settings.down:
         moveDown();
         break;
-      case "ArrowUp":
+      case Settings.rotate:
         rotateBlock();
         break;
-      case " ":
+      case Settings.drop:
         hardDrop();
         break;
-      case "x":
+      case Settings.pause:
         pauseGame();
         break;
-      case "c":
+      case Settings.hold:
         holdBlock();
         break;
-      case "S":
-        startGame();
+      case Settings.reset:
+        location.reload();
+        break;
+      case "Escape":
+        endGame()
         break;
     }
     drawBoard();
   } else {
     switch (event.key) {
-      case "x":
+      case Settings.pause:
         pauseGame();
         break;
     }
@@ -686,6 +712,7 @@ function startGame() {
   }
 
   gameBoard.innerHTML = "";
+  retrieveSettings();
   initializeBoard();
   createBlock();
   updateScoreboard();
@@ -701,10 +728,10 @@ function startGame() {
   blockSpeedIntervalId = setInterval(() => {
     if (!isPaused) {
       BlockSpeed -= 10;
-      for(let i = 1; i < lineScores.length; i++){
+      for (let i = 1; i < lineScores.length; i++) {
         lineScores[i] += 10;
       }
-      
+
 
     }
   }, 10000);
@@ -739,7 +766,7 @@ document.addEventListener("DOMContentLoaded", function () {
     clearInterval(moveIntervalId);
     clearInterval(blockSpeedIntervalId);
     BlockSpeed = 500;
-    lineScores = [0, 150, 450, 750, 1200];
+    lineScores = [0, 750, 1500, 2250, 3000 ];
     startGame();
   });
 
@@ -749,7 +776,7 @@ document.addEventListener("DOMContentLoaded", function () {
     clearInterval(moveIntervalId);
     clearInterval(blockSpeedIntervalId);
     BlockSpeed = 350;
-    lineScores = [0, 200, 600, 1000, 1600]; 
+    lineScores = [0, 1500 , 3000, 4500, 6000];
     startGame();
   });
 
@@ -851,7 +878,7 @@ function retrieveHighscore() {
   }
 
   // Construct the URL with query parameters
-  const url = `/api/highscore/getHighscore/${userid}/${gameid}`;
+  const url = `/api/tetrisChallenge/getHighscore/${userid}/${gameid}`;
 
   // Send the GET request to the API
   fetch(url)
@@ -879,38 +906,63 @@ function retrieveHighscore() {
     });
 }
 
-function resetHighscore() {
-  const storedUserId = localStorage.getItem("userid");
-  const storedGameId = localStorage.getItem("gameid");
-  const userid = parseInt(storedUserId);
-  const gameid = parseInt(storedGameId);
 
-  if (isNaN(userid) || isNaN(gameid)) {
+
+
+
+function retrieveSettings() {
+  const storedUserId = localStorage.getItem("userid");
+  const userid = parseInt(storedUserId);
+  if (isNaN(userid)) {
     return;
   }
-
   // Construct the URL with query parameters
-  const url = `/api/highscore/reset/${userid}/${gameid}`;
+  const url = `/api/tetrisSettings/settingsRetrive/${userid}`;
 
-  // Send the PUT request to the API
-  fetch(url, {
-    method: "PUT",
-  })
+  // Send the GET request to the API
+  fetch(url)
     .then((response) => {
       // Check the URL of the response
       console.log("Connected to:", response.url);
       return response.json();
     })
     .then((data) => {
-      console.log(data);
-      if (data != null && data != undefined) {
+      if (data.success) {
         // Update the high score element in the HTML
-        const highscoreValueElement =
-          document.getElementById("highscore-value");
+        var DBsettings = data.result[0][0];
+        console.log(DBsettings.rotateKey);
+        for(var key in DBsettings){
+          if(DBsettings[key] == null){
+            DBsettings[key] = defaultSettings[key];
+          }
+          if(DBsettings[key] == "Space Bar"){
+            DBsettings[key] = " ";
+          }
+        }
 
-        highscoreValueElement.textContent = data.highscore;
+        Settings.rotate = DBsettings.rotateKey;
+        Settings.left = DBsettings.leftKey;
+        Settings.right = DBsettings.rightKey;
+        Settings.down = DBsettings.downKey;
+        Settings.drop = DBsettings.dropKey;
+        Settings.hold = DBsettings.holdKey;
+        Settings.pause = DBsettings.pauseKey;
+        Settings.reset = DBsettings.resetKey;
+
+
+        alert("Retrieved Tetris Settings.");
       } else {
-        alert("Failed to reset score. Please try again.");
+        alert("Using default Tetris Settings.");
+        Settings.rotate = defaultSettings.rotate;
+        Settings.left = defaultSettings.left;
+        Settings.right = defaultSettings.right;
+        Settings.down = defaultSettings.down;
+        Settings.drop = defaultSettings.drop;
+        Settings.hold = defaultSettings.hold;
+        Settings.pause = defaultSettings.pause;
+        Settings.reset = defaultSettings.reset;
+
+
       }
     })
     .catch((error) => {
@@ -918,5 +970,16 @@ function resetHighscore() {
       // Log additional information about the error
       console.log("Error status:", error.status);
       console.log("Error message:", error.message);
+              
+      Settings.rotate = defaultSettings.rotate;
+      Settings.left = defaultSettings.left;
+      Settings.right = defaultSettings.right;
+      Settings.down = defaultSettings.down;
+      Settings.drop = defaultSettings.drop;
+      Settings.hold = defaultSettings.hold;
+      Settings.pause = defaultSettings.pause;
+      Settings.reset = defaultSettings.reset;
+      
+
     });
 }

@@ -55,6 +55,57 @@ module.exports.createNewScore = function (userid, gameid, score) {
 };
 
 
+module.exports.createNewScoreTime = function (userid, gameid, score ,time) {
+  return pool
+    .query(
+      "SELECT MAX(highscore) AS maxScore FROM record WHERE userid = ? AND gameid = ?",
+      [userid, gameid]
+    )
+    .then((rows) => {
+      const maxScore = rows[0][0].maxScore;
+      console.log(rows[0])
+      console.log(maxScore)
+
+      if (score < maxScore) {
+
+        return pool
+          .query(
+            "INSERT INTO record (userid, gameid, score, highscore,duration) VALUES (?, ?, ?, ? , ?)",
+            [userid, gameid, score, maxScore , time]
+          )
+          .then(() => {
+            return {
+              success: true,
+              message: "Score inserted successfully.",
+            };
+          })
+          .catch((error) => {
+            throw new Error(`Failed to insert score: ${error.message}`);
+          });
+      } else if (score > maxScore || maxScore === null) {
+        // If new score is greater than the current highscore or there is no existing highscore, update score and highscore
+        return pool
+          .query(
+            "INSERT INTO record (userid, gameid, score, highscore ,duration) VALUES (?, ?, ?, ? ,?) ON DUPLICATE KEY UPDATE score = VALUES(score), highscore = VALUES(highscore)",
+            [userid, gameid, score, score , time]
+          )
+          .then(() => {
+            return {
+              success: true,
+              message: "Score inserted successfully.",
+            };
+          })
+          .catch((error) => {
+            throw new Error(`Failed to insert score: ${error.message}`);
+          });
+      }
+    })
+    .catch((error) => {
+      throw new Error(`Failed to insert score: ${error.message}`);
+    });
+};
+
+
 
 
 
