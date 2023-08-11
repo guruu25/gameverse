@@ -807,18 +807,16 @@ function endGame() {
 function createNewScore() {
   // Retrieve user ID and game ID from localStorage
   const storedUserId = localStorage.getItem("userid");
-  const storedGameId = localStorage.getItem("gameid");
   const highscore = score; // Get the score from the game
 
   // Send the highscore, user ID, and game ID to the API
-  fetch("/api/highscore/createNewScore", {
+  fetch("/api/tetrisChallenge/createNewScoreChallenge", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
       userid: storedUserId,
-      gameid: storedGameId,
       score: highscore,
     }),
   })
@@ -853,11 +851,10 @@ function createNewScore() {
 
 function retrieveHighscore() {
   const storedUserId = localStorage.getItem("userid");
-  const storedGameId = localStorage.getItem("gameid");
 
   const storedGameEnd = localStorage.getItem("gameEnd");
   const userid = parseInt(storedUserId);
-  const gameid = parseInt(storedGameId);
+
 
   const gameEnd = parseInt(storedGameEnd);
 
@@ -872,13 +869,8 @@ function retrieveHighscore() {
     return;
   }
 
-  if (isNaN(gameid)) {
-    alert("Please go back to the home page ");
-    return;
-  }
-
   // Construct the URL with query parameters
-  const url = `/api/tetrisChallenge/getHighscore/${userid}/${gameid}`;
+  const url = `/api/tetrisChallenge/getHighestScore/${userid}`;
 
   // Send the GET request to the API
   fetch(url)
@@ -889,11 +881,12 @@ function retrieveHighscore() {
     })
     .then((data) => {
       if (data.success) {
-        // Update the high score element in the HTML
+        console.log(data.result[0][0])
+        score=data.result[0][0].score;
 
         const highscoreValueElement =
           document.getElementById("highscore-value");
-        highscoreValueElement.textContent = data.highscore;
+        highscoreValueElement.textContent = score;
       } else {
         alert("Failed to retrieve score. Please try again.");
       }

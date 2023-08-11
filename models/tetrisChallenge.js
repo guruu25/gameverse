@@ -1,26 +1,22 @@
 const pool = require('../database');
 
-// Records Endpoint 1: Insert highscore after checking if it is the highest.
+// tetris_challenge Endpoint 1: Insert score 
 
 
 
-module.exports.createNewScore = function (userid, gameid, score) {
+module.exports.createNewScoreChallenge = function (userid, score) {
   return pool
     .query(
-      "SELECT MAX(highscore) AS maxScore FROM record WHERE userid = ? AND gameid = ?",
-      [userid, gameid]
+      "SELECT phase FROM tetris_challenge WHERE userid = ? ORDER BY timestamp DESC LIMIT 1",
+      [userid]
     )
     .then((rows) => {
-      const maxScore = rows[0][0].maxScore;
-      console.log(rows[0])
-      console.log(maxScore)
-
-      if (score < maxScore) {
-
+      const phase = rows[0][0].phase;
+      if (phase == null || phase == undefined) {
         return pool
           .query(
-            "INSERT INTO record (userid, gameid, score, highscore) VALUES (?, ?, ?, ?)",
-            [userid, gameid, score, maxScore]
+            "INSERT INTO tetris_challenge (userid, score ,phase) VALUES (?, ? , 'phase_1')",
+            [userid, score]
           )
           .then(() => {
             return {
@@ -31,12 +27,42 @@ module.exports.createNewScore = function (userid, gameid, score) {
           .catch((error) => {
             throw new Error(`Failed to insert score: ${error.message}`);
           });
-      } else if (score > maxScore || maxScore === null) {
-        // If new score is greater than the current highscore or there is no existing highscore, update score and highscore
+      } else {
+        console.log(rows[0]);
+        console.log(phase);
+        let insertPhase;
+        switch (phase) {
+          case "phase_1":
+            insertPhase = "phase_2";
+            break;
+          case "phase_2":
+            insertPhase = "phase_3";
+            break;
+          case "phase_3":
+            return pool
+              .query(
+                "INSERT INTO tetris_challenge (userid, score, phase) VALUES (?, (SELECT SUM(score) AS total_score FROM (SELECT score FROM tetris_challenge WHERE userid = ? ORDER BY timestamp DESC LIMIT 3) AS last_scores), ?)",
+                [userid, userid, "Completed"]
+              )
+              .then(() => {
+                return {
+                  success: true,
+                  message: "Score inserted successfully.",
+                };
+              })
+              .catch((error) => {
+                throw new Error(`Failed to insert score: ${error.message}`);
+              });
+          case "Completed":
+            insertPhase = "phase_1";
+          default:
+            throw new Error(`Invalid phase: ${phase}`);
+        }
+
         return pool
           .query(
-            "INSERT INTO record (userid, gameid, score, highscore) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE score = VALUES(score), highscore = VALUES(highscore)",
-            [userid, gameid, score, score]
+            "INSERT INTO tetris_challenge (userid, score, phase) VALUES (?, ?, ?)",
+            [userid, score, insertPhase]
           )
           .then(() => {
             return {
@@ -48,123 +74,18 @@ module.exports.createNewScore = function (userid, gameid, score) {
             throw new Error(`Failed to insert score: ${error.message}`);
           });
       }
-    })
-    .catch((error) => {
-      throw new Error(`Failed to insert score: ${error.message}`);
     });
 };
 
 
-
-// Records Endpoint 2: Get all scores of the user with their userid and gameid
+// tetris_challenge Endpoint 2: Get all scores of the user with their userid 
 //changed from ca1
-module.exports.getAllScore = function (userid,gameid) {
+module.exports.getHighestScore = function (userid) {
   return pool
-    .query("SELECT score ,timestamp FROM record WHERE userid = ? AND gameid =? ORDER BY timestamp ASC;", [userid,gameid])
+    .query("SELECT score FROM tetris_challenge WHERE userid = ? AND phase = ? ORDER BY timestamp DESC;", [userid, "Completed"])
     .then((result) => {
       if (result.length === 0) {
         throw new NotFoundError(`User ${userid} not found`);
-      }
-      return result;
-    });
-};
-
-// Records Endpoint 3: Get a specific highscore of the user with their userid and gameid
-
-module.exports.getHighscore = function (userid, gameid) {
-  return pool
-    .query("SELECT MAX(highscore) AS highscore FROM record WHERE userid = ? AND gameid = ?", [userid, gameid])
-    .then((highscores) => {
-      if (highscores.length === 0) {
-        throw new NotFoundError(`User ${userid} not found`);
-      }
-      console.log(highscores[0]);
-      const highscore = highscores[0][0].highscore;
-      console.log("Retrieved highscore:", highscore);
-      return highscore;
-    });
-};
-
-module.exports.resetHighscore = function (userid, gameid) {
-  const query = "UPDATE record SET highscore = 0 WHERE userid = ? AND gameid = ?";
-  const values = [userid, gameid];
-
-  return pool.query(query, values)
-    .then((result) => {
-      if (result.affectedRows === 0) {
-        throw new NotFoundError(`User ${userid} not found`);
-      }
-
-      console.log("Highscore reset for User ID:", userid, "Game ID:", gameid);
-      return result;
-    })
-    .catch((error) => {
-      console.error("Error resetting highscore:", error);
-      throw new InternalServerError("An error occurred while resetting highscore");
-    });
-};
-
-
-
-// Records Endpoint 4: Delete highscore
-
-module.exports.deleteHighscores = function (userid) {
-  return pool
-    .query("DELETE FROM record WHERE userid = ?", [userid])
-    .then((result) => {
-      if (result.affectedRows === 0) {
-        throw new NotFoundError(`User ${userid} not found`);
-      }
-      return result;
-    });
-};
-
-module.exports.getLeaderboard = function (gameid) {
-  return pool
-    .query("SELECT DISTINCT u.username, MAX(r.highscore) AS highscore FROM record r INNER JOIN user u ON u.userid = r.userid WHERE r.gameid = ? GROUP BY r.userid ORDER BY highscore DESC LIMIT 5;", [gameid])
-    .then((result) => {
-      if (result.length === 0) {
-        throw new NotFoundError(`No records found for game ${gameid}`);
-      }
-      return result;
-    });
-};
-
-// Endpoint for retrieve game history based on gameid and userid
-module.exports.getAllHighscore = function (userid, gameid, date) {
-  return pool
-    .query("SELECT * FROM record WHERE userid = ? AND gameid = ? AND DATE(timestamp) = ?", [userid, gameid, date])
-    .then((result) => {
-      if (result.length === 0) {
-        throw new NotFoundError(`User ${userid} not found`);
-      }
-      return result;
-    });
-};
-
-module.exports.getGamesPlayedOverTime  = function (userid ) {
-  return pool
-    .query("SELECT DATE(timestamp) AS date, SUM(games_played) AS total_games_played FROM ( SELECT u.username, r.gameid, DATE(timestamp) AS timestamp, COUNT(*) AS games_played FROM record r INNER JOIN user u ON u.userid = r.userid WHERE u.userid = ? GROUP BY u.username, r.gameid, DATE(timestamp) ) AS subquery GROUP BY DATE(timestamp) ORDER BY DATE(timestamp) ASC;", [userid])
-    .then((result) => {
-      if (result.length === 0) {
-        throw new NotFoundError(`No records found for user ${userid}`);
-      }
-      return result;
-    });
-};
-
-module.exports.getGamesPopularity = function () {
-  return pool
-    .query(`
-    SELECT r.gameid, COUNT(*) AS total_games_played
-    FROM record r
-    WHERE r.gameid > 0
-    GROUP BY r.gameid
-    ORDER BY total_games_played DESC;
-    `)
-    .then((result) => {
-      if (result.length === 0) {
-        throw new NotFoundError(`No game records found`);
       }
       return result;
     });
