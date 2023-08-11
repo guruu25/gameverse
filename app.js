@@ -4,6 +4,7 @@ const createHttpError = require('http-errors');
 const friendsRouter = require('./routers/friends');
 const usersRouter = require('./routers/users');
 const recordsRouter = require('./routers/records');
+const highscoreRouter = require('./routers/2048records')
 const scoresRouter = require('./routers/scores');
 const settingsRouter = require('./routers/settings');
 const chatRouter = require('./routers/chat');
@@ -554,7 +555,7 @@ app.use("/api/update", usersRouter);
 app.use("/api/users", usersRouter);
 
 app.use("/api/settings", settingsRouter);
-app.use("/api/2048records", recordsRouter)
+app.use("/api/2048records", highscoreRouter);
 
 
 

@@ -270,12 +270,13 @@ function isGameOver() {
 function gameover() {
   // Check if the game is over
   if (isGameOver()) {
-    // Stop the timer
-    clearInterval(timer);
-    timer = null;
 
     // Save the highscore
     saveHighscore(score);
+
+      // Stop the timer
+      clearInterval(timer);
+        timer = null;
 
     // Show the game over popup
     showGameOverPopup();
@@ -347,10 +348,9 @@ function viewLeaderboard() {
 
 
 //save highscore
-function saveHighscore(score, duration, gameid) {
-  const userid = localStorage.getItem("userid");
-  // Make a POST request to the server to insert a new highscore for the user
-  fetch("/api/highscore/insert", {
+function saveHighscore(userid, gameid, highscore,duration) {
+  // Send the highscore, user ID, and game ID to the API
+  fetch("/api/2048records/insert", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -358,19 +358,35 @@ function saveHighscore(score, duration, gameid) {
     body: JSON.stringify({
       userid: userid,
       gameid: gameid,
-      score: score,
+      score: highscore,
       duration: duration,
     }),
   })
-    .then((response) => response.json())
-    .then((data) => {
-      if (data.success) {
-        console.log("Highscore saved successfully.");
+    .then((response) => {
+      // Check the response status code
+      if (response.ok) {
+        console.log("Connected to:", response.url);
+        return response.json();
       } else {
-        console.error("Failed to save highscore:", data.message);
+        throw new Error(`Request failed with status ${response.status}`);
+      }
+    })
+    .then((data) => {
+      console.log(data);
+      if (data.success) {
+
+      } else {
+        alert("Failed to submit score. Please try again.");
+        console.error("Error:", data);
+        // Log additional information about the error
+        console.log("Error status:", data.status);
+        console.log("Error message:", data.message);
       }
     })
     .catch((error) => {
-      console.error("Error saving highscore:", error);
+      console.error("Error:", error);
+      // Log additional information about the error
+      console.log("Error status:", error.status);
+      console.log("Error message:", error.message);
     });
 }
