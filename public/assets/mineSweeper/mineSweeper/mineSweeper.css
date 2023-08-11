@@ -20,6 +20,13 @@ h1 {
     
     margin-bottom: 10px;
 }
+#score {
+    text-align: center;
+    font-size: 20px;
+    color: #fff;
+    
+    margin-bottom: 10px;
+}
 td {
     width: 35px;
     height: 35px;
