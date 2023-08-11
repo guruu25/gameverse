@@ -5,13 +5,13 @@ document.addEventListener("DOMContentLoaded", function () {
     startButton.addEventListener("click", function () {
         window.location.href = "../game/tetris.html"
     });
-    var challengeButton = document.getElementById("Challenge-button");
+    var challengeButton = document.getElementById("Challenges-button");
     challengeButton.addEventListener("click", function () {
-        window.location.href = "../challenge/tetrisChallenge.html"
+        window.location.href = "../challenges/tetrisChallenge.html"
     });
     var settingsButton = document.getElementById("Settings-button");
     settingsButton.addEventListener("click", function () {
-        window.location.href = "../settings/tetrisSettings.html"
+        window.location.href = "../Settings/tetrisSetting.html"
     });
 
   });

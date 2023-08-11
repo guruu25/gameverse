@@ -456,6 +456,32 @@ function animate() {
   frames++
 }
 
+const retrieveCredits = () => {
+  return new Promise((resolve, reject) => {
+    fetch('/api/retrieveCredits', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ userid: localStorage.getItem('userid') })
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success) {
+          creditAmount.textContent = data.credits // Update the credit amount element with the retrieved credits
+          resolve() // Resolve the promise
+        } else {
+          console.log('failed to retrieve credits')
+          reject('Failed to retrieve credits') // Reject the promise with an error message
+        }
+      })
+      .catch((error) => {
+        reject(error) // Reject the promise with the caught error
+      })
+  })
+}
+retrieveCredits();
+
 document.querySelector('#startButton').addEventListener('click', () => {
   audio.backgroundMusic.play()
   audio.start.play()
