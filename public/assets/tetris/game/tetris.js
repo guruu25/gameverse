@@ -766,7 +766,7 @@ document.addEventListener("DOMContentLoaded", function () {
     clearInterval(moveIntervalId);
     clearInterval(blockSpeedIntervalId);
     BlockSpeed = 500;
-    lineScores = [0, 150, 450, 750, 1200];
+    lineScores = [0, 750, 1500, 2250, 3000 ];
     startGame();
   });
 
@@ -776,7 +776,7 @@ document.addEventListener("DOMContentLoaded", function () {
     clearInterval(moveIntervalId);
     clearInterval(blockSpeedIntervalId);
     BlockSpeed = 350;
-    lineScores = [0, 200, 600, 1000, 1600];
+    lineScores = [0, 1500 , 3000, 4500, 6000];
     startGame();
   });
 

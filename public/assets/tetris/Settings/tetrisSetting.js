@@ -160,8 +160,8 @@ function mapKeyToFieldName(key) {
     }
 }
 
-function resetSettings() { 
-    
+function resetSettings() {
+
     const rotateKey = document.getElementById("rotateInput");
 
     const leftKey = document.getElementById("leftInput");
@@ -186,7 +186,7 @@ function resetSettings() {
     holdKey.value = defaultSettings.hold;
     pauseKey.value = defaultSettings.pause;
     resetKey.value = defaultSettings.reset;
-    
+
 
 }
 
@@ -207,6 +207,16 @@ function createNewSetting() {
     const holdKey = document.getElementById("holdInput").value;
     const pauseKey = document.getElementById("pauseInput").value;
     const resetKey = document.getElementById("restartInput").value;
+
+    // Create a Set to keep track of assigned keys
+    const assignedKeys = new Set([rotateKey,leftKey, rightKey, downKey, dropKey, holdKey, pauseKey, resetKey]);
+
+    // Check if any of the keys are the same
+    if (assignedKeys.size !== 8) {
+        alert("Please ensure that all keys are unique.");
+        return;
+    }
+
 
     // Send the highscore, user ID, and game ID to the API
     fetch("/api/tetrisSettings/settingsCreate", {

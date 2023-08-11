@@ -115,6 +115,32 @@ router.post('/createNewScore', async (req, res) => {
   }
 });
 
+// update highscore in sql table using userid , gameid and score as input
+router.post('/createNewScoreTime', async (req, res) => {
+  const { userid, gameid, score,time } = req.body;
+
+  try {
+    const promises = [];
+    promises.push(records.createNewScoreTime(userid, gameid, score,time));
+
+    Promise.all(promises)
+      .then((results) => {
+        const result = results[0];
+
+        if (result.success) {
+          res.status(200).json({ success: true, result, message: 'Score created successfully' });
+        } else {
+          res.status(400).json({ success: false, message: 'Score is not higher. Not updated.' });
+        }
+      })
+      .catch(() => {
+        res.status(500).json({ message: 'Internal server error' });
+      });
+  } catch (error) {
+    res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
 
 
 // new endpoint leader board 

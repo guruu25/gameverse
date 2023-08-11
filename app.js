@@ -11,6 +11,7 @@ const snakeShopRounter = require('./routers/snakeShop')
 const creditRouter = require('./routers/credit');
 const eloRouter = require('./routers/elo');
 const tetrisSettingsRouter = require('./routers/tetrisSettings');
+const tetrisChallengeRouter = require('./routers/tetrisChallenge');
 
 const app = express();
 //socket-io
@@ -533,6 +534,7 @@ app.use('/api/snakeShop', snakeShopRounter);
 app.use('/api/highscore', recordsRouter);
 
 app.use('/api/tetrisSettings', tetrisSettingsRouter);
+app.use('/api/tetrisChallenge', tetrisChallengeRouter);
 
 
 app.use('/api/records', scoresRouter);
